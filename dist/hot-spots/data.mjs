@@ -264,6 +264,15 @@ export const LUCERNE_MAPSHEET_TABLE = Object.freeze([
   ["6", "Open Terrain #3", "MapPack: Grasslands"]
 ]);
 
+export const LUCERNE_TRACK_TABLE = Object.freeze([
+  ["1", "1", "Recon", "Eclipse Expeditions", "Bio-Gen"],
+  ["2", "1", "Breakthrough", "Eclipse Expeditions", "Bio-Gen"],
+  ["3", "1", "Objective Raid", "Eclipse Expeditions", "Bio-Gen"],
+  ["4", "1", "Pushback", "Bio-Gen", "Eclipse Expeditions"],
+  ["5", "2", "Pursuit", "Bio-Gen", "Eclipse Expeditions"],
+  ["6", "2", "Assault", "Eclipse Expeditions", "Bio-Gen"]
+]);
+
 export const LUCERNE_TEMPORARY_HIRES = Object.freeze([
   {
     id: "saki",
@@ -310,7 +319,7 @@ export const LUCERNE_COMMAND_COMPLICATIONS = Object.freeze({
 });
 
 export const LUCERNE_PROVISIONAL_RULES = Object.freeze([
-  "Six months is the provisional maximum duration; six completed tracks end the contract early; Bio-Gen Raid occurs only if the sixth track is reached. The printed minimum-intensity discrepancy remains unresolved.",
+  "Pending clarification, the corrected monthly track-selection procedure may result in fewer than the stated minimum of two tracks. No additional rerolls or contract extension are specified.",
   "Apply the same modifier to initial, secondary, and replacement rolls; resolve exactly two secondary effects; reroll secondary 8+ and duplicate actual effects; accept duplicate No Complication; results 5 and 6 are one effect; do not recurse.",
   "Each affected player independently generates 1D3 neutral swarms per mapsheet. If both players receive the effect, use 2D3 per mapsheet and keep every center hex unique."
 ]);
@@ -2703,20 +2712,18 @@ function sunPrairieVariant(trackId) {
 }
 
 export const TIGRESS_PROVISIONAL_RULES = Object.freeze([
-  "Captain Sutera Galindo is the mandatory Track 2 liaison; the conflicting narrative reference to Captain Philomena Kang is not treated as a second tactical character.",
-  "Only Legion Trainers retain VP earned during the training phase. VP earned by the trainee force while controlled by the Roughriders player does not carry into Recon.",
-  "When the actual Roughriders arrive, start a new Recon turn counter at Recon Turn 1. Training turns do not consume Recon’s eight turns; Recon ends after Recon Turn 8 or an applicable earlier Recon ending condition.",
+  "Reported identity discrepancy: the Roughriders contract narrative on p. 117 names Captain Philomena Kang, while the Track 2 Special Rules on p. 119 name Captain Sutera Galindo and provide Galindo’s tactical details. The browser uses Galindo for the printed Track 2 tactical support without deciding whether the two names refer to the same liaison.",
+  "The source activates Recon objectives and VP distribution when the actual Roughriders arrive but does not expressly establish a new numerical Turn 1. The browser provisionally starts a Recon-relative turn counter at that arrival.",
   "The actual Roughriders enter from the trainees’ original home edge. Existing units remain in position, the home edges do not change, and no redeployment occurs.",
-  "Treat the Twenty-three-hour day Fatigue result as 5+ after Command Rights modifiers, rather than the printed 5–6 range.",
-  "Meeting Engagement’s normal ending conditions do not end overall Track 1 before the scheduled Roughriders arrival. The training portion is a phase of Track 1, not an independently completed track.",
+  "It is unresolved whether Command Rights modifiers apply to Tigress’s 1D6 Command Complications table and, if they do, how modified results above 6 are handled. The browser preserves the existing provisional treatment that modified results of 5 or more resolve Twenty-three-hour day.",
+  "If either training side has no units in play before the scheduled Roughriders arrival, the browser provisionally keeps the combined Track 1 active until that arrival. The ordinary Meeting Engagement numerical turn limit cannot expire before an arrival on overall Turn 2, 3, or 4.",
   "All standard Recon objective timing uses the restarted Recon clock: Defender Orders covers the first two Recon turns, Observe and Report requires more than four Recon turns, and Deny is resolved at Recon Turn 8.",
   "A Legion Trainers training objective completed during the training phase satisfies their objective-completion prerequisite for Track 1 success. They do not also need a Recon objective. Roughriders qualify only through Recon objectives. Either side must still finish with more total VP; a 350–350 tie means neither side successfully completes Track 1."
 ]);
 
 export const TIGRESS_COMMAND_COMPLICATIONS = {
   ref: "Draconis Reach pp. 30, 118 · BMM p. 78 · AS:CE p. 54",
-  note: "Resolve each player’s 1D6 externally after mapsheets are determined. Legion Trainers use House Command (+2); Roughriders Recon use Liaison Command (+1).",
-  provisional: ["Treat the printed 5–6 Fatigue result as 5+ after Command Rights modifiers, so modified results above 6 resolve as Twenty-three-hour day."],
+  note: "Resolve each player’s 1D6 externally after mapsheets are determined. The browser’s provisional treatment applies House Command (+2) for Legion Trainers and Liaison Command (+1) for Roughriders Recon; the single amber notice in the contract reference records both the modifier and overflow questions.",
   rows: [
     { roll: "1–2", name: "No complication", text: "No complication applies." },
     { roll: "3", name: "Tigress Home Guard support", fixedRecipientId: "legion-trainers", text: "Starting when both players have entered the map, Legion Trainers may spend up to 4 BSP per Scale (4/8/12 BSP at Scales 1/2/3) on Defensive Aerospace Support or Artillery Support." },
@@ -2752,8 +2759,8 @@ const tigressTrack1TrainingVariant = {
   page: 118, displayName: "Training Mission · Training Phase", type: "Tigress Track 1 · Meeting Engagement phase",
   summary: "Legion Trainers conduct a simulated Meeting Engagement against scenario-provided Laurel’s Legion trainees controlled temporarily by the Roughriders player.",
   setup: [...TRACKS.find(track => track.id === "meeting-engagement").setup, "The trainees participate from the start of the training phase. They are Capellan personnel temporarily controlled by the Roughriders player; the actual Roughriders mercenary force has not yet entered.", "Legion Trainers field a force equal in BV/PV to the trainee roster. Energy weapons are dialed down, ammunition-based weapons use paint rounds, and damage is tracked as though the weapons operate at full power."],
-  setupDetails: [...tigressBattlefield.wooded, "The actual Roughriders Recon force equals the combined BV/PV of Legion Trainers and the trainee roster. It enters 1D6 − 2 turns into the scenario, with a minimum of two turns; resolve the roll externally.", "At arrival, use the manual phase control. The Roughriders enter from the trainees’ original home edge; existing units remain in position, home edges remain unchanged, and no redeployment occurs."],
-  special: [...TRACKS.find(track => track.id === "meeting-engagement").special.filter(item => !item.startsWith("Track End:")), "The scheduled arrival changes this same tactical track to Recon. Meeting Engagement’s normal ending conditions do not end overall Track 1 before that arrival; do not resolve the training phase as a separate contract track.", "Training-phase salvage remains unavailable under the inherited Meeting Engagement rule.", ...tigressCommonSpecialRules],
+  setupDetails: [...tigressBattlefield.wooded, "The actual Roughriders Recon force equals the combined BV/PV of Legion Trainers and the trainee roster. It enters 1D6 − 2 turns into the scenario, with a minimum of two turns: rolls 1–4 arrive on overall Turn 2, roll 5 on Turn 3, and roll 6 on Turn 4.", "At arrival, Recon objectives and VP distribution activate immediately. Use the manual phase control. The Roughriders enter from the trainees’ original home edge; existing units remain in position, home edges remain unchanged, and no redeployment occurs."],
+  special: [...TRACKS.find(track => track.id === "meeting-engagement").special.filter(item => !item.startsWith("Track End:")), "The scheduled arrival changes this same tactical track to Recon before Meeting Engagement’s numerical turn limit can expire; do not resolve the training phase as a separate contract track.", "Training-phase salvage remains unavailable under the inherited Meeting Engagement rule.", ...tigressCommonSpecialRules],
   commandComplications: TIGRESS_COMMAND_COMPLICATIONS, referenceTables: [TIGRESS_WOODED_MAPSHEETS], tacticalSupport: TIGRESS_TRAINEE_SUPPORT, temporaryHires: TIGRESS_TEMPORARY_HIRES,
   temporaryHireNote: "Joachim Vierziger follows the general Temporary Hire eligibility rule on p. 29. Hiring administration remains outside the browser.",
   sourceRefs: ["Tigress training pp. 116–119", "Meeting Engagement pp. 170–171", "Wooded terrain pp. 151, 154–156", "Temporary Hires p. 29", "Command Complications pp. 30, 118", "Current Draconis Reach master errata"]
@@ -3769,7 +3776,8 @@ export const HOT_SPOTS = [
     note: "Select the current tactical track directly. Bio-Gen Raid is the mandatory sixth played track if reached.",
     contractReference: {
       summary: ["906245A · Bio-Gen Retainer · Bio-Gen Industries · CEO Marie Valentina · Garrison/Retainer/Defense.", "906245B · Eclipse Expeditions Special Operations · Eclipse Expeditions LLC · Guildmaster Phil Newsted · Expedition/Raid.", "PZH2, Lucerne · Wooded · six months · Intensity 2–6 tracks. Source: Draconis Reach pp. 90–93."],
-      progression: ["Each month, roll on the Track Table to determine the number of tracks, then determine the unique standard tracks played. Bio-Gen Raid is the mandatory sixth played track if that point is reached."],
+      progression: ["Both contracts last six months. Each month, roll 1D6 on the Track Table to determine the number of tracks: one on a result of 1–4, or two on a result of 5–6. Then roll separately for each track to determine which tracks are played. Each track type may only be played once across the contract; duplicate results produce no track for that roll and are not rerolled. This results in zero to two played tracks per month. Active operations conclude after six played tracks, with Bio-Gen Raid as the sixth played track if reached. No further tracks are played, and both players continue receiving Base Pay for any remaining contractual months."],
+      tables: [{ title: "Track Table · 1D6", headers: ["1D6", "Number of Tracks", "Track", "Attacker", "Defender"], rows: LUCERNE_TRACK_TABLE }],
       victory: ["The side with more successfully completed tracks wins; equal totals produce no victor."],
       provisional: LUCERNE_PROVISIONAL_RULES
     },

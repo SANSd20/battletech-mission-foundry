@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { ACT_OF_PIRACY_COMMAND_COMPLICATIONS, ACT_OF_PIRACY_SYSTEMS, ACT_OF_PIRACY_TERRAIN_TABLES, adjustDaharEarnedVp, achernarInitialDefectors, ALTA_VISTA_COMMAND_COMPLICATIONS, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateGameWorldEventVp, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_MAPSHEET_TABLE, DAHAR_PROVISIONAL_RULES, DAHAR_TRACK_RESULTS, ERRATA_PROVENANCE, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, FACTION_COLORS, GAME_WORLDS_CARCASSONNE_MAPSHEETS, GAME_WORLDS_DOBLESS_RATS, GAME_WORLDS_PROVISIONAL_RULES, GAME_WORLDS_TYBALT_HIRES, GAME_WORLDS_TYBALT_MAPSHEETS, GAME_WORLDS_XHOSA_MAPSHEETS, gameWorldTeamLossThresholdMet, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_MAPSHEET_TABLE, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LE_BLANC_TEMPORARY_HIRES, LE_BLANC_TEMPORARY_HIRE_REFERENCE, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_MAPSHEET_TABLE, LUCERNE_PROVISIONAL_RULES, LUCERNE_TEMPORARY_HIRES, LUCERNE_TRACK_RESULTS, MALLORY_CONFIRMED_TRACK_FORCE_EXCEPTION, MALLORY_PROVISIONAL_RULES, MELCHER_BLACK_MARKET, MELCHER_COMMAND_COMPLICATIONS, MELCHER_GRASSLANDS_MAPSHEETS, MELCHER_TEMPORARY_HIRES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_COMMAND_COMPLICATIONS, NEW_IVAARSEN_LIGHT_URBAN_MAPSHEETS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OBJECTIVE_RAID_PROVISIONAL_RULES, OPPOSING_FORCE_TABLES, PASCAGOULA_COMMAND_COMPLICATIONS, PASCAGOULA_MOUNTAINS_MAPSHEETS, PASCAGOULA_PROVISIONAL_RULES, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_ATLANTIS_MAPSHEETS, PROTECTION_COMMAND_COMPLICATIONS, PROTECTION_PROVISIONAL_RULES, PROTECTION_STANDARD_MAPSHEETS, PROTECTION_TEMPORARY_HIRES, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, RECON_DENY_VP_SCHEDULE, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "../dist/hot-spots/data.mjs";
+import { ACT_OF_PIRACY_COMMAND_COMPLICATIONS, ACT_OF_PIRACY_SYSTEMS, ACT_OF_PIRACY_TERRAIN_TABLES, adjustDaharEarnedVp, achernarInitialDefectors, ALTA_VISTA_COMMAND_COMPLICATIONS, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateGameWorldEventVp, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_MAPSHEET_TABLE, DAHAR_PROVISIONAL_RULES, DAHAR_TRACK_RESULTS, ERRATA_PROVENANCE, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, FACTION_COLORS, GAME_WORLDS_CARCASSONNE_MAPSHEETS, GAME_WORLDS_DOBLESS_RATS, GAME_WORLDS_PROVISIONAL_RULES, GAME_WORLDS_TYBALT_HIRES, GAME_WORLDS_TYBALT_MAPSHEETS, GAME_WORLDS_XHOSA_MAPSHEETS, gameWorldTeamLossThresholdMet, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_MAPSHEET_TABLE, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LE_BLANC_TEMPORARY_HIRES, LE_BLANC_TEMPORARY_HIRE_REFERENCE, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_MAPSHEET_TABLE, LUCERNE_PROVISIONAL_RULES, LUCERNE_TEMPORARY_HIRES, LUCERNE_TRACK_RESULTS, LUCERNE_TRACK_TABLE, MALLORY_CONFIRMED_TRACK_FORCE_EXCEPTION, MALLORY_PROVISIONAL_RULES, MELCHER_BLACK_MARKET, MELCHER_COMMAND_COMPLICATIONS, MELCHER_GRASSLANDS_MAPSHEETS, MELCHER_TEMPORARY_HIRES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_COMMAND_COMPLICATIONS, NEW_IVAARSEN_LIGHT_URBAN_MAPSHEETS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OBJECTIVE_RAID_PROVISIONAL_RULES, OPPOSING_FORCE_TABLES, PASCAGOULA_COMMAND_COMPLICATIONS, PASCAGOULA_MOUNTAINS_MAPSHEETS, PASCAGOULA_PROVISIONAL_RULES, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_ATLANTIS_MAPSHEETS, PROTECTION_COMMAND_COMPLICATIONS, PROTECTION_PROVISIONAL_RULES, PROTECTION_STANDARD_MAPSHEETS, PROTECTION_TEMPORARY_HIRES, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, RECON_DENY_VP_SCHEDULE, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "../dist/hot-spots/data.mjs";
 import { ALTA_VISTA_CONFIRMED_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, PROTECTION_CONFIRMED_PATROL_BOAT_RULE } from "../dist/hot-spots/data.mjs";
 import { evaluateXhosaTruckOutcome, SUN_PRAIRIE_COMMAND_COMPLICATIONS, SUN_PRAIRIE_MAPSHEET_TABLE, SUN_PRAIRIE_TACTICAL_SUPPORT, SUN_PRAIRIE_TEMPORARY_HIRES, TIGRESS_COMMAND_COMPLICATIONS, TIGRESS_HILLS_MAPSHEETS, TIGRESS_PROVISIONAL_RULES, TIGRESS_SUTERA_SUPPORT, TIGRESS_TEMPORARY_HIRES, TIGRESS_TRAINEE_SUPPORT, TIGRESS_WOODED_MAPSHEETS, XHOSA_COMMAND_COMPLICATIONS, XHOSA_LOGISTICS_SUPPORT, XHOSA_MAPSHEET_TABLE, XHOSA_PROVISIONAL_RULES, XHOSA_TEMPORARY_HIRES } from "../dist/hot-spots/data.mjs";
 
@@ -718,7 +718,17 @@ assert.match(tigress.contractReference.victory.join(" "), /independently.*Either
 assert.equal(tigress.contractReference.tables[0].rows.length, 6);
 assert.match(tigress.contractReference.purchaseOptions.join(" "), /Sea Fox Random Purchase Table.*one roll per month.*two vehicles and two battle armor/i);
 assert.deepEqual(tigress.contractReference.provisional, TIGRESS_PROVISIONAL_RULES);
-assert.equal(TIGRESS_PROVISIONAL_RULES.length, 8, "the final Tigress decision register contains all eight approved interpretations");
+assert.equal(TIGRESS_PROVISIONAL_RULES.length, 7, "resolved training VP carryover is removed from Tigress’s seven remaining amber notices");
+assert.match(TIGRESS_PROVISIONAL_RULES[0], /p\. 117.*Philomena Kang.*p\. 119.*Sutera Galindo.*without deciding/i, "the liaison-name conflict remains a reported discrepancy without a new identity ruling");
+assert.doesNotMatch(TIGRESS_PROVISIONAL_RULES.join(" "), /Only Legion Trainers retain VP earned|trainee force.*does not carry/i, "source-resolved training VP carryover is no longer amber");
+assert.match(TIGRESS_PROVISIONAL_RULES.join(" "), /does not expressly establish a new numerical Turn 1.*Recon-relative turn counter/i, "only the numerical Recon-turn assumption remains amber");
+assert.match(TIGRESS_PROVISIONAL_RULES.join(" "), /original home edge.*no redeployment/i, "the original trainee home-edge interpretation remains amber");
+assert.match(TIGRESS_PROVISIONAL_RULES.join(" "), /whether Command Rights modifiers apply.*how modified results above 6.*provisional treatment.*5 or more/i, "the single fatigue notice records both unresolved questions and the preserved overflow treatment");
+assert.match(TIGRESS_PROVISIONAL_RULES.join(" "), /no units in play before.*scheduled Roughriders arrival.*numerical turn limit cannot expire/i, "premature termination is narrowed to the no-units condition");
+assert.match(app, /scheduled arrival on overall Turn 2, 3, or 4 occurs before Meeting Engagement’s numerical turn limit; the separate no-units interaction remains provisional below/i, "Tigress phase control separates confirmed numerical timing from the provisional no-units interaction");
+assert.doesNotMatch(app, /Meeting Engagement’s normal ending conditions do not end Track 1 before the scheduled arrival/i, "Tigress phase control no longer overstates the track-ending interpretation");
+assert.match(TIGRESS_PROVISIONAL_RULES.join(" "), /first two Recon turns.*more than four Recon turns.*Recon Turn 8/i, "Recon-relative objective timing remains amber");
+assert.match(TIGRESS_PROVISIONAL_RULES.join(" "), /training objective.*objective-completion prerequisite.*Roughriders.*Recon objectives/i, "training-objective qualification remains amber separately from VP carryover");
 assert.equal(tigress.tracks.length, 2);
 assert.deepEqual(Object.keys(tigress.tracks[0].phases), ["training", "recon"]);
 assert.equal(tigress.tracks[0].phases.training.trackId, "meeting-engagement");
@@ -730,11 +740,12 @@ const tigressTraining = tigress.tracks[0].phases.training.variant;
 const tigressRecon = tigress.tracks[0].phases.recon.variant;
 assert.match(tigressTraining.setup.join(" "), /trainees participate from the start.*actual Roughriders.*not yet entered/i);
 assert.match(tigressTraining.setup.join(" "), /equal in BV\/PV.*Energy weapons.*paint rounds/i);
-assert.match(tigressTraining.setupDetails.join(" "), /combined BV\/PV.*1D6 − 2.*minimum of two turns/i);
+assert.match(tigressTraining.setupDetails.join(" "), /combined BV\/PV.*1D6 − 2.*rolls 1–4.*overall Turn 2.*roll 5.*Turn 3.*roll 6.*Turn 4/i);
+assert.match(tigressTraining.setupDetails.join(" "), /At arrival.*Recon objectives and VP distribution activate immediately/i);
 assert.match(tigressTraining.setupDetails.join(" "), /trainees’ original home edge.*remain in position.*no redeployment/i);
 assert.equal(tigressTraining.tacticalSupport, TIGRESS_TRAINEE_SUPPORT);
 assert.doesNotMatch(tigressTraining.special.join(" "), /Track End: after the end of any turn when at least one side has no units in play/i);
-assert.match(tigressTraining.special.join(" "), /scheduled arrival.*normal ending conditions do not end overall Track 1.*not.*separate contract track/i);
+assert.match(tigressTraining.special.join(" "), /scheduled arrival.*before Meeting Engagement’s numerical turn limit can expire.*not.*separate contract track/i);
 assert.match(tigressTraining.special.join(" "), /Training-phase salvage remains unavailable/i);
 assert.deepEqual(Object.keys(TIGRESS_TRAINEE_SUPPORT[0].detailsByScale), ["1", "2", "3"]);
 assert.match(Object.values(TIGRESS_TRAINEE_SUPPORT[0].detailsByScale).flat().join(" "), /Vindicator VND-7L.*Cicada CDA-4A.*Gunnery 4 \/ Piloting 5.*Alpha Strike Skill 4/i);
@@ -753,9 +764,9 @@ assert.deepEqual(TIGRESS_WOODED_MAPSHEETS.rows.map(row => row[1]), ["Woodland", 
 assert.deepEqual(TIGRESS_COMMAND_COMPLICATIONS.rows.map(row => row.roll), ["1–2", "3", "4", "5+"]);
 assert.deepEqual(TIGRESS_COMMAND_COMPLICATIONS.rows.slice(1, 3).map(row => row.fixedRecipientId), ["legion-trainers", "roughriders"]);
 assert.deepEqual([TIGRESS_COMMAND_COMPLICATIONS.rows[3].effectScope, TIGRESS_COMMAND_COMPLICATIONS.rows[3].effectId], ["shared-battlefield", "tigress-fatigue"]);
-assert.match(TIGRESS_COMMAND_COMPLICATIONS.note, /House Command \(\+2\).*Liaison Command \(\+1\)/i);
-assert.match(TIGRESS_COMMAND_COMPLICATIONS.provisional.join(" "), /printed 5–6.*5\+.*modified results above 6/i);
-assert.doesNotMatch(TIGRESS_COMMAND_COMPLICATIONS.note + " " + TIGRESS_COMMAND_COMPLICATIONS.provisional.join(" "), /outside the browser|cap|reroll/i);
+assert.match(TIGRESS_COMMAND_COMPLICATIONS.note, /provisional treatment.*House Command \(\+2\).*Liaison Command \(\+1\).*single amber notice.*modifier and overflow questions/i);
+assert.equal(TIGRESS_COMMAND_COMPLICATIONS.provisional, undefined, "the duplicate fatigue provisional notice is removed from the complication table");
+assert.doesNotMatch(TIGRESS_COMMAND_COMPLICATIONS.note, /outside the browser|cap|reroll/i);
 assert.equal(TIGRESS_COMMAND_COMPLICATIONS.rows.some(row => /roll twice/i.test(row.name)), false, "Tigress does not invent a Roll Twice result");
 assert.match(TIGRESS_COMMAND_COMPLICATIONS.rows[1].text, /4\/8\/12 BSP.*Defensive Aerospace Support or Artillery Support/i);
 assert.match(TIGRESS_COMMAND_COMPLICATIONS.rows[2].text, /4\/8\/12 BSP.*Offensive Aerospace Support/i);
@@ -1519,7 +1530,16 @@ assert.deepEqual(LUCERNE_TRACK_RESULTS.map(result => [result.trackId, result.att
 ], "all seven Lucerne tactical outcomes use the corrected roles");
 assert.deepEqual(lucerne.sides.map(side => [side.id, side.faction]), [["bio-gen", "Mercenary"], ["eclipse", "Mercenary"]], "both participating Lucerne forces are Mercenary");
 assert.match(lucerne.note, /mandatory sixth played track if reached/i);
-assert.match(lucerne.contractReference.progression.join(" "), /Track Table.*unique standard tracks.*mandatory sixth played track/i);
+assert.match(lucerne.contractReference.progression.join(" "), /roll 1D6 on the Track Table.*one on a result of 1–4.*two on a result of 5–6.*roll separately for each track.*only be played once across the contract.*duplicate results produce no track.*not rerolled.*zero to two played tracks per month.*sixth played track/i);
+assert.deepEqual(LUCERNE_TRACK_TABLE, [
+  ["1", "1", "Recon", "Eclipse Expeditions", "Bio-Gen"],
+  ["2", "1", "Breakthrough", "Eclipse Expeditions", "Bio-Gen"],
+  ["3", "1", "Objective Raid", "Eclipse Expeditions", "Bio-Gen"],
+  ["4", "1", "Pushback", "Bio-Gen", "Eclipse Expeditions"],
+  ["5", "2", "Pursuit", "Bio-Gen", "Eclipse Expeditions"],
+  ["6", "2", "Assault", "Eclipse Expeditions", "Bio-Gen"]
+], "Lucerne preserves the official quantity, track, and opposing-side columns");
+assert.deepEqual(lucerne.contractReference.tables, [{ title: "Track Table · 1D6", headers: ["1D6", "Number of Tracks", "Track", "Attacker", "Defender"], rows: LUCERNE_TRACK_TABLE }]);
 
 assert.deepEqual(LUCERNE_MAPSHEET_TABLE, [
   ["1", "Grassland #1", "Beginner Box"],
@@ -1592,6 +1612,12 @@ assert.equal(pendingReplacement.pendingSecondary, true);
 
 assert.equal(LUCERNE_PROVISIONAL_RULES.length, 3, "only genuine Lucerne interpretations are presented as provisional");
 assert.doesNotMatch(LUCERNE_PROVISIONAL_RULES.join(" "), /LUCERNE-.*-AMB-001/);
+assert.match(LUCERNE_PROVISIONAL_RULES[0], /corrected monthly track-selection procedure may result in fewer than.*minimum of two tracks.*No additional rerolls or contract extension/i, "Lucerne amber is narrowed to the theoretical minimum-intensity discrepancy");
+assert.doesNotMatch(LUCERNE_PROVISIONAL_RULES[0], /six months is.*provisional|provisional maximum duration/i, "confirmed Lucerne duration is not amber");
+assert.match(LUCERNE_PROVISIONAL_RULES[2], /independently generates 1D3.*both players.*2D3.*center hex unique/i, "additive swarm generation remains amber");
+assert.match(lucerne.contractReference.progression.join(" "), /six months.*determine the number of tracks.*roll separately for each track.*only be played once across the contract.*duplicate results produce no track.*not rerolled.*zero to two.*six played tracks.*Bio-Gen Raid.*Base Pay.*remaining contractual months/i, "Lucerne confirmed errata procedure, duration, and six-track conclusion are ordinary reference text");
+assert.doesNotMatch(lucerne.contractReference.progression.join(" ") + " " + app, /roll two separate 1D6s each month|Each month, roll two separate 1D6s/i, "superseded independent Lucerne monthly-roll wording is absent");
+assert.match(lucerne.contractReference.victory.join(" "), /more successfully completed tracks.*equal totals.*no victor/i);
 for (const term of ["renderContractReference", "Enough Chaos", "Recon Deny remains projected until Turn 8", "bio-gen-raid"]) {
   assert.ok(app.includes(term), "Lucerne browser behavior includes " + term);
 }
@@ -1600,7 +1626,7 @@ assert.match(app, /Eclipse Expeditions Special Operations.*Guildmaster Phil News
 assert.match(app, /both participating forces are Mercenary.*Mercenary\/Pirate OpFor table/i);
 assert.match(app, /same completed-objective|Current score: Attacker|currently successfully completes the track/);
 assert.match(app, /renderTemporaryHires\(referenceTrack\.temporaryHires, referenceTrack\.temporaryHireNote\)/, "Temporary Hire cards accept contract-aware hiring guidance");
-assert.match(html, /app\.mjs\?v=game-worlds-implementation/, "Hot Spots uses the Game Worlds implementation asset cache key");
+assert.match(html, /app\.mjs\?v=fi-003-c-lucerne/, "Hot Spots loads the FI-003-C Lucerne correction asset revision");
 assert.match(html, /styles\.css\?v=game-worlds-implementation/, "Hot Spots uses the Game Worlds stylesheet cache key");
 assert.ok(css.includes("campaign-field input") && css.includes("hire-card-grid") && css.includes("@media"), "Lucerne controls and reused Temporary Hire cards retain responsive styling");
 
