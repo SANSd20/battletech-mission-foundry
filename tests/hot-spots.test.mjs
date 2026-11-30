@@ -1109,6 +1109,10 @@ assert.match(carcassonneRules, /Alpha Strike.*Tainted Atmosphere \(Caustic\).*En
 assert.match(carcassonneRules, /Crew Stunned.*cannot move or attack.*next turn.*immobile target/is);
 assert.match(carcassonneRules, /Alpha Strike.*permanent Dusk.*\+1 TN.*BattleMech attacker.*SRCH.*illuminated target/is);
 assert.match(carcassonneRules, /Aerospace units ignore darkness.*2 inches.*including the light-bearing unit/is);
+const carcassonneFungalSpores = carcassonne.special.find(rule => rule.startsWith("Alpha Strike — Fungal Spores:"));
+assert.match(carcassonneFungalSpores, /Moving through fungal spores requires an initial 1D6 check\./, "Alpha Strike fungal movement requires an initial check, including movement shorter than 2 inches");
+assert.match(carcassonneFungalSpores, /Each 2 inches of movement through fungal spores requires an additional 1D6 check\./, "Alpha Strike fungal movement requires additional checks beyond the initial check");
+assert.match(carcassonneFungalSpores, /A result of 6 on any check attaches one spore, to a maximum of three\./, "initial and additional fungal checks share the attachment result and cap");
 assert.match(carcassonne.special.join(" "), /maximum of three.*−2, −4, or −6 inches.*one total −1 TMM penalty/is);
 assert.match(carcassonne.special.join(" "), /Standstill or Ground.*Skill \+1.*0\* damage/is);
 assert.match(carcassonneRules, /Do not use the BattleTech End Phase spread rule/is);
@@ -1381,6 +1385,7 @@ for (const warehouse of altaVista.tracks.slice(0, 3)) {
 assert.deepEqual(ALTA_VISTA_COMMAND_COMPLICATIONS.rows.map(row => row.roll), ["1–2", "3", "4", "5", "6"]);
 assert.match(ALTA_VISTA_COMMAND_COMPLICATIONS.note, /Escobar only.*once.*twice.*three times.*reroll duplicate results of 4, 5, or 6/i);
 assert.match(ALTA_VISTA_COMMAND_COMPLICATIONS.rows[1].text, /20 BSP.*per Scale.*visible.*within or adjacent to a building.*automatically damages/i);
+assert.match(ALTA_VISTA_COMMAND_COMPLICATIONS.rows[1].text, /^The Raven player may select up to 20 BSP/, "Alta Vista awards the minefield allowance to the Raven player, not both players");
 assert.match(ALTA_VISTA_COMMAND_COMPLICATIONS.rows[2].text, /Half.*rounded up.*home edge.*Turn 2/i);
 assert.match(ALTA_VISTA_COMMAND_COMPLICATIONS.rows[3].text, /\+1 Target Number.*1 hex.*2 inches/i);
 assert.match(ALTA_VISTA_COMMAND_COMPLICATIONS.rows[4].text, /BattleTech Turn 3.*Alpha Strike Turn 2.*2D6.*4 or less.*increasing.*Retreat is prohibited/i);
