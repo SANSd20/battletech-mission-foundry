@@ -1,10 +1,40 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { ROLL_TWICE_PRESENTATION } from "../dist/hot-spots/data.mjs";
 import { ACT_OF_PIRACY_COMMAND_COMPLICATIONS, ACT_OF_PIRACY_SYSTEMS, ACT_OF_PIRACY_TERRAIN_TABLES, adjustDaharEarnedVp, achernarInitialDefectors, ALTA_VISTA_COMMAND_COMPLICATIONS, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateGameWorldEventVp, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_MAPSHEET_TABLE, DAHAR_PROVISIONAL_RULES, DAHAR_TRACK_RESULTS, ERRATA_PROVENANCE, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, FACTION_COLORS, GAME_WORLDS_CARCASSONNE_MAPSHEETS, GAME_WORLDS_DOBLESS_RATS, GAME_WORLDS_PROVISIONAL_RULES, GAME_WORLDS_TYBALT_HIRES, GAME_WORLDS_TYBALT_MAPSHEETS, GAME_WORLDS_XHOSA_MAPSHEETS, gameWorldTeamLossThresholdMet, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_MAPSHEET_TABLE, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LE_BLANC_TEMPORARY_HIRES, LE_BLANC_TEMPORARY_HIRE_REFERENCE, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_MAPSHEET_TABLE, LUCERNE_PROVISIONAL_RULES, LUCERNE_TEMPORARY_HIRES, LUCERNE_TRACK_RESULTS, LUCERNE_TRACK_TABLE, MALLORY_CONFIRMED_TRACK_FORCE_EXCEPTION, MALLORY_PROVISIONAL_RULES, MELCHER_BLACK_MARKET, MELCHER_COMMAND_COMPLICATIONS, MELCHER_GRASSLANDS_MAPSHEETS, MELCHER_TEMPORARY_HIRES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_COMMAND_COMPLICATIONS, NEW_IVAARSEN_LIGHT_URBAN_MAPSHEETS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OBJECTIVE_RAID_PROVISIONAL_RULES, OPPOSING_FORCE_TABLES, PASCAGOULA_COMMAND_COMPLICATIONS, PASCAGOULA_MOUNTAINS_MAPSHEETS, PASCAGOULA_PROVISIONAL_RULES, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_ATLANTIS_MAPSHEETS, PROTECTION_COMMAND_COMPLICATIONS, PROTECTION_PROVISIONAL_RULES, PROTECTION_STANDARD_MAPSHEETS, PROTECTION_TEMPORARY_HIRES, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, RECON_DENY_VP_SCHEDULE, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "../dist/hot-spots/data.mjs";
 import { ALTA_VISTA_CONFIRMED_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, PROTECTION_CONFIRMED_PATROL_BOAT_RULE } from "../dist/hot-spots/data.mjs";
 import { evaluateXhosaTruckOutcome, SUN_PRAIRIE_COMMAND_COMPLICATIONS, SUN_PRAIRIE_MAPSHEET_TABLE, SUN_PRAIRIE_TACTICAL_SUPPORT, SUN_PRAIRIE_TEMPORARY_HIRES, TIGRESS_COMMAND_COMPLICATIONS, TIGRESS_HILLS_MAPSHEETS, TIGRESS_PROVISIONAL_RULES, TIGRESS_SUTERA_SUPPORT, TIGRESS_TEMPORARY_HIRES, TIGRESS_TRAINEE_SUPPORT, TIGRESS_WOODED_MAPSHEETS, XHOSA_COMMAND_COMPLICATIONS, XHOSA_LOGISTICS_SUPPORT, XHOSA_MAPSHEET_TABLE, XHOSA_PROVISIONAL_RULES, XHOSA_TEMPORARY_HIRES } from "../dist/hot-spots/data.mjs";
 
 const expected = ["Assault", "Breakthrough", "Defend", "Flank", "Meeting Engagement", "Objective Raid", "Pursuit", "Pushback", "Recon", "Retreat", "Strike"];
+assert.equal(Object.keys(ROLL_TWICE_PRESENTATION).length, 10);
+for (const [key, trigger] of Object.entries({ achernar: "7+", "dahar-iv": "8 exactly", "le-blanc": "8+", lucerne: "8+", melcher: "7+", "new-ivaarsen:stephensons": "8+", "new-ivaarsen:isf": "8+", protection: "8+", "sun-prairie": "8+", "xhosa-vii": "8+" })) {
+  assert.equal(ROLL_TWICE_PRESENTATION[key].trigger, trigger, key + " retains its own trigger");
+}
+assert.match(ROLL_TWICE_PRESENTATION["new-ivaarsen:stephensons"].procedure, /Reroll secondary/);
+assert.match(ROLL_TWICE_PRESENTATION["new-ivaarsen:isf"].procedure, /Ignore secondary/);
+assert.match(ROLL_TWICE_PRESENTATION.lucerne.procedure, /5 and 6.*same swarm.*Bio-Gen Raid is excluded/);
+assert.match(ROLL_TWICE_PRESENTATION.protection.procedure, /same player/);
+const guidanceSource = fs.readFileSync(new URL("../dist/hot-spots/app.mjs", import.meta.url), "utf8").split("function renderRollTwiceGuidance(profile, row) {")[1].split("\nfunction renderInteractiveComplications")[0];
+const focusSource = fs.readFileSync(new URL("../dist/hot-spots/app.mjs", import.meta.url), "utf8").split("function restoreComplicationFocus(shouldRestore, selector, identity = {}) {")[1].split('\n$("#hotspot-setup").addEventListener("change"')[0];
+const restoreFocus = new Function("shouldRestore", "selector", "identity", "$", focusSource.slice(0, focusSource.lastIndexOf("}")));
+const focused = [];
+const controls = ["stephensons", "isf"].map(force => ({ dataset: { complicationForce: force, complicationChoice: "effect-0" }, focus: options => focused.push({ force, options }) }));
+const focusRoot = () => ({ querySelectorAll: () => controls });
+restoreFocus(true, "input", { complicationForce: "isf", complicationChoice: "effect-0" }, focusRoot);
+assert.deepEqual(focused, [{ force: "isf", options: { preventScroll: true } }], "restore the matching faction and row without scrolling");
+restoreFocus(false, "input", {}, focusRoot);
+restoreFocus(true, "input", { complicationForce: "missing" }, focusRoot);
+assert.equal(focused.length, 1, "unrelated focus and missing controls do not move focus");
+restoreFocus(true, "input", {}, focusRoot);
+assert.equal(focused.at(-1).force, "stephensons", "Edit can focus the first available choice");
+const renderGuidance = new Function("profile", "row", "ROLL_TWICE_PRESENTATION", "isRollTwiceRow", "esc", "renderProvisionalRules", guidanceSource.slice(0, guidanceSource.lastIndexOf("}")));
+for (const [key, value] of Object.entries(ROLL_TWICE_PRESENTATION)) {
+  const [id, side] = key.split(":");
+  const html = renderGuidance({ hotSpot: { id } }, { name: "Roll Twice", sides: side ? [side] : undefined }, ROLL_TWICE_PRESENTATION, row => row.name === "Roll Twice", String, rules => '<span class="provisional-rule">' + rules.join(" ") + '</span>');
+  assert.ok(html.includes(value.printed) && html.includes(value.modifiers) && html.includes(value.procedure), key + " renders its own instructions");
+  assert.match(html, /provisional-rule.*same applicable Command Rights modifier/);
+  assert.doesNotMatch(html, /<input|<select|<button/, "guidance adds no selection or dice controls");
+}
 assert.deepEqual(TRACKS.map(track => track.name), expected, "all eleven Draconis Reach standard tracks are present");
 assert.equal(new Set(TRACKS.map(track => track.id)).size, 11, "track ids are unique");
 assert.equal(GENERAL_RULES.length, 9, "shared reference includes four campaign rules and the five p. 167 sections");
@@ -1626,7 +1656,7 @@ assert.match(app, /Eclipse Expeditions Special Operations.*Guildmaster Phil News
 assert.match(app, /both participating forces are Mercenary.*Mercenary\/Pirate OpFor table/i);
 assert.match(app, /same completed-objective|Current score: Attacker|currently successfully completes the track/);
 assert.match(app, /renderTemporaryHires\(referenceTrack\.temporaryHires, referenceTrack\.temporaryHireNote\)/, "Temporary Hire cards accept contract-aware hiring guidance");
-assert.match(html, /app\.mjs\?v=fi-003-c-lucerne/, "Hot Spots loads the FI-003-C Lucerne correction asset revision");
+assert.match(html, /app\.mjs\?v=fi-003-d2-r1/, "Hot Spots loads the FI-003-D2-R1 focus correction asset revision");
 assert.match(html, /styles\.css\?v=game-worlds-implementation/, "Hot Spots uses the Game Worlds stylesheet cache key");
 assert.ok(css.includes("campaign-field input") && css.includes("hire-card-grid") && css.includes("@media"), "Lucerne controls and reused Temporary Hire cards retain responsive styling");
 

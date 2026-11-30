@@ -1,5 +1,7 @@
 import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=fi-003-c-lucerne";
 
+import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=fi-003-d2";
+
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const esc = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -1593,6 +1595,15 @@ function renderActiveComplications(profile, selection) {
   return '<div class="reference-section active-complications" aria-live="polite"><div class="active-complications-head"><div><div class="panel-kicker">ACTIVE COMPLICATIONS</div><p>Applied tactical effects for the current track.</p></div></div><div class="active-complication-grid">' + effectCards.join("") + '</div>' + extras + '</div>';
 }
 
+function renderRollTwiceGuidance(profile, row) {
+  const key = profile.hotSpot.id + (row.sides?.length ? ":" + row.sides[0] : "");
+  const guidance = ROLL_TWICE_PRESENTATION[key];
+  if (!isRollTwiceRow(row) || !guidance) return '<small>' + esc(row.text) + '</small>';
+  return '<div class="roll-twice-guidance"><p class="reference-copy">' + esc(guidance.printed) + '</p><p class="reference-copy">Trigger: ' + esc(guidance.trigger) + ' · ' + esc(guidance.modifiers) + '</p>' +
+    renderProvisionalRules(["Resolve exactly two secondary results using the same applicable Command Rights modifier as the initial roll; use that modifier on any replacement rolls. " + guidance.procedure + " Do not recursively expand Roll Twice."]) +
+    '<div class="reference-citation">Draconis Reach ' + esc(guidance.source) + ' · general procedure p. 30. Secondary and replacement modifiers remain provisional.</div></div>';
+}
+
 function renderInteractiveComplications(profile) {
   const selection = complicationSelectionState(profile.table);
   if (!selection.expanded && selection.appliedOnce) {
@@ -1633,11 +1644,11 @@ function renderInteractiveComplications(profile) {
         const control = isRollTwiceRow(row)
           ? '<span class="complication-reference-only">Reference only</span>'
           : '<label class="complication-choice"><input type="checkbox" data-complication-choice="' + esc(key) + '" data-complication-force="' + esc(group.sideId) + '"' + ((selection.draft[group.sideId] || []).includes(key) ? " checked" : "") + '><span>' + ((selection.draft[group.sideId] || []).includes(key) ? "Selected" : "Select") + '</span></label>';
-        return '<tr><th scope="row"><span class="complication-roll">' + esc(row.roll) + '</span><strong>' + esc(row.name) + '</strong><small>' + esc(row.text) + '</small></th><td>' + control + '</td></tr>';
+        return '<tr><th scope="row"><span class="complication-roll">' + esc(row.roll) + '</span><strong>' + esc(row.name) + '</strong>' + renderRollTwiceGuidance(profile, row) + '</th><td>' + control + '</td></tr>';
       }).join("");
       return '<div class="separate-complication-table"><strong>' + esc(group.title || side?.name || "Force") + '</strong><div class="shared-rule-table-wrap"><table class="shared-rule-table command-complications-table interactive-complications"><thead><tr><th scope="col">Resolved effect</th><th scope="col">' + esc(side?.name || "Force") + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
     }).join("");
-    const provisional = profile.table.provisional?.length ? '<div class="complication-provisional">' + renderProvisionalRules(profile.table.provisional) + '</div>' : "";
+    const provisional = ""; // Faction-specific Roll Twice guidance is beside each reference row.
     return '<div class="complication-selector"><div class="complication-selector-head"><p>Select the complications already resolved at the table. Roll Twice is a reference instruction; no dice are rolled automatically.</p></div>' + tables + provisional + '<div class="complication-actions"><button type="button" data-apply-complications="true">Apply Complications</button></div></div>';
   }
   const headerCells = profile.participants.map(side => '<th scope="col">' + esc(side.name) + '</th>').join("");
@@ -1650,9 +1661,9 @@ function renderInteractiveComplications(profile) {
       const name = profile.table.singleResult ? ' name="complication-' + esc(complicationSelectionKey()) + '"' : "";
       return '<td><label class="complication-choice"><input type="' + type + '"' + name + ' data-complication-choice="' + esc(key) + '" data-complication-force="' + esc(side.id) + '"' + (checked ? " checked" : "") + '><span>' + (checked ? "Selected" : "Select") + '</span></label></td>';
     }).join("");
-    return '<tr><th scope="row"><span class="complication-roll">' + esc(row.roll) + '</span><strong>' + esc(row.name) + '</strong><small>' + esc(row.text) + '</small></th>' + cells + '</tr>';
+    return '<tr><th scope="row"><span class="complication-roll">' + esc(row.roll) + '</span><strong>' + esc(row.name) + '</strong>' + renderRollTwiceGuidance(profile, row) + '</th>' + cells + '</tr>';
   }).join("");
-  const provisional = profile.table.provisional?.length ? '<div class="complication-provisional">' + renderProvisionalRules(profile.table.provisional) + '</div>' : "";
+  const provisional = !ROLL_TWICE_PRESENTATION[profile.hotSpot.id] && profile.table.provisional?.length ? '<div class="complication-provisional">' + renderProvisionalRules(profile.table.provisional) + '</div>' : "";
   const instruction = profile.table.singleResult
     ? "Select the one shared result already resolved for this track. No dice are rolled automatically."
     : "Select the complications already resolved at the table. Roll Twice is an instruction to resolve additional outcomes outside the browser.";
@@ -2467,6 +2478,13 @@ $("#mission-reference").addEventListener("change", event => {
   }
 });
 
+function restoreComplicationFocus(shouldRestore, selector, identity = {}) {
+  if (!shouldRestore) return;
+  const control = [...$("#complication-configuration").querySelectorAll(selector)].find(element =>
+    Object.entries(identity).every(([key, value]) => element.dataset[key] === value));
+  control?.focus({ preventScroll: true });
+}
+
 $("#hotspot-setup").addEventListener("change", event => {
   const malloryConfiguration = event.target.closest("[data-mallory-configuration]");
   if (malloryConfiguration) {
@@ -2501,6 +2519,7 @@ $("#hotspot-setup").addEventListener("change", event => {
   if (!profile || !selection) return;
   const forceId = input.dataset.complicationForce;
   const rowKey = input.dataset.complicationChoice;
+  const restoreFocus = document.activeElement === input;
   const noComplicationKey = profile.table.rows.map(complicationRowKey).find((key, index) => isNoComplicationRow(profile.table.rows[index]) && complicationRowAppliesToSide(profile.table.rows[index], forceId));
   const chosen = new Set(selection.draft[forceId] || []);
   if (input.checked) {
@@ -2519,12 +2538,14 @@ $("#hotspot-setup").addEventListener("change", event => {
   const track = currentTrack();
   const resolved = resolvedHotSpotStep();
   renderSetupConfiguration(track ? (resolved?.variant ? { ...track, ...resolved.variant } : track) : null);
+  restoreComplicationFocus(restoreFocus, "[data-complication-choice]", { complicationForce: forceId, complicationChoice: rowKey });
 });
 
 $("#hotspot-setup").addEventListener("click", event => {
   const apply = event.target.closest("[data-apply-complications]");
   const edit = event.target.closest("[data-edit-complications]");
   if (!apply && !edit) return;
+  const restoreFocus = document.activeElement === (edit || apply);
   const profile = currentComplicationProfile();
   const selection = complicationSelectionState(profile?.table);
   if (!profile || !selection) return;
@@ -2534,6 +2555,7 @@ $("#hotspot-setup").addEventListener("click", event => {
     const track = currentTrack();
     const resolved = resolvedHotSpotStep();
     renderSetupConfiguration(track ? (resolved?.variant ? { ...track, ...resolved.variant } : track) : null);
+    restoreComplicationFocus(restoreFocus, "[data-complication-choice]");
     return;
   }
   selection.applied = Object.fromEntries(profile.participants.map(side => [side.id, [...(selection.draft[side.id] || [])]]));
@@ -2544,6 +2566,7 @@ $("#hotspot-setup").addEventListener("click", event => {
   }
   if (profile.hotSpot.id === "dahar-iv") daharMissionState().finalized = false;
   renderAll();
+  restoreComplicationFocus(restoreFocus, "[data-edit-complications]");
 });
 
 $("#taking-one-for-team").addEventListener("change", event => {
