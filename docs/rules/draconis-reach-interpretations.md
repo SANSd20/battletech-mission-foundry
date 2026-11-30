@@ -6,7 +6,9 @@ This register records accepted project decisions, unresolved questions, source d
 
 Historical drafting baseline (FI-003-E2): accepted FI-003-E1 inventory and reconciliation; repository `main`, `4b041a7bfc71a6b74662849e09d48a476ded5724`. At that checkpoint FI-003-A through D were closed, and E3 verification and closure were separate from drafting.
 
-Current documentation reconciliation: FI-004-J, 30 November 2026; starting `main`, `15fdeda977c14adb353ab0aef1fc2d58ca764cf8`. FI-003-E verification was accepted and the register was promoted in `1e81012631d9cd22f40022a7b8d82ae704112f6d`; FI-003 is closed. FI-004-H findings and accepted FI-004-I/I-C corrections are recorded below. FI-004-J does not close FI-004, execute FI-004-K, or make new gameplay decisions.
+Historical documentation reconciliation: FI-004-J, 30 November 2026; starting `main`, `15fdeda977c14adb353ab0aef1fc2d58ca764cf8`. FI-003-E verification was accepted and the register was promoted in `1e81012631d9cd22f40022a7b8d82ae704112f6d`; FI-003 is closed. FI-004-H findings and accepted FI-004-I/I-C corrections are recorded below. FI-004-J did not close FI-004, execute FI-004-K, or make new gameplay decisions.
+
+Current reconciliation: **FI-004-K2, 30 November 2026**, starting `main`, `df1facb5430a740d50ba32fd15c47c67c552faef`. Both newly supplied errata documents were independently read in full and compared with the bounded application subjects below. All eleven source dependencies have explicit current dispositions. FI-004 closure is recommended only for this targeted scope, pending Chat acceptance and separately authorized documentation commit/push; deferred interpretations and broader publication-certification limits remain open. No new gameplay decision or application change is made.
 
 ### Adopted source authority
 
@@ -81,7 +83,7 @@ Record identifiers are canonical unless listed as aliases. Aliases do not create
 | Completed FI-004 corrections | [Accepted correction records](#completed-fi-004-corrections) | Two findings corrected, verified, committed and pushed under I4 |
 | Superseded history | [Section 7](#7-superseded-decisions) | Retained; not active rules |
 | Provenance discrepancies | [Section 8](#8-provenance-discrepancies) | Documented; application correction not authorized by this register |
-| Supporting sources | [Section 9](#9-supporting-source-dependencies) | Availability distinguished from FI-004 reconciliation |
+| Supporting sources | [Section 9](#9-supporting-source-dependencies) | K2 targeted verification complete; residual dependencies explicitly dispositioned |
 
 Priority open records: **FI-001-003**, **FI-002-004**, **XHOSA-AMB-002**. Closure of a presentation batch does not close the underlying provisional questions.
 
@@ -1006,7 +1008,43 @@ Also located in E1: official Loneliness Island Poster Map and historical Draconi
 | MapPack: Alien Worlds, 2021 two-page rules | Local source located; complete BattleTech Fungal Crevasse procedure on rules p. 2 inspected, alongside the distinct Draconis Reach Alpha Strike procedure. Not an audit of every MapPack terrain type. |
 | Loneliness Island Poster Map | Local two-page source available. No new comprehensive Mallory audit performed. |
 
-FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it does not perform FI-004-K or independently repeat every H source/browser check. The Xotl clarification and Core p. 120 were independently reconfirmed in J as stated in section 1.
+FI-004-J recorded accepted FI-004-H coverage and the completed I4 corrections; it did not perform FI-004-K or independently repeat every H source/browser check. The Xotl clarification and Core p. 120 were independently reconfirmed in J as stated in section 1. The table above is historical H/J coverage, not the current acquisition status of the two errata PDFs.
+
+### FI-004-K2 source inspection and applicability
+
+Both exact supplied filenames were located in the local Downloads directory, outside the four-file synced project mirror. Machine-specific paths are omitted from this permanent register. All five Core errata pages and all four Mercenaries errata pages were independently text-read, including their internal edition/date statements. This inspection does not physically incorporate either errata into a rulebook PDF or certify every annotated correction in those PDFs.
+
+| Inspected document | Provenance and identity |
+| --- | --- |
+| `BattleTech Core Rulebook - 2026-11-03 - v0.2.pdf` | Version 0.2; internal date **3 November 2026**; five pages; applies to the first printing of the 2026 Core Rulebook. SHA-256: `1d26b2d458a261828ad74f834e67a11cab7c0d375ff97c4cb25ff2c74666062c`. |
+| `BattleTech Mercenaries - 2025-12-29 - v2.01.pdf` | Version 2.01; internal date **29 March 2025**; four pages; first-printing Mercenaries box set. The filename's **2025-12-29** is not its internal publication date. SHA-256: `b72a69471b86d65ed6601ce5744713b2f41b3c8cf8d45744a33ec2b5cafe92f7`. A byte-identical local Box-library copy was also located. |
+
+The following comparison covers implemented procedures, reproduced instructions and reference-only treatment. It is not a tactical combat-engine audit. No additional confirmed implementation defect was identified in this bounded comparison. Application provenance still names earlier source/verification checkpoints in places; this documentation does not silently update those constants or claim that earlier verification included v0.2.
+
+| Core v0.2 subject / corrected printed page (errata PDF page) | Application finding / disposition |
+| --- | --- |
+| Ice, pp. 111, 124 (3) | D `actOfPiracySystemTable` and A `renderCurrentTrackInputs` preserve De Berry's explicit Draconis Reach p. 125 **+4** piloting/driving modifier. Neither introduces an automatic entry PSR solely for ice. Current general Core ice does not require that entry check; other PSRs receive its general +1. Preserve the already accepted scenario treatment; no new stacking interpretation is made. |
+| Probe minefield detection, p. 156 (4) | Enemy minefields within probe radius are revealed at movement end; Asset Probe radius is four hexes. Achernar `achernarCommandComplications` retains six heavy-density fields placed by the opponent; Alta `ALTA_VISTA_COMMAND_COMPLICATIONS` retains Raven's 20 BSP per Scale, visible placement within/adjacent to buildings and building damage; piracy `ACT_OF_PIRACY_COMMAND_COMPLICATIONS` retains two per player within three hexes/five inches of center. Detection remains an external Core procedure, not a simulator. Piracy density remains unresolved. |
+| Infantry Asset fire degradation, p. 148 (4) | The correction concerns conventional infantry Asset degradation after a non-destroying Destroy Check. D `SUN_PRAIRIE_COMMAND_COMPLICATIONS` instead reproduces explicit scenario fire: BT 5 heat for occupying a burning hex plus 2 per traversed burning hex, AS 1 heat, non-heat-tracking units convert heat to damage, smoke +1 TN. Preserve these scenario instructions; the browser does not resolve Asset degradation/Destroy Checks. |
+| Asset stacking/VTOL, p. 143; Destroy Checks/pods, p. 146; Arrow IV, p. 149; Strike targeting, p. 153; AE grouping, pp. 181–182 (3–4) | Unit/support names and entitlements are listed, but these combat procedures are neither calculated nor reproduced as conflicting instructions. Core governs external resolution: VTOL movement exception; A/B-pod exception; corrected Arrow IV target classification; Strikes target units rather than only hexes (strafing remains hex-based); AE location/group treatment. No application correction is established. Do not combine older Mercenaries Arrow IV grouping with newer Core classification. |
+| BV errata, errata PDF p. 1 | Light Plasma Rifle BV/ammo 112/14; Heavy 246/31, with their stated extra non-'Mech damage. Homing Arrow IV surcharge is 50 BV per Homing-equipped launcher per TAG instance, applied before C3/skill adjustments, with the stated rear-only exception. Asset TAG adds 3/5/7 BSP at skill 6/5/4 per qualifying launcher. Other alternate ammunition has no extra surcharge beyond standard per-ton BV. Neither app builds weapon BV, counts TAG/launchers or prices ammunition. A `currentOpForRow` selects fixed published entries; D support/hires tables store printed values. Core `dist/app.js` displays Scale × 2,000 BV and references BV/BSP conversion; it does not price equipment. No printed BV, imported data or table is changed or certified against this errata. Retain the bounded FI-006 dependency below. |
+| Shutdown/Heat, pp. 40, 104; movement table, pp. 48, 260; TAG indirect fire, p. 70; pushing, p. 83; hardened armor, p. 91; destroyed slots, p. 94; hip, p. 99; domino, p. 114; avalanche example, p. 125 (2–3) | All remaining entries on errata PDF pp. 2–3 were inspected. The application does not calculate these attack, movement, critical, Heat or displacement mechanics or reproduce the corrected examples/tables. Scenario environmental instructions are retained, rather than inferring new interactions from a general correction. |
+| ELRM, p. 186; rifles, p. 190; ammunition Tech Base, p. 190; inferno Arrow IV, p. 190; AP, p. 191; inferno missiles, p. 192; semi-guided, p. 193; Apollo, p. 197; quads, p. 239; ATM table, p. 252 (4–5) | All remaining entries on errata PDF pp. 4–5 were inspected. No weapon-attack, ammunition, heat-duration, PSR or equipment-stat adjudicator for these corrections is implemented. Weapon/unit names in fixed opposition lists do not imply a weapon-stat calculator. No direct correction was established; broader record-sheet/equipment validation is outside this check. |
+
+| Mercenaries v2.01 corrected subject / printed page (errata PDF page) | Application finding / disposition |
+| --- | --- |
+| Asset TMM/infantry, p. 6; indirect fire, p. 7; BA transport, p. 8; Arrow IV, p. 9; Heavy Bombing, p. 13 (1–2) | External combat procedures: fixed Asset TMM/own-hex infantry attacks, IF TMM loss and attack modifier, internal APC BA capacity, Arrow IV grouping and six bombing damage groups. Browser support lists do not adjudicate them. Current Core precedence governs covered general BFS mechanics; do not import older conflicting damage classification/grouping. Scenario cargo is not ordinary BA transport. |
+| BV integration, p. 16; skill advances, p. 17; unit/example corrections, pp. 17–18, 24 (2–3) | The corrected Mercenaries examples/lists are not imported as these Draconis Reach tables. No affected weapon BV or Mercenaries skill-price calculation is implemented. D `NAMED_PILOT_HANDICAP_RULE` retains the Draconis Reach p. 39/186 errata procedure and scenario skill assignments; do not substitute earlier campaign training or automatically adjust fixed scenario BV/PV. |
+| Combat pay, p. 20 (2); payments/costs sheet, p. 33 (4) | The correction uses **500 SP × track Scale**, not negotiated Base Pay. Independently reread Draconis Reach printed p. 26/PDF p. 28 and its sheet printed p. 37/PDF p. 39: preserve 250/500/750 SP per Scale for unsuccessful/successful/all-objective outcomes and zero-payment exceptions, with explicit scenario overrides. Browser campaign/payment references are not an automatic general pay ledger. Game Worlds, Mallory, Sun Prairie and piracy payment exceptions remain unchanged. |
+| Duplicate complications, p. 24 (2) | The older instruction discards duplicates without rerolling. It does not replace the ten individually recorded Draconis Reach Roll Twice procedures or their distinct reroll/effect rules and provisional modifiers. All ten existing child records and implemented procedures remain unchanged. |
+| Repairs and personnel training, p. 29; breaking-contract example, p. 31; sheet, p. 33 (3–4) | Highest-severity repairs, partial armor limits, between-contract training, example bookkeeping, travel/maintenance/rearm/purchase/sale/salvage costs were inspected. Browser contract-specific references and tactical salvage stay unchanged; no general maintenance/repair/training ledger is implemented. Preserve Draconis Reach Named Pilots, explicit repair-only funds, hiring-hall modifiers and scenario purchase/salvage exceptions. These are not certifications of every old campaign example. |
+| Inner Sphere Battle Armor BFS card (4) | Errata confirms box-set 13 (15) rather than the ForcePack discrepancy. The application lists support unit names/quantities rather than a selectable BFS-card cost catalog; no conflicting card-cost calculator was identified. No card asset or BSP table is silently changed. |
+
+**Current K2 dispositions:** The dated K2 field in each of the eleven records below is its current dependency disposition. Earlier H/J inspection descriptions remain historical evidence, not renewed acquisition blockers. Primary authority counts remain unchanged: existing Unresolved source records retain their residual comprehensive-certification or compatibility subjects even when targeted verification is complete. Workflow completion does not upgrade an unresolved gameplay interpretation or an evidence-pending clarification.
+
+**FI-006 bounded follow-up:** Verify release-facing external source links, their edition/revision wording and the documented mismatch between older in-app source labels and later register inspection. If release verification actually promises current equipment/force-cost accuracy, inspect only affected plasma/TAG/Homing/alternate-ammunition inputs and the relevant selected fixed force/card data against current authority; do not treat this register as independent certification of their printed BV/PV/BSP. Ordinary Scale ceilings, published opposition generation and support entitlements are not an equipment-pricing engine. Keep accepted scenario values until separately authorized evidence establishes a correction. Remaining named-environment/non-'Mech compatibility and original clarification artifacts stay in their existing records; neither is converted into a new implementation decision here.
+
+**FI-004 closure assessment:** K2 targeted source acquisition/applicability work is complete; the two I4 corrections remain intact and regressions pass. All eleven dependencies are dispositioned, with unresolved gameplay questions, historical comparison, missing evidence and whole-publication incorporation limits explicitly retained. No additional material application defect was confirmed in the bounded comparison. Recommend FI-004 closure **pending Hotspot Questions acceptance and separately authorized documentation commit/push**. This does not close FI-001-003, FI-002-004, XHOSA-AMB-002, post-40 provenance, FI-005, RC-001, FI-006, Phase 3 release or Hinterlands, nor certify all supporting publications. No browser retest was necessary for these static reference/calculation applicability findings; earlier browser limits remain in the records.
 
 ### SRC-ASCE-702-001
 
@@ -1017,6 +1055,7 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** P official v7.02 link/provenance; T Objective Raid/Mallory/Game Worlds reference assertions are not full errata reconciliation.
 - **History / related:** E1 source inventory; FI-004-H targeted inspection; FI-004-J documentation reconciliation; SRC-CARGO-001 and environment rules.
 - **Outstanding clarification:** Remaining applicability review outside the targeted H inspection; local archival acquisition is not the same as rules resolution. No blanket “no applicable errata” conclusion follows from keyword searches.
+- **K2 current disposition (30 November 2026):** Targeted verification complete. Preserve H’s targeted v7.02 review; comprehensive AS:CE errata reconciliation remains explicitly deferred, not certified.
 
 ### SRC-PIRACY-MINEFIELDS-001
 
@@ -1027,6 +1066,7 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** D `ACT_OF_PIRACY_COMMAND_COMPLICATIONS`; T Acts of Piracy complication tests; P supporting provenance.
 - **History / related:** Accepted piracy supplemental scope; E1 page/source gaps; FI-004-H independent inspections; FI-004-J reconciliation. SRC-CORE-ERRATA-001 and SRC-MERCENARIES-BFS-001.
 - **Outstanding clarification:** Scenario density and remaining broad source reconciliation; no substitution of one system's placement mechanics for the other.
+- **K2 current disposition (30 November 2026):** Targeted supporting-rule verification complete. Core v0.2 p. 156 (errata PDF p. 4) confirms movement-end probe detection and four-hex Asset Probe radius. Scenario density remains unresolved under PIRACY-AMB-001. Preserve quantities, recipients, visibility and placement; defer broader incorporation certification.
 
 ### SRC-PIRACY-MUD-001
 
@@ -1037,6 +1077,7 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** D `ACT_OF_PIRACY_TERRAIN_TABLES`, scenario setup; T piracy terrain/branch assertions.
 - **History / related:** Accepted piracy supplemental scope; E1 unverified supporting-page status; FI-004-H passage verification; FI-004-J reconciliation. SRC-ASCE-702-001 retains broader limitations.
 - **Outstanding clarification:** None identified for this bounded reference treatment. Broader errata and compatibility questions remain in their separate records.
+- **K2 current disposition (30 November 2026):** Targeted verification complete. Preserve the verified BattleTech scenario exception and Alpha Strike supporting-rule reference; no simulator or new conversion is required.
 
 ### SRC-CARGO-001
 
@@ -1047,6 +1088,7 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** D capacity/piracy provisional constants; T capacity formulas/conditional cargo tests; P cargo provenance.
 - **History / related:** A3/E1; FI-004-H inspection and FI-004-J reconciliation; FI-004 and SRC-ASCE-702-001. OBJECTIVE-RAID-CAPACITY-001, OBJECTIVE-RAID-COMPONENT-COUNT-001, PIRACY-AMB-001 and PIRACY-AS-CARGO-001 retain their existing gameplay dispositions.
 - **Outstanding clarification:** Relevant exact-edition cargo/lifting passages, errata, and scenario override applicability.
+- **K2 current disposition (30 November 2026):** Explicitly defer remaining capacity relationships, Hazelhurst AS handling and conversion questions. Preserve all four linked gameplay records. Neither new errata resolves these questions; BA/APC transport does not decide component capacity.
 
 ### SRC-GAMEWORLDS-ENVIRONMENT-001
 
@@ -1057,6 +1099,7 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** D Game Worlds environment definitions; T environment assertions; P supporting sources and official publisher links.
 - **History / related:** Accepted Game Worlds supplemental batch; E1/E2 incomplete-verification checkpoint; FI-004-H inspection; I4; FI-004-J reconciliation. SRC-ASCE-702-001, SRC-ALIEN-WORLDS-001 and SRC-CORE-COMPATIBILITY-001.
 - **Outstanding clarification:** Remaining errata applicability and older named-environment/non-BattleMech compatibility, not renewed uncertainty about whether the inspected fungal procedures differ between systems.
+- **K2 current disposition (30 November 2026):** Targeted verification complete. I4’s initial-plus-additional AS fungal checks remain intact; no further material defect was established. Preserve verified environmental procedures; explicitly defer general incorporation certification and bounded older-environment/non-Mech compatibility.
 
 ### SRC-CLARIFICATION-ARTIFACTS-001
 
@@ -1067,6 +1110,7 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** D clarification/provenance constants; P; T accepted clarification behavior assertions.
 - **History / related:** F2/A3/B3, E1/E2; canonical clarification records above. FI-004-H/J did not recover the original clarification artifacts; this dependency remains open.
 - **Outstanding clarification:** Recover artifacts/direct URLs, attribution and any unknown time zones. Alta author/date/URL remain not recovered.
+- **K2 current disposition (30 November 2026):** Explicitly defer pending recovery of original evidence. K2 recovered no missing artifact. Preserve all six evidence-pending clarifications and their limitations; no official-authority upgrade.
 
 ### SRC-CORE-ERRATA-001
 
@@ -1077,6 +1121,7 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** D Acts of Piracy Core references; P supporting provenance; T piracy text assertions do not certify a complete errata incorporation.
 - **History / related:** FI-004-H source inventory; FI-004-J documentation. SRC-PIRACY-MINEFIELDS-001 and SRC-CORE-COMPATIBILITY-001; remaining disposition belongs to FI-004-K.
 - **Outstanding clarification:** Inspect v0.2 contents and applicable differences; record whether remaining incorporation limits are resolved or explicitly deferred. No automatic application correction follows from the version difference alone.
+- **K2 current disposition (30 November 2026):** v0.2 obtained and all five pages independently inspected; the current contents/applicability gap is resolved by the K2 table. Earlier non-inspection describes H/J only. Physical incorporation into the annotated Core PDF remains uncertified and explicitly deferred. Primary Unresolved retains this residual certification subject; the inspected errata itself is official authority. Retain bounded FI-006 source/affected-force-data verification without changing printed values.
 
 ### SRC-BMM-8-001
 
@@ -1087,6 +1132,7 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** D supporting references; P BMM/cargo provenance; T reference assertions are not an eighth-printing comparison.
 - **History / related:** FI-004-H finding; FI-004-J record. SRC-CORE-COMPATIBILITY-001 and SRC-CORE-ERRATA-001; Core governs the covered general BattleTech subjects under the adopted policy.
 - **Outstanding clarification:** Relevant historical differences only; obtain/inspect the needed printing or explicitly retain the bounded limitation in FI-004-K.
+- **K2 current disposition (30 November 2026):** Explicitly defer eighth-printing historical comparison; retain the original BMM reference and verified seventh-printing evidence. This gap does not independently block targeted FI-004 closure: current Core/v0.2 governs covered general mechanics, explicit Draconis Reach exceptions remain controlling, and no additional material defect was established. The missing printing was not inspected.
 
 ### SRC-MERCENARIES-BFS-001
 
@@ -1097,6 +1143,7 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** D `ACT_OF_PIRACY_COMMAND_COMPLICATIONS`; T piracy minefield quantity/placement assertions; P supporting provenance. These are not whole-book incorporation tests.
 - **History / related:** FI-004-H source discovery/inspection; FI-004-J record. SRC-PIRACY-MINEFIELDS-001 and SRC-CORE-ERRATA-001.
 - **Outstanding clarification:** Remaining errata-incorporation evidence, if needed for a specific rule; do not reopen source availability or import Mercenaries' older Objective Raid mechanics over Draconis Reach.
+- **K2 current disposition (30 November 2026):** v2.01 obtained and all four pages independently inspected. Internal date is 29 March 2025; supplied filename says 2025-12-29. Application relevance is documented above. Physical incorporation into the older annotated Mercenaries PDF remains uncertified and explicitly deferred; primary Unresolved retains this residual subject rather than an access gap. Preserve Core precedence, Draconis Reach exceptions, ten Roll Twice procedures, Named Pilots and scenario costs.
 
 ### SRC-CORE-COMPATIBILITY-001
 
@@ -1107,6 +1154,7 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** D Melcher Moonless Night, Carcassonne lighting/atmosphere, piracy terrain references; T preservation assertions do not adjudicate these compatibility questions.
 - **History / related:** FI-004-H; FI-004-J adopted-authority subsection. SRC-CORE-ERRATA-001, SRC-BMM-8-001 and SRC-GAMEWORLDS-ENVIRONMENT-001.
 - **Outstanding clarification:** Precisely identified older named-environment and non-BattleMech interactions; resolve with applicable evidence or retain explicit limitations in FI-004-K. Do not expand this into an unbounded rulebook audit.
+- **K2 current disposition (30 November 2026):** Explicitly defer bounded older named-environment and non-BattleMech compatibility questions. No additional confirmed application defect or release blocker was established in this targeted comparison. FI-006 must carry forward these limits without claiming complete compatibility or deciding unspecified interactions.
 
 ### SRC-ALIEN-WORLDS-001
 
@@ -1117,8 +1165,9 @@ FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it
 - **Code/tests:** D Carcassonne `special`; T BattleTech/AS fungal, atmosphere and darkness assertions, including `carcassonneFungalSpores` in I4. No automatic spore tracking or movement simulator.
 - **History / related:** E1/E2 source/verification limitations preserved as history; FI-004-H independent inspection; FI-004-I/I-C; FI-004-J record. SRC-GAMEWORLDS-ENVIRONMENT-001 retains broader compatibility/errata limits.
 - **Outstanding clarification:** None for access to this source or the inspected passage. Broader compatibility is tracked separately, not silently closed here.
+- **K2 current disposition (30 November 2026):** Targeted source verification closed. Preserve the independently verified complete BattleTech Fungal Crevasse procedure and distinct AS treatment including I4’s correction. Other MapPack terrain and general compatibility are outside this closure.
 
-FI-005-001 (Game Worlds system-specific counter layout), RC-001 (Random Contract Support), FI-006 (release verification), Phase 3 release, and Hinterlands integration remain separate workstreams. A lack of page-level overflow does not close the internal counter-layout finding. FigCraft preparation completion does not close FI-005 design review. FI-004-K remains a separate closure/disposition workstream; FI-004-J does not execute it.
+FI-005-001 (Game Worlds system-specific counter layout), RC-001 (Random Contract Support), FI-006 (release verification), Phase 3 release, and Hinterlands integration remain separate workstreams. A lack of page-level overflow does not close the internal counter-layout finding. FigCraft preparation completion does not close FI-005 design review. FI-004-K2 records targeted closure readiness and explicit deferrals above; final closure requires Chat acceptance and separate documentation promotion.
 
 ## 10. Register maintenance procedure
 
@@ -1132,4 +1181,4 @@ FI-005-001 (Game Worlds system-specific counter layout), RC-001 (Random Contract
 8. Proposed documentation/provenance corrections do not authorize application changes. Obtain the scoped authority required for implementation, testing, commit/push, and deployment separately.
 9. Before register promotion, verify ID/alias uniqueness, navigation, source/code/test/history references, inventory coverage (including non-amber/manual records), open findings, authority classifications and superseded cross-links. Run established checks and review the documentation-only diff.
 
-Historical E2 scope was this document and its README link only; E3 subsequently verified the register before its separately authorized promotion. Current FI-004-J scope is this register only: reconcile accepted source findings and completed corrections, preserve decisions/history, and leave the documentation uncommitted for review. Application/provenance changes, new interpretations, FI-004-K execution and all deferred remediation remain outside this documentation authority.
+Historical E2 scope was this document and its README link only; E3 subsequently verified the register before its separately authorized promotion. Historical FI-004-J scope was this register only. Current FI-004-K2 scope is bounded application inspection, errata reconciliation, dependency disposition and closure-readiness assessment. Preserve decisions/history and leave the documentation uncommitted for review. Application/test/provenance changes, new interpretations and deferred remediation remain outside this authority.
