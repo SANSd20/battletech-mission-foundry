@@ -4,7 +4,27 @@
 
 This register records accepted project decisions, unresolved questions, source dependencies, and superseded interpretations. It does not override published rules or turn an accepted project interpretation into official errata. It is documentation, not an application rules engine.
 
-Drafting baseline: accepted FI-003-E1 inventory and reconciliation. Repository baseline: `main`, `4b041a7bfc71a6b74662849e09d48a476ded5724`. FI-003-A through D are closed; E2 creates this register for review. E3 verification and closure are separate. No new gameplay decisions are made here.
+Historical drafting baseline (FI-003-E2): accepted FI-003-E1 inventory and reconciliation; repository `main`, `4b041a7bfc71a6b74662849e09d48a476ded5724`. At that checkpoint FI-003-A through D were closed, and E3 verification and closure were separate from drafting.
+
+Current documentation reconciliation: FI-004-J, 30 November 2026; starting `main`, `15fdeda977c14adb353ab0aef1fc2d58ca764cf8`. FI-003-E verification was accepted and the register was promoted in `1e81012631d9cd22f40022a7b8d82ae704112f6d`; FI-003 is closed. FI-004-H findings and accepted FI-004-I/I-C corrections are recorded below. FI-004-J does not close FI-004, execute FI-004-K, or make new gameplay decisions.
+
+### Adopted source authority
+
+The following is the adopted **project authority policy**, not a verbatim publisher-issued hierarchy:
+
+1. Applicable Draconis Reach errata.
+2. Explicit Draconis Reach contract and track rules.
+3. General Draconis Reach campaign rules.
+4. BattleTech Core Rulebook as the current general BattleTech baseline.
+5. Alpha Strike: Commander's Edition as the independent Alpha Strike baseline, not a lower-priority substitute for BattleTech mechanics.
+6. Applicable older and advanced supporting rules where not superseded.
+7. Accepted and provisional project interpretations, retaining their individual authority limitations.
+
+Evaluate an authoritative clarification at the level of the rule it clarifies. Do not automatically replace explicit scenario mechanics with newer general rules or use BattleTech rules to fill Alpha Strike gaps without authority.
+
+**Official — verified clarification:** Xotl's [Active Rule Books reply #1](https://www.battletech.com/forums/index.php/topic,92049.0.html), posted 19 November 2026 at displayed 10:58:42, establishes Core Rulebook/errata precedence for covered subjects and continued applicability of older books otherwise. The original forum reply was independently inspected in FI-004-H and reconfirmed in FI-004-J on 30 November 2026; displayed time zone was not established. This verification concerns that clarification, not every line of the project policy.
+
+**Official — printed:** Core Rulebook, First Printing (2026), printed p. 120/PDF p. 121, describes its battlefield rules as standard templates and permits explicit mission-specific environmental exceptions. The passage was inspected in FI-004-H and reread in FI-004-J. This supports preserving the explicit Draconis Reach exceptions; it does not resolve unnamed conversions or all older-rule compatibility questions. See [SRC-CORE-COMPATIBILITY-001](#src-core-compatibility-001).
 
 ### Reading a record
 
@@ -45,6 +65,8 @@ History keys (all are repository commits):
 | B3 | `59d5547` | FI-003-B scenario victory and special rules |
 | C3 | `e4160a5` | FI-003-C Lucerne/Tigress and FI-001-010 |
 | D3 | `4b041a7` | FI-003-D Roll Twice presentation and keyboard focus |
+| E3 | `1e81012` | Verified FI-003-E interpretation register promotion |
+| I4 | `15fdeda` | FI-004-I/I-C: Alta minefield recipient and Alpha Strike initial fungal check |
 
 ## 2. Status and interpretation index
 
@@ -56,25 +78,26 @@ Record identifiers are canonical unless listed as aliases. Aliases do not create
 | Roll Twice parent and ten children | [Section 4](#4-roll-twice-parent-and-child-records) | D3 implemented; modifier interpretation remains provisional |
 | All fifteen contracts | [Section 5](#5-contract-specific-interpretations) | Includes non-amber manual questions and resolved records |
 | FI-001 / FI-002 | [Section 6](#6-fi-001-and-fi-002-reconciliation) | 9/10 and 4/5 findings closed respectively |
+| Completed FI-004 corrections | [Accepted correction records](#completed-fi-004-corrections) | Two findings corrected, verified, committed and pushed under I4 |
 | Superseded history | [Section 7](#7-superseded-decisions) | Retained; not active rules |
 | Provenance discrepancies | [Section 8](#8-provenance-discrepancies) | Documented; application correction not authorized by this register |
 | Supporting sources | [Section 9](#9-supporting-source-dependencies) | Availability distinguished from FI-004 reconciliation |
 
 Priority open records: **FI-001-003**, **FI-002-004**, **XHOSA-AMB-002**. Closure of a presentation batch does not close the underlying provisional questions.
 
-Primary authority counts apply to canonical records, not to every mixed-authority sentence or repeated consumer. The ten Roll Twice child records are counted as accepted project applications; their provisional modifier dependency is separately recorded. Superseded decisions are retained in section 7 rather than counted again as active records.
+Primary authority counts apply to canonical records, not to every mixed-authority sentence or repeated consumer. The verified Xotl clarification is documented in section 1, not counted as an additional canonical record. The ten Roll Twice child records are counted as accepted project applications; their provisional modifier dependency is separately recorded. Superseded decisions are retained in section 7 rather than counted again as active records. FI-004-J preserves all 78 existing canonical IDs and 10 aliases, adds two completed-finding records and five source records, and updates the verified SRC-PIRACY-MUD-001 classification.
 
 | Primary authority | Canonical records |
 | --- | ---: |
-| Official — printed | 15 |
+| Official — printed | 19 |
 | Official — errata | 4 |
 | Official — verified clarification | 0 |
 | Accepted clarification — evidence pending | 6 |
 | Accepted project interpretation | 14 |
 | Provisional project interpretation | 22 |
-| Unresolved | 17 |
+| Unresolved | 20 |
 | Superseded | 0 |
-| **Total** | **78** |
+| **Total** | **85** |
 
 | Canonical identifier | Primary authority |
 | --- | --- |
@@ -149,13 +172,20 @@ Primary authority counts apply to canonical records, not to every mixed-authorit
 | [MALLORY-AMB-004](#mallory-amb-004) | Provisional project interpretation |
 | [MALLORY-AMB-005](#mallory-amb-005) | Unresolved |
 | [MALLORY-TRACK-FORCE-001](#mallory-track-force-001) | Accepted clarification — evidence pending |
+| [FI-004-H-ALTA-MINEFIELDS-001](#fi-004-h-alta-minefields-001) | Official — printed |
+| [FI-004-H-GAMEWORLDS-FUNGAL-001](#fi-004-h-gameworlds-fungal-001) | Official — printed |
 | [PROVENANCE-POST40-001](#provenance-post40-001) | Unresolved |
 | [SRC-ASCE-702-001](#src-asce-702-001) | Unresolved |
 | [SRC-PIRACY-MINEFIELDS-001](#src-piracy-minefields-001) | Unresolved |
-| [SRC-PIRACY-MUD-001](#src-piracy-mud-001) | Unresolved |
+| [SRC-PIRACY-MUD-001](#src-piracy-mud-001) | Official — printed |
 | [SRC-CARGO-001](#src-cargo-001) | Unresolved |
 | [SRC-GAMEWORLDS-ENVIRONMENT-001](#src-gameworlds-environment-001) | Unresolved |
 | [SRC-CLARIFICATION-ARTIFACTS-001](#src-clarification-artifacts-001) | Accepted clarification — evidence pending |
+| [SRC-CORE-ERRATA-001](#src-core-errata-001) | Unresolved |
+| [SRC-BMM-8-001](#src-bmm-8-001) | Unresolved |
+| [SRC-MERCENARIES-BFS-001](#src-mercenaries-bfs-001) | Unresolved |
+| [SRC-CORE-COMPATIBILITY-001](#src-core-compatibility-001) | Unresolved |
+| [SRC-ALIEN-WORLDS-001](#src-alien-worlds-001) | Official — printed |
 
 Alias inventory:
 
@@ -896,7 +926,29 @@ This is a finding crosswalk, not a second set of canonical interpretation record
 | FI-002-004 | Dahar identifiers | **Open**; alias of DAHAR-AMB-001; unconfirmed report | Post 36; F2 |
 | FI-002-005 | Alta mutual-withdrawal continuation | Closed; ALTA-MUTUAL-WITHDRAWAL-001; original attribution unavailable | F2/B3 |
 
-Recorded progress: **FI-001 9/10**, **FI-002 4/5**. FI-003-A/B/C/D are closed. FI-003-E is not closed by drafting this document.
+Recorded progress: **FI-001 9/10**, **FI-002 4/5**. FI-003-A/B/C/D are closed. E2 drafting did not close FI-003-E; subsequent E3 acceptance and promotion in `1e81012631d9cd22f40022a7b8d82ae704112f6d` closed FI-003-E. FI-004-I-C is closed; FI-004 as a whole remains subject to separate reconciliation and closure.
+
+### Completed FI-004 corrections
+
+### FI-004-H-ALTA-MINEFIELDS-001
+
+- **Scope/source:** Alta Vista Command Complications result 3; Draconis Reach, First Printing, printed p. 81/PDF p. 83. No replacement of this recipient was identified in the established November 27 master checkpoint.
+- **Requirement/ambiguity:** The Raven player receives up to 20 BSP of Minefield assets per track Scale; the former application text incorrectly awarded the allowance to each player. This was a confirmed implementation defect, not a new interpretation.
+- **Disposition / authority:** Corrected to “The Raven player may select up to 20 BSP of Minefield assets per Scale.” Official — printed. Placement within or adjacent to buildings, visibility to both players and the building-damage procedure are preserved.
+- **Implementation / verification:** Corrected, verified, committed and pushed under FI-004-I/I-C. The complication is resolved for Escobar, but its minefield allowance belongs to Raven. The existing generic applied-card owner label continues to identify Escobar; the effect-recipient sentence explicitly identifies Raven. Selection and rendering behavior were preserved.
+- **Code/tests:** D `ALTA_VISTA_COMMAND_COMPLICATIONS.rows`, Minefields; A `renderActiveComplications`; T assertion “Alta Vista awards the minefield allowance to the Raven player, not both players”.
+- **History / related:** FI-004-H independently inspected the printed passage and rendered the defect. Commit `15fdeda977c14adb353ab0aef1fc2d58ca764cf8` — “Correct Alta Vista minefield recipient and AS fungal checks” — contains both authorized fixes and four focused assertions. Both syntax checks, both suites and diff checks passed; isolated browser verification covered the Setup text and applied Alta card. No comprehensive site-wide browser audit is claimed; no unrelated application changes were made. GEN-COMPLICATION-EFFECT-SCOPE-001 retains its existing disposition.
+- **Outstanding clarification:** None for the printed recipient. The generic owner label is retained presentation behavior, not an extra Escobar allowance.
+
+### FI-004-H-GAMEWORLDS-FUNGAL-001
+
+- **Scope/source:** Carcassonne Alpha Strike Fungal Crevasse; Draconis Reach, First Printing, printed p. 155/PDF p. 157. No replacement of this check procedure was identified in the established November 27 master checkpoint.
+- **Requirement/ambiguity:** Movement through fungal spores requires an initial 1D6 check and an additional check for each 2 inches of movement. The former application text omitted the initial check. This was a confirmed implementation defect.
+- **Disposition / authority:** State initial and additional checks separately; a result of 6 on any check attaches one spore, to a maximum of three. Official — printed. Preserve cumulative −2 inches MV per spore, one total −1 TMM with two or more spores, removal and failure damage, and all BattleTech fungal, atmospheric and darkness instructions.
+- **Implementation / verification:** Corrected, verified, committed and pushed under FI-004-I/I-C. No movement simulator or automatic spore tracking was introduced. Complete data-file comparison confirmed that only the two authorized rule strings changed.
+- **Code/tests:** D Carcassonne variant `special`, “Alpha Strike — Fungal Spores”; A mission-reference rendering; T `carcassonneFungalSpores` assertions for initial check, additional checks, and attachment result/cap. All four new assertions across both corrections reject the old wording and accept the corrected wording.
+- **History / related:** Commit `15fdeda977c14adb353ab0aef1fc2d58ca764cf8` — “Correct Alta Vista minefield recipient and AS fungal checks”. Both syntax checks, both suites and diff checks passed; isolated browser verification confirmed Carcassonne text and retained instructions, with no captured browser errors or warnings. The served data hash matched the repository. No comprehensive site-wide browser audit is claimed. SRC-GAMEWORLDS-ENVIRONMENT-001 retains remaining source/compatibility limits.
+- **Outstanding clarification:** None for the initial/additional-check correction; broader compatibility questions are separate.
 
 ## 7. Superseded decisions
 
@@ -937,48 +989,63 @@ Other provenance cautions:
 
 ## 9. Supporting-source dependencies
 
-Availability is separate from authority reconciliation. E1 located readable PDF files in the local source library for Core Rulebook with errata v0.1; BattleMech Manual corrected seventh printing; BMM errata 20230917 v7.01; AS:CE seventh printing (filename v7.01); Tactical Operations: Advanced Rules corrected sixth printing; and its v7.0 errata. E1 identified PDF files, not completion of title-page/contents/errata reconciliation. These are not present in the four-file synced `sources/` mirror inspected in E1. Machine-specific paths are deliberately omitted.
+Availability is separate from authority reconciliation. **Historical E1/E2 inventory:** E1 located readable PDF files in the local source library for Core Rulebook with errata v0.1; BattleMech Manual corrected seventh printing; BMM errata 20230917 v7.01; AS:CE seventh printing (filename v7.01); Tactical Operations: Advanced Rules corrected sixth printing; and its v7.0 errata. E1 identified PDF files, not completion of title-page/contents/errata reconciliation. These were not present in the four-file synced `sources/` mirror inspected in E1. Machine-specific paths are deliberately omitted.
 
-Also located: official Loneliness Island Poster Map and historical Draconis Reach pre-v1 errata dated 2026-10-02. The historical errata is not a replacement for the established master. No matching local AS:CE v7.02 PDF was located; the publisher link remains in P.
+Also located in E1: official Loneliness Island Poster Map and historical Draconis Reach pre-v1 errata dated 2026-10-02. The historical errata is not a replacement for the established master. No matching local AS:CE v7.02 PDF was located in E1; earlier failed publisher retrievals remain historical results, not evidence of present source unavailability.
+
+**FI-004-H inspection coverage, reconciled in FI-004-J on 30 November 2026:**
+
+| Publication / edition | Actual inspection and remaining limit |
+| --- | --- |
+| Draconis Reach, First Printing | Credits and relevant passages inspected; printed p. 81/PDF p. 83 and printed p. 155/PDF p. 157 visually checked. Historical pre-v1 errata inspected for relevant entries. November 27, 2026, 16:33:26 master checkpoint reconfirmed; no newer master revision is asserted. |
+| Core Rulebook, First Printing, copyright 2026 | Credits and relevant general rules inspected, including printed p. 120/PDF p. 121. Local three-page v0.1 errata located and inspected; relevant corrections found as annotations in the supplied rulebook. This is not comprehensive v0.1 incorporation certification. Official v0.2 dated 3 November 2026 located through the [Core errata thread](https://www.battletech.com/forums/index.php/topic,91365.0.html); PDF contents not inspected. |
+| BattleMech Manual, corrected seventh printing | Printing confirmed; minefields printed p. 79/PDF p. 81 and v7.01 errata inspected. No comprehensive historical reconciliation or eighth-printing comparison completed. |
+| Alpha Strike: Commander's Edition, corrected seventh printing | Printing confirmed; relevant minefield, bogging, darkness and Crew Stunned passages inspected (printed pp. 50, 56, 58, 60, 62). Official [v7.02 errata](https://battletech.com/wp-content/uploads/sites/6/2025/08/Alpha-Strike-Commanders-Edition-2025-08-10-v7.02.pdf) retrieved online and targeted entries inspected; no local v7.02 copy established in FI-004-H. Targeted review is not comprehensive errata reconciliation. |
+| Tactical Operations: Advanced Rules, corrected sixth printing | Printing confirmed; relevant atmosphere and lighting passages and applicable v7.0 errata inspected. Applicable seventh-printing corrections in v7.0 remain relevant to this sixth-printing source; comprehensive whole-book reconciliation is not claimed. |
+| BattleTech: Mercenaries, First Printing | Local first-printing credits confirmed; relevant Battlefield Support/minefield procedures inspected. Filename's claimed v2.0 errata incorporation not comprehensively certified. |
+| MapPack: Alien Worlds, 2021 two-page rules | Local source located; complete BattleTech Fungal Crevasse procedure on rules p. 2 inspected, alongside the distinct Draconis Reach Alpha Strike procedure. Not an audit of every MapPack terrain type. |
+| Loneliness Island Poster Map | Local two-page source available. No new comprehensive Mallory audit performed. |
+
+FI-004-J records accepted FI-004-H coverage and the completed I4 corrections; it does not perform FI-004-K or independently repeat every H source/browser check. The Xotl clarification and Core p. 120 were independently reconfirmed in J as stated in section 1.
 
 ### SRC-ASCE-702-001
 
 - **Scope/source:** Applicable Alpha Strike supporting rules; AS:CE seventh printing v7.01 plus official v7.02 errata.
-- **Requirement/ambiguity:** Reconcile applicable corrected rules; local availability and older publisher retrieval failures do not prove an absence of errata.
-- **Disposition / authority:** Unresolved supporting-source dependency; no mechanics change authorized here.
-- **Implementation / verification:** FI-004 pending; U. Local v7.01 file access established; v7.02 local PDF not located.
+- **Requirement/ambiguity:** Reconcile applicable corrected rules; source acquisition and complete applicability review are different tasks.
+- **Disposition / authority:** Unresolved for remaining comprehensive reconciliation; the online source-access gap is resolved. Printed rules and official errata retain their authority without declaring every related entry reviewed.
+- **Implementation / verification:** E1/E2 local-access and publisher-retrieval limitations are retained above as history. FI-004-H retrieved the official 34-page v7.02 PDF online and inspected targeted entries, including minefield non-overlap (errata PDF p. 12). No local v7.02 copy was established; no comprehensive errata reconciliation is claimed.
 - **Code/tests:** P official v7.02 link/provenance; T Objective Raid/Mallory/Game Worlds reference assertions are not full errata reconciliation.
-- **History / related:** E1 source inventory; FI-004, SRC-CARGO-001 and environment rules.
-- **Outstanding clarification:** Retrieve/verify exact applicable publisher errata and reconcile relevant passages.
+- **History / related:** E1 source inventory; FI-004-H targeted inspection; FI-004-J documentation reconciliation; SRC-CARGO-001 and environment rules.
+- **Outstanding clarification:** Remaining applicability review outside the targeted H inspection; local archival acquisition is not the same as rules resolution. No blanket “no applicable errata” conclusion follows from keyword searches.
 
 ### SRC-PIRACY-MINEFIELDS-001
 
-- **Scope/source:** Acts of Piracy AS minefields; Draconis Reach pp. 124–127 and applicable AS:CE rules/errata; exact supporting page not recovered in E1.
-- **Requirement/ambiguity:** Underlying AS procedure requires supporting-source verification.
-- **Disposition / authority:** Unresolved source dependency; preserve accepted current reference pending review.
-- **Implementation / verification:** Current reference exists; U for complete supporting-rule verification.
+- **Scope/source:** Acts of Piracy printed p. 126/PDF p. 128; AS:CE corrected seventh printing p. 56/PDF p. 57 and v7.02 errata PDF p. 12; Core First Printing p. 156/PDF p. 157 with v0.1 probe annotation; BMM corrected seventh p. 79/PDF p. 81; Mercenaries First Printing p. 15/PDF p. 17.
+- **Requirement/ambiguity:** Two Minefield Supports per player within three hexes/five inches of the center line; scenario density is unspecified. Underlying BattleTech stacking and Alpha Strike template placement must remain distinct.
+- **Disposition / authority:** Source-access gap resolved for the inspected procedures. Primary authority remains Unresolved for unspecified scenario density; do not import Achernar's Heavy density. The inspected supporting procedures are official printed rules, with applicable errata.
+- **Implementation / verification:** Reference treatment confirmed in FI-004-H; scenario quantity/placement preserved. BattleTech permits the stated per-player stacking limit; Alpha Strike prohibits overlapping templates. No automated minefield resolution is claimed. Core v0.2 and broad errata-incorporation limitations remain separate.
 - **Code/tests:** D `ACT_OF_PIRACY_COMMAND_COMPLICATIONS`; T Acts of Piracy complication tests; P supporting provenance.
-- **History / related:** Accepted piracy supplemental scope; FI-004.
-- **Outstanding clarification:** Verify exact AS procedure/edition/errata; do not substitute BT mechanics.
+- **History / related:** Accepted piracy supplemental scope; E1 page/source gaps; FI-004-H independent inspections; FI-004-J reconciliation. SRC-CORE-ERRATA-001 and SRC-MERCENARIES-BFS-001.
+- **Outstanding clarification:** Scenario density and remaining broad source reconciliation; no substitution of one system's placement mechanics for the other.
 
 ### SRC-PIRACY-MUD-001
 
-- **Scope/source:** Acts of Piracy AS mud/bogging; Draconis Reach pp. 124–127 and applicable AS:CE rules/errata; exact supporting page not recovered in E1.
-- **Requirement/ambiguity:** Supporting movement/bogging procedure is not fully verified by scenario tests.
-- **Disposition / authority:** Unresolved source dependency; no new conversion.
-- **Implementation / verification:** Current terrain reference exists; U for complete supporting reconciliation.
+- **Scope/source:** Acts of Piracy printed p. 126/PDF p. 128; AS:CE corrected seventh printing p. 60/PDF p. 61, with targeted v7.02 review. Core First Printing general mud p. 124/PDF p. 125 is a comparison, not a scenario replacement.
+- **Requirement/ambiguity:** The explicit BattleTech scenario requires +1 MP per mud hex, an entry PSR, and +1 TN to PSRs in mud. Alpha Strike refers to its own bogging procedure; passing scenario tests alone did not verify that supporting passage in E1.
+- **Disposition / authority:** Official — printed for the verified procedure and scenario exception; source-access/passage dependency resolved for this bounded subject. Preserve the accurate application reference rather than requiring a full bogging simulator or importing Core's general mud procedure.
+- **Implementation / verification:** FI-004-H independently inspected AS entry/start checks, further checks, stopping, escape and movement-type exceptions; application reference treatment confirmed correct. Targeted v7.02 review found no replacement of this bogging procedure; this is not comprehensive reconciliation of every terrain rule.
 - **Code/tests:** D `ACT_OF_PIRACY_TERRAIN_TABLES`, scenario setup; T piracy terrain/branch assertions.
-- **History / related:** Accepted piracy supplemental scope; FI-004.
-- **Outstanding clarification:** Applicable underlying mud/bogging rules and errata.
+- **History / related:** Accepted piracy supplemental scope; E1 unverified supporting-page status; FI-004-H passage verification; FI-004-J reconciliation. SRC-ASCE-702-001 retains broader limitations.
+- **Outstanding clarification:** None identified for this bounded reference treatment. Broader errata and compatibility questions remain in their separate records.
 
 ### SRC-CARGO-001
 
 - **Scope/source:** Objective Raid p. 171 and Acts of Piracy pp. 124–127; previously inspected in Chat: AS:CE v7.01 pp. 84, 163–164 and BMM p. 21; applicable Core rules/errata still require FI-004 review.
 - **Requirement/ambiguity:** General lifting/cargo rules did not conclusively resolve the track-specific capacity relationship in recovered evidence.
 - **Disposition / authority:** Unresolved supporting-source dependency; preserve OBJECTIVE-RAID-CAPACITY-001 and PIRACY-AMB-001 without inventing an answer.
-- **Implementation / verification:** Provisional references implemented; U for final authoritative resolution.
+- **Implementation / verification:** FI-004-H verified Draconis Reach's explicit Objective Raid capacity formulas, loading/transfers, asset limit, movement, jumping PSR, cargo retention, unrestricted attacks and component scoring, plus Hazelhurst's printed AS restriction. Provisional references remain implemented; U for final resolution of the capacity relationship and conversion details. Do not import general Tactical Operations lifting restrictions into Objective Raid.
 - **Code/tests:** D capacity/piracy provisional constants; T capacity formulas/conditional cargo tests; P cargo provenance.
-- **History / related:** A3/E1; FI-004 and SRC-ASCE-702-001.
+- **History / related:** A3/E1; FI-004-H inspection and FI-004-J reconciliation; FI-004 and SRC-ASCE-702-001. OBJECTIVE-RAID-CAPACITY-001, OBJECTIVE-RAID-COMPONENT-COUNT-001, PIRACY-AMB-001 and PIRACY-AS-CARGO-001 retain their existing gameplay dispositions.
 - **Outstanding clarification:** Relevant exact-edition cargo/lifting passages, errata, and scenario override applicability.
 
 ### SRC-GAMEWORLDS-ENVIRONMENT-001
@@ -986,10 +1053,10 @@ Also located: official Loneliness Island Poster Map and historical Draconis Reac
 - **Scope/source:** Draconis Reach pp. 128–131, 155; official 2021 MapPack: Alien Worlds Fungal Crevasse booklet; AS:CE seventh printing v7.01 pp. 50, 58, 62 plus v7.02 errata; TO:AR corrected sixth printing pp. 52, 54, 56 plus v7.0 errata.
 - **Requirement/ambiguity:** Preserve supporting provenance for Fungal Crevasse, atmosphere, dusk/darkness and Crew Stunned; implemented rules do not establish complete underlying-source reconciliation.
 - **Disposition / authority:** Unresolved FI-004 verification dependency, not a newly declared gameplay ambiguity.
-- **Implementation / verification:** Supporting references/rules implemented; prior accepted supplemental review recorded; U for complete FI-004 verification.
+- **Implementation / verification:** FI-004-H independently inspected complete BattleTech Fungal Crevasse instructions, relevant atmosphere/lighting rules and the distinct AS procedure, including Crew Stunned and darkness exceptions. Substantial source verification is complete, but comprehensive supporting-rulebook reconciliation and bounded compatibility questions remain open. FI-004-H-GAMEWORLDS-FUNGAL-001's omitted AS initial check was corrected, verified, committed and pushed in I4; all other fungal, atmospheric and darkness instructions were unchanged.
 - **Code/tests:** D Game Worlds environment definitions; T environment assertions; P supporting sources and official publisher links.
-- **History / related:** Accepted Game Worlds supplemental batch; FI-004; SRC-ASCE-702-001.
-- **Outstanding clarification:** Complete exact-edition supporting-page/errata reconciliation.
+- **History / related:** Accepted Game Worlds supplemental batch; E1/E2 incomplete-verification checkpoint; FI-004-H inspection; I4; FI-004-J reconciliation. SRC-ASCE-702-001, SRC-ALIEN-WORLDS-001 and SRC-CORE-COMPATIBILITY-001.
+- **Outstanding clarification:** Remaining errata applicability and older named-environment/non-BattleMech compatibility, not renewed uncertainty about whether the inspected fungal procedures differ between systems.
 
 ### SRC-CLARIFICATION-ARTIFACTS-001
 
@@ -998,10 +1065,60 @@ Also located: official Loneliness Island Poster Map and historical Draconis Reac
 - **Disposition / authority:** Accepted clarification — evidence pending. Preserve accepted implemented behavior; do not reclassify as published master errata.
 - **Implementation / verification:** Behavior implemented; R/H; original evidence U. Do not infer dates from later forum posts.
 - **Code/tests:** D clarification/provenance constants; P; T accepted clarification behavior assertions.
-- **History / related:** F2/A3/B3, E1/E2; canonical clarification records above.
+- **History / related:** F2/A3/B3, E1/E2; canonical clarification records above. FI-004-H/J did not recover the original clarification artifacts; this dependency remains open.
 - **Outstanding clarification:** Recover artifacts/direct URLs, attribution and any unknown time zones. Alta author/date/URL remain not recovered.
 
-FI-005-001 (Game Worlds system-specific counter layout), RC-001 (Random Contract Support), FI-006 (release verification), Phase 3 release, and Hinterlands integration remain separate workstreams. A lack of page-level overflow does not close the internal counter-layout finding. FigCraft preparation completion does not close FI-005 design review.
+### SRC-CORE-ERRATA-001
+
+- **Scope/source:** BattleTech Core Rulebook, First Printing, copyright 2026; local v0.1 errata dated 10 August 2026; official v0.2 dated 3 November 2026 linked by the [publisher's errata thread](https://www.battletech.com/forums/index.php/topic,91365.0.html).
+- **Requirement/ambiguity:** Identify actual errata coverage rather than treating a rulebook filename as incorporation certification or equating v0.1 with the current published errata.
+- **Disposition / authority:** Unresolved for v0.2 contents/applicability and comprehensive incorporation verification. The located errata documents are official authority for the rules they correct; the unresolved label describes the verification dependency.
+- **Implementation / verification:** FI-004-H located/read the three-page v0.1 document and found relevant corrections as annotations in the supplied rulebook, including the p. 156 probe instruction. No comprehensive v0.1 incorporation certification. Official v0.2 location/version verified; its PDF contents were not inspected. FI-004-J does not acquire/reconcile v0.2.
+- **Code/tests:** D Acts of Piracy Core references; P supporting provenance; T piracy text assertions do not certify a complete errata incorporation.
+- **History / related:** FI-004-H source inventory; FI-004-J documentation. SRC-PIRACY-MINEFIELDS-001 and SRC-CORE-COMPATIBILITY-001; remaining disposition belongs to FI-004-K.
+- **Outstanding clarification:** Inspect v0.2 contents and applicable differences; record whether remaining incorporation limits are resolved or explicitly deferred. No automatic application correction follows from the version difference alone.
+
+### SRC-BMM-8-001
+
+- **Scope/source:** BattleMech Manual, corrected seventh printing and v7.01 errata; relevant eighth-printing historical comparison.
+- **Requirement/ambiguity:** An inspected seventh-printing source does not establish the contents of an unavailable eighth-printing comparison.
+- **Disposition / authority:** Unresolved historical source dependency; do not silently substitute another printing or displace explicit Draconis Reach mechanics.
+- **Implementation / verification:** FI-004-H confirmed the local seventh printing and inspected v7.01 and relevant minefield passages. No eighth-printing comparison or comprehensive historical reconciliation completed.
+- **Code/tests:** D supporting references; P BMM/cargo provenance; T reference assertions are not an eighth-printing comparison.
+- **History / related:** FI-004-H finding; FI-004-J record. SRC-CORE-COMPATIBILITY-001 and SRC-CORE-ERRATA-001; Core governs the covered general BattleTech subjects under the adopted policy.
+- **Outstanding clarification:** Relevant historical differences only; obtain/inspect the needed printing or explicitly retain the bounded limitation in FI-004-K.
+
+### SRC-MERCENARIES-BFS-001
+
+- **Scope/source:** BattleTech: Mercenaries, local First Printing; minefield printed p. 15/PDF p. 17 and relevant Battlefield Support rules. Local filename claims v2.0 errata incorporation.
+- **Requirement/ambiguity:** Source access, printed procedure inspection and certification of an incorporated errata revision are distinct.
+- **Disposition / authority:** Source-access gap resolved; primary authority Unresolved for remaining comprehensive errata-incorporation certification. Inspected printed procedures retain official authority, subject to Core precedence and explicit Draconis Reach exceptions.
+- **Implementation / verification:** FI-004-H confirmed first-printing credits and independently inspected relevant Battlefield Support/minefield instructions. Filename's v2.0 claim was not comprehensively certified. No application behavior change authorized by this source record.
+- **Code/tests:** D `ACT_OF_PIRACY_COMMAND_COMPLICATIONS`; T piracy minefield quantity/placement assertions; P supporting provenance. These are not whole-book incorporation tests.
+- **History / related:** FI-004-H source discovery/inspection; FI-004-J record. SRC-PIRACY-MINEFIELDS-001 and SRC-CORE-ERRATA-001.
+- **Outstanding clarification:** Remaining errata-incorporation evidence, if needed for a specific rule; do not reopen source availability or import Mercenaries' older Objective Raid mechanics over Draconis Reach.
+
+### SRC-CORE-COMPATIBILITY-001
+
+- **Scope/source:** Core Rulebook, First Printing, p. 120 and relevant general mechanics; [Xotl's Core-precedence clarification](https://www.battletech.com/forums/index.php/topic,92049.0.html); older/advanced named environmental procedures and non-BattleMech interactions.
+- **Requirement/ambiguity:** General Core precedence does not supply every mapping between older named conditions and Core categories, nor resolve every combined-arms interaction.
+- **Disposition / authority:** Unresolved for those bounded compatibility questions. Preserve explicit Draconis Reach scenario exceptions and the adopted policy; do not infer a new lighting conversion, cancel a named scenario condition, or import extra general effects.
+- **Implementation / verification:** FI-004-H compared relevant procedures without resolving remaining interactions; FI-004-J independently reconfirmed the forum clarification and Core p. 120. This is documentation of limits, not a fresh compatibility audit or gameplay change.
+- **Code/tests:** D Melcher Moonless Night, Carcassonne lighting/atmosphere, piracy terrain references; T preservation assertions do not adjudicate these compatibility questions.
+- **History / related:** FI-004-H; FI-004-J adopted-authority subsection. SRC-CORE-ERRATA-001, SRC-BMM-8-001 and SRC-GAMEWORLDS-ENVIRONMENT-001.
+- **Outstanding clarification:** Precisely identified older named-environment and non-BattleMech interactions; resolve with applicable evidence or retain explicit limitations in FI-004-K. Do not expand this into an unbounded rulebook audit.
+
+### SRC-ALIEN-WORLDS-001
+
+- **Scope/source:** MapPack: Alien Worlds, local two-page 2021 rules, Fungal Crevasse on rules p. 2; distinct Alpha Strike treatment in Draconis Reach First Printing pp. 128, 155.
+- **Requirement/ambiguity:** The earlier source-location gap must not imply that BattleTech and Alpha Strike share a fungal procedure.
+- **Disposition / authority:** Official — printed for the inspected procedures; source-access and relevant Fungal Crevasse passage-verification dependency completed. Preserve system-specific mechanics, without extending this status to every MapPack terrain type.
+- **Implementation / verification:** FI-004-H read the complete BattleTech passage: ground-entry attachment, repeated entries, PSR penalties, End Phase spread, removal declaration/procedure, failure damage, Dusk elevation exception and Ultra Sublevel ground-entry destruction. The distinct Draconis Reach AS procedure was checked; its initial-check defect was corrected and verified in I4.
+- **Code/tests:** D Carcassonne `special`; T BattleTech/AS fungal, atmosphere and darkness assertions, including `carcassonneFungalSpores` in I4. No automatic spore tracking or movement simulator.
+- **History / related:** E1/E2 source/verification limitations preserved as history; FI-004-H independent inspection; FI-004-I/I-C; FI-004-J record. SRC-GAMEWORLDS-ENVIRONMENT-001 retains broader compatibility/errata limits.
+- **Outstanding clarification:** None for access to this source or the inspected passage. Broader compatibility is tracked separately, not silently closed here.
+
+FI-005-001 (Game Worlds system-specific counter layout), RC-001 (Random Contract Support), FI-006 (release verification), Phase 3 release, and Hinterlands integration remain separate workstreams. A lack of page-level overflow does not close the internal counter-layout finding. FigCraft preparation completion does not close FI-005 design review. FI-004-K remains a separate closure/disposition workstream; FI-004-J does not execute it.
 
 ## 10. Register maintenance procedure
 
@@ -1015,4 +1132,4 @@ FI-005-001 (Game Worlds system-specific counter layout), RC-001 (Random Contract
 8. Proposed documentation/provenance corrections do not authorize application changes. Obtain the scoped authority required for implementation, testing, commit/push, and deployment separately.
 9. Before register promotion, verify ID/alias uniqueness, navigation, source/code/test/history references, inventory coverage (including non-amber/manual records), open findings, authority classifications and superseded cross-links. Run established checks and review the documentation-only diff.
 
-E2 creates this document and its README link only. E3 must verify completeness, traceability and closure before any separately authorized commit/push. FI-004 and all deferred remediation remain outside this document's implementation authority.
+Historical E2 scope was this document and its README link only; E3 subsequently verified the register before its separately authorized promotion. Current FI-004-J scope is this register only: reconcile accepted source findings and completed corrections, preserve decisions/history, and leave the documentation uncommitted for review. Application/provenance changes, new interpretations, FI-004-K execution and all deferred remediation remain outside this documentation authority.
