@@ -1,0 +1,1018 @@
+# Draconis Reach interpretation register
+
+## 1. Purpose, scope, and authority
+
+This register records accepted project decisions, unresolved questions, source dependencies, and superseded interpretations. It does not override published rules or turn an accepted project interpretation into official errata. It is documentation, not an application rules engine.
+
+Drafting baseline: accepted FI-003-E1 inventory and reconciliation. Repository baseline: `main`, `4b041a7bfc71a6b74662849e09d48a476ded5724`. FI-003-A through D are closed; E2 creates this register for review. E3 verification and closure are separate. No new gameplay decisions are made here.
+
+### Reading a record
+
+Each record's heading is its stable identifier. Scope/subject identifies its contract or track. Unless an entry names another publication, **Source** means *Hot Spots: Draconis Reach*, **First Printing**, with **printed** page numbers. Source requirements are paraphrases of the accepted evidence, not new transcriptions. Applicable errata is the established master revision of **27 November 2026, 16:33:26**, edited by MetalEd, where identified; otherwise no applicable correction was established in E1. This is not a claim that the live forum has had no later changes.
+
+Each record establishes source requirement, ambiguity, accepted disposition, authority, implementation, verification, code/tests, decision history, outstanding clarification, and related work. Common field values are inherited only as follows:
+
+- **Verification R**: relevant implementation/reference regression coverage was inspected and both suites passed at the baseline. Tests do not verify official rules authority.
+- **Verification H**: prior accepted browser/source verification is recorded in the relevant batch history; it was not independently repeated in E1/E2.
+- **Verification M**: manual/reference-only treatment; no automated rules adjudication is claimed.
+- **Verification U**: specified authority, behavior, or dedicated coverage is not established. Unknown evidence remains unknown.
+- Historical source passages and original clarification artifacts were **not independently reverified** in E1/E2. Where an original artifact was not recovered, this is stated explicitly.
+- No erratum, acceptance date, author, direct URL, or verification result should be inferred from a record's existence. An implementation is not evidence of approval by itself.
+
+Authority vocabulary: **Official — printed**, **Official — errata**, **Official — verified clarification**, **Accepted clarification — evidence pending**, **Accepted project interpretation**, **Provisional project interpretation**, **Unresolved**, and **Superseded**. Authority, implementation status, and verification status are independent fields. A record may separate printed requirements from a provisional application.
+
+### Repository and evidence references
+
+- [D: application data and evaluators](../../dist/hot-spots/data.mjs)
+- [A: application rendering and controls](../../dist/hot-spots/app.mjs)
+- [T: Hot Spots regression suite](../../tests/hot-spots.test.mjs)
+- [P: centralized Rules Sources](../../dist/hot-spots/index.html)
+- [Core mission-data suite](../../tests/mission-data.test.mjs)
+- [Official master errata](https://www.battletech.com/forums/index.php/topic,90893.msg2134065.html#msg2134065)
+- [Official discussion thread](https://www.battletech.com/forums/index.php/topic,90893.0.html)
+
+Accepted handoffs and completion reports were supplied in Hotspot Questions. Their original attachment paths are machine-specific and are deliberately not used as permanent repository links. The E1 report is the accepted drafting baseline. Where individual historical artifacts are not reproduced here, the record identifies that limitation rather than inventing a public citation.
+
+History keys (all are repository commits):
+
+| Key | Commit | Accepted work |
+| --- | --- | --- |
+| F1A | `6cf138f` | Shared errata rules: withdrawal, Pursuit, Track Force, Changing Scale |
+| F1C | `a5f1d7d` | Opposing-force corrections and Named Pilot Handicap |
+| F1D | `711f6c1` | References and provenance |
+| F2 | `9b12243` | Confirmed clarification reconciliation |
+| A3 | `14ae3fe` | FI-003-A and narrowed source-dependent interpretations |
+| B3 | `59d5547` | FI-003-B scenario victory and special rules |
+| C3 | `e4160a5` | FI-003-C Lucerne/Tigress and FI-001-010 |
+| D3 | `4b041a7` | FI-003-D Roll Twice presentation and keyboard focus |
+
+## 2. Status and interpretation index
+
+Record identifiers are canonical unless listed as aliases. Aliases do not create duplicate records. Partially resolved subjects are split by authority/disposition; shared consumers point to one record rather than duplicating it.
+
+| Group | Navigation | Status |
+| --- | --- | --- |
+| Shared rules and tracks | [Section 3](#3-shared-rules-and-standard-tracks) | Mixed printed, accepted, provisional, and unresolved |
+| Roll Twice parent and ten children | [Section 4](#4-roll-twice-parent-and-child-records) | D3 implemented; modifier interpretation remains provisional |
+| All fifteen contracts | [Section 5](#5-contract-specific-interpretations) | Includes non-amber manual questions and resolved records |
+| FI-001 / FI-002 | [Section 6](#6-fi-001-and-fi-002-reconciliation) | 9/10 and 4/5 findings closed respectively |
+| Superseded history | [Section 7](#7-superseded-decisions) | Retained; not active rules |
+| Provenance discrepancies | [Section 8](#8-provenance-discrepancies) | Documented; application correction not authorized by this register |
+| Supporting sources | [Section 9](#9-supporting-source-dependencies) | Availability distinguished from FI-004 reconciliation |
+
+Priority open records: **FI-001-003**, **FI-002-004**, **XHOSA-AMB-002**. Closure of a presentation batch does not close the underlying provisional questions.
+
+Primary authority counts apply to canonical records, not to every mixed-authority sentence or repeated consumer. The ten Roll Twice child records are counted as accepted project applications; their provisional modifier dependency is separately recorded. Superseded decisions are retained in section 7 rather than counted again as active records.
+
+| Primary authority | Canonical records |
+| --- | ---: |
+| Official — printed | 15 |
+| Official — errata | 4 |
+| Official — verified clarification | 0 |
+| Accepted clarification — evidence pending | 6 |
+| Accepted project interpretation | 14 |
+| Provisional project interpretation | 22 |
+| Unresolved | 17 |
+| Superseded | 0 |
+| **Total** | **78** |
+
+| Canonical identifier | Primary authority |
+| --- | --- |
+| [GEN-COMPLICATION-TIMING-001](#gen-complication-timing-001) | Official — printed |
+| [GEN-COMPLICATION-EFFECT-SCOPE-001](#gen-complication-effect-scope-001) | Accepted project interpretation |
+| [RECON-DENY-001](#recon-deny-001) | Accepted project interpretation |
+| [OBJECTIVE-RAID-CAPACITY-001](#objective-raid-capacity-001) | Provisional project interpretation |
+| [OBJECTIVE-RAID-COMPONENT-COUNT-001](#objective-raid-component-count-001) | Unresolved |
+| [GEN-FORCE-ROUNDING-001](#gen-force-rounding-001) | Unresolved |
+| [GEN-TRACK-FORCE-MINIMUM-001](#gen-track-force-minimum-001) | Official — errata |
+| [GEN-ROLLTWICE-001](#gen-rolltwice-001) | Accepted project interpretation |
+| [GEN-ROLLTWICE-MODIFIERS-001](#gen-rolltwice-modifiers-001) | Provisional project interpretation |
+| [RT-ACHERNAR-001](#rt-achernar-001) | Accepted project interpretation |
+| [RT-DAHAR-001](#rt-dahar-001) | Accepted project interpretation |
+| [RT-LEBLANC-001](#rt-leblanc-001) | Accepted project interpretation |
+| [RT-LUCERNE-001](#rt-lucerne-001) | Accepted project interpretation |
+| [RT-MELCHER-001](#rt-melcher-001) | Accepted project interpretation |
+| [RT-NEWIVAARSEN-STEPHENSONS-001](#rt-newivaarsen-stephensons-001) | Accepted project interpretation |
+| [RT-NEWIVAARSEN-ISF-001](#rt-newivaarsen-isf-001) | Accepted project interpretation |
+| [RT-PROTECTION-001](#rt-protection-001) | Accepted project interpretation |
+| [RT-SUNPRAIRIE-001](#rt-sunprairie-001) | Accepted project interpretation |
+| [RT-XHOSA-001](#rt-xhosa-001) | Accepted project interpretation |
+| [ACHERNAR-AMB-001](#achernar-amb-001) | Official — printed |
+| [ACHERNAR-AMB-002](#achernar-amb-002) | Official — printed |
+| [ALTA-AMB-001](#alta-amb-001) | Official — printed |
+| [ALTA-AMB-002](#alta-amb-002) | Provisional project interpretation |
+| [ALTA-AMB-003](#alta-amb-003) | Official — printed |
+| [ALTA-MUTUAL-WITHDRAWAL-001](#alta-mutual-withdrawal-001) | Accepted clarification — evidence pending |
+| [ALTA-AMB-004](#alta-amb-004) | Official — printed |
+| [DAHAR-AMB-001](#dahar-amb-001) | Unresolved |
+| [DAHAR-AMB-002](#dahar-amb-002) | Provisional project interpretation |
+| [DAHAR-HIRE-001](#dahar-hire-001) | Official — printed |
+| [LEBLANC-AMB-001](#leblanc-amb-001) | Unresolved |
+| [LEBLANC-AMB-003](#leblanc-amb-003) | Accepted clarification — evidence pending |
+| [LUCERNE-PROGRESSION-AMB-001](#lucerne-progression-amb-001) | Provisional project interpretation |
+| [LUCERNE-DURATION-001](#lucerne-duration-001) | Official — printed |
+| [FI-001-010](#fi-001-010) | Official — errata |
+| [LUCERNE-DEPLOYMENT-AMB-001](#lucerne-deployment-amb-001) | Unresolved |
+| [LUCERNE-OBJECTIVE-AMB-001](#lucerne-objective-amb-001) | Unresolved |
+| [LUCERNE-DUALSWARM-AMB-001](#lucerne-dualswarm-amb-001) | Provisional project interpretation |
+| [LUCERNE-ENHANCEDSWARM-AMB-001](#lucerne-enhancedswarm-amb-001) | Unresolved |
+| [MELCHER-SCALE-001](#melcher-scale-001) | Official — printed |
+| [NEWIVAARSEN-BUILDINGS-001](#newivaarsen-buildings-001) | Official — printed |
+| [PASCAGOULA-EXTRACTION-001](#pascagoula-extraction-001) | Provisional project interpretation |
+| [PASCAGOULA-SUCCESS-001](#pascagoula-success-001) | Unresolved |
+| [PASCAGOULA-VICTORY-PRECEDENCE-001](#pascagoula-victory-precedence-001) | Official — printed |
+| [PROTECTION-AS-WATER-001](#protection-as-water-001) | Provisional project interpretation |
+| [PROTECTION-NAVAL-001](#protection-naval-001) | Official — printed |
+| [PROTECTION-MOBILE-HQ-001](#protection-mobile-hq-001) | Official — printed |
+| [SUN-PRAIRIE-AMB-001](#sun-prairie-amb-001) | Provisional project interpretation |
+| [SUNPRAIRIE-EFFECT-SCOPE-001](#sunprairie-effect-scope-001) | Accepted project interpretation |
+| [TIGRESS-AMB-001](#tigress-amb-001) | Unresolved |
+| [TIGRESS-AMB-002](#tigress-amb-002) | Official — printed |
+| [TIGRESS-AMB-003](#tigress-amb-003) | Provisional project interpretation |
+| [TIGRESS-AMB-004](#tigress-amb-004) | Provisional project interpretation |
+| [TIGRESS-AMB-005](#tigress-amb-005) | Provisional project interpretation |
+| [TIGRESS-AMB-006](#tigress-amb-006) | Provisional project interpretation |
+| [TIGRESS-AMB-007](#tigress-amb-007) | Provisional project interpretation |
+| [TIGRESS-AMB-008](#tigress-amb-008) | Provisional project interpretation |
+| [XHOSA-EXIT-001](#xhosa-exit-001) | Official — errata |
+| [FI-001-003](#fi-001-003) | Official — errata |
+| [XHOSA-AMB-002](#xhosa-amb-002) | Unresolved |
+| [PIRACY-AMB-001](#piracy-amb-001) | Provisional project interpretation |
+| [PIRACY-AS-CARGO-001](#piracy-as-cargo-001) | Official — printed |
+| [GAMEWORLDS-AMB-001](#gameworlds-amb-001) | Provisional project interpretation |
+| [GAMEWORLDS-AMB-002](#gameworlds-amb-002) | Provisional project interpretation |
+| [GAMEWORLDS-AMB-003](#gameworlds-amb-003) | Provisional project interpretation |
+| [GAMEWORLDS-AMB-004](#gameworlds-amb-004) | Accepted clarification — evidence pending |
+| [MALLORY-AMB-001](#mallory-amb-001) | Provisional project interpretation |
+| [MALLORY-AMB-002](#mallory-amb-002) | Accepted clarification — evidence pending |
+| [MALLORY-AMB-003](#mallory-amb-003) | Provisional project interpretation |
+| [MALLORY-AMB-004](#mallory-amb-004) | Provisional project interpretation |
+| [MALLORY-AMB-005](#mallory-amb-005) | Unresolved |
+| [MALLORY-TRACK-FORCE-001](#mallory-track-force-001) | Accepted clarification — evidence pending |
+| [PROVENANCE-POST40-001](#provenance-post40-001) | Unresolved |
+| [SRC-ASCE-702-001](#src-asce-702-001) | Unresolved |
+| [SRC-PIRACY-MINEFIELDS-001](#src-piracy-minefields-001) | Unresolved |
+| [SRC-PIRACY-MUD-001](#src-piracy-mud-001) | Unresolved |
+| [SRC-CARGO-001](#src-cargo-001) | Unresolved |
+| [SRC-GAMEWORLDS-ENVIRONMENT-001](#src-gameworlds-environment-001) | Unresolved |
+| [SRC-CLARIFICATION-ARTIFACTS-001](#src-clarification-artifacts-001) | Accepted clarification — evidence pending |
+
+Alias inventory:
+
+| Historical identifier / finding | Canonical record |
+| --- | --- |
+| RECON-002 | [RECON-DENY-001](#recon-deny-001) |
+| DAHAR-AMB-003 | [RT-DAHAR-001](#rt-dahar-001) |
+| LEBLANC-AMB-002 | [RT-LEBLANC-001](#rt-leblanc-001) |
+| LUCERNE-ROLLTWICE-AMB-001 | [RT-LUCERNE-001](#rt-lucerne-001) |
+| XHOSA-AMB-001 | [XHOSA-EXIT-001](#xhosa-exit-001) |
+| FI-002-001 | [GAMEWORLDS-AMB-004](#gameworlds-amb-004) |
+| FI-002-002 | [LEBLANC-AMB-003](#leblanc-amb-003) |
+| FI-002-003 | [MALLORY-AMB-002](#mallory-amb-002) |
+| FI-002-004 | [DAHAR-AMB-001](#dahar-amb-001) |
+| FI-002-005 | [ALTA-MUTUAL-WITHDRAWAL-001](#alta-mutual-withdrawal-001) |
+
+ALTA-AMB-003, LUCERNE-PROGRESSION-AMB-001 and MALLORY-AMB-005 retain their original canonical identifiers for the remaining subject while linking distinct resolved/clarification records. They are split relationships, not conflicting aliases.
+
+
+## 3. Shared rules and standard tracks
+
+### GEN-COMPLICATION-TIMING-001
+
+- **Scope/subject; source:** General Command Complications; p. 30. Separate player rolls use the general tactical procedure and applicable scenario exceptions.
+- **Ambiguity/disposition:** Do not mark established timing provisional merely because secondary-roll treatment is provisional. Resolve independently for each applicable track.
+- **Authority:** Official — printed.
+- **Implementation / verification:** Reference and selection instructions implemented; R/H. No automatic dice rolling.
+- **Code/tests:** D table `note` fields; A `renderCommandComplicationsSetup`; T Setup placement and contract complication assertions.
+- **History / related:** F2, B3, D3; Le Blanc timing record below.
+- **Outstanding clarification:** None for established general timing; secondary modifiers are separate.
+
+### GEN-COMPLICATION-EFFECT-SCOPE-001
+
+- **Scope/subject; source:** Shared versus independent complications; contract tables pp. 76–77, 84, 89, 92–93, 97–102, 111, 115, 123.
+- **Requirement/ambiguity:** Independently awarded entitlements must not be erased by shared environmental deduplication. Not every repeated name is a universal shared effect.
+- **Accepted disposition:** Preserve each effect's recipients and scope; group only the established shared battlefield conditions; preserve additive swarms, support, and placement awards.
+- **Authority:** Accepted project interpretation; individual printed effect requirements retain their own authority.
+- **Implementation / verification:** Implemented; R/H, including D3 interaction checks.
+- **Code/tests:** D `groupComplicationEffectEntries`; A `complicationEffectRows`, `renderActiveComplications`, `activeComplicationExtras`; T grouping assertions and Protection/Sun Prairie/Xhosa/Lucerne tests.
+- **History / related:** Original accepted contract batches; B3/D3. Roll Twice affects selection origin, not effect ownership.
+- **Outstanding clarification:** Table-specific provisional details remain in their records; no universal deduplication rule is created.
+
+### RECON-DENY-001
+
+- **Aliases; scope/source:** RECON-002; standard Recon and inheriting variants, p. 174.
+- **Requirement/ambiguity:** Printed Deny bracket and unmet objectives require a project scoring interpretation.
+- **Accepted disposition:** Four Attacker objectives completed 0/1/2/3/4 give Defender Deny 300/200/100/50/0 VP. Defender Orders is independent. Projected until Turn 8; preserve withdrawal penalty.
+- **Authority:** Accepted project interpretation, not a recovered official clarification.
+- **Implementation / verification:** Shared automatic scoring implemented; R/H. Protection inherits it unless an explicit override applies.
+- **Code/tests:** D `RECON_DENY_ATTACKER_OBJECTIVE_IDS`, `RECON_DENY_VP_SCHEDULE`, `calculateReconDenyVp`; A Recon scoring; T Deny schedule/variant assertions.
+- **History / related:** Explicit scoring approvals and RECON-002 promotion in Hotspot Questions; individual initial approval date not recovered here.
+- **Outstanding clarification:** Official interpretation of the bracket not independently established. Do not reopen the accepted implementation without authority.
+
+### OBJECTIVE-RAID-CAPACITY-001
+
+- **Scope/source:** Standard Objective Raid and inheriting variants; p. 171.
+- **Requirement/ambiguity:** Weight-class/AS Size capacity and dedicated cargo formulas are supplied; their relationship is not conclusively established.
+- **Accepted disposition:** Use the greater capacity, not the sum. Preserve both printed formulas separately. Le Blanc's Wreck the Place replacement does not inherit the component-capacity question.
+- **Authority:** Provisional project interpretation.
+- **Implementation / verification:** Reference/manual capacity adjudication implemented; R/H; underlying supporting rules not independently reverified.
+- **Code/tests:** D `OBJECTIVE_RAID_PROVISIONAL_RULES`, `TRACKS` Objective Raid; T assertions mentioning greater-of-two capacity, Pascagoula inheritance, and Le Blanc exclusion.
+- **History / related:** A3; SRC-CARGO-001 and FI-004.
+- **Outstanding clarification:** Relationship between the two capacities; AS:CE v7.02 reconciliation remains pending.
+
+### OBJECTIVE-RAID-COMPONENT-COUNT-001
+
+- **Scope/source:** Objective Raid; p. 171 source note.
+- **Requirement/ambiguity:** Retained source note says no component stock quantity per objective building is stated.
+- **Accepted disposition:** Count components actually carried off; do not invent a stock quantity.
+- **Authority:** Unresolved for building stock; manual tracking is the existing project treatment, not an official quantity ruling.
+- **Implementation / verification:** Repeatable counter/reference present; M/U for a resolved quantity. Dedicated quantity-resolution coverage not established.
+- **Code/tests:** D `TRACKS` Objective Raid `special` source note; T repeatable Objective Raid scoring coverage.
+- **History / related:** E1 reconciliation; exact original decision history not recovered; FI-004 cargo dependency.
+- **Outstanding clarification:** Whether the source supplies a quantity through another applicable rule.
+
+### GEN-FORCE-ROUNDING-001
+
+- **Scope/source:** Track Force p. 29, Le Blanc p. 89; applicable p. 29 Track Force errata.
+- **Requirement/ambiguity:** Two-thirds minimums and scenario hire thresholds must remain distinct; integer ceilings are not an explicitly printed rounding rule in the recovered evidence.
+- **Accepted disposition:** Preserve mathematical thresholds and scenario-specific eligibility; do not invent rounding or silently substitute general eligibility.
+- **Authority:** Unresolved for unspecified rounding/threshold interaction. The resolved minimum is recorded separately below.
+- **Implementation / verification:** Reference only, no roster validation; R/M. No new rounding implementation.
+- **Code/tests:** D `GENERAL_RULES`, `LE_BLANC_TEMPORARY_HIRE_REFERENCE`; T Track Force, Le Blanc, and scenario-exception assertions.
+- **History / related:** F1A, A3; LEBLANC-AMB-001, DAHAR-HIRE-001, FI-004.
+- **Outstanding clarification:** Any applicable authoritative rounding instruction; no ruling made here.
+
+### GEN-TRACK-FORCE-MINIMUM-001
+
+- **Scope/source:** General Track Force; p. 29 official errata.
+- **Requirement/ambiguity:** Both players use the lower participating Contract Scale; each must field at least two-thirds of that Track limit, including Temporary Hires and excluding BSP. Failure requires the escape clause.
+- **Disposition / authority:** Preserve corrected reference and explicit scenario exceptions. Official — errata.
+- **Implementation / verification:** Shared reference implemented; R/H; roster validation/termination not automated.
+- **Code/tests:** D `GENERAL_RULES`; T shared Track Force and scenario-exception assertions.
+- **History / related:** F1A; FI-001-006; unresolved rounding remains GEN-FORCE-ROUNDING-001.
+- **Outstanding clarification:** None for the corrected minimum itself.
+
+## 4. Roll Twice parent and child records
+
+### GEN-ROLLTWICE-001
+
+- **Scope/source:** All ten tables below; general procedure p. 30 and each table's printed pages.
+- **Requirement/ambiguity:** A secondary Roll Twice result is itself a duplicate of the original Roll Twice effect. Tables differ on ignoring versus rerolling duplicates.
+- **Accepted disposition:** Apply the individual duplicate rule; do not recursively expand Roll Twice. Select resolved final effects manually. Roll Twice is reference-only, never an applied tactical complication.
+- **Authority:** Accepted project interpretation. Printed duplicate instructions remain Official — printed; the accepted derivative handling is not separately published errata.
+- **Implementation / verification:** D3 presentation implemented; R/H, ten procedures, conditional tracks, exclusions, effects, native keyboard focus, and contrast accepted.
+- **Code/tests:** D `ROLL_TWICE_PRESENTATION`; A `renderRollTwiceGuidance`, `renderInteractiveComplications`; T ten-entry trigger/rendering assertions and existing evaluator regressions.
+- **History / related:** Accepted D2 authority review, D2-R1, D3. Original D1 Achernar/Melcher secondary-wording gaps were resolved by the accepted D2 decision.
+- **Outstanding clarification:** Modified secondary/replacement rolls remain provisional under the following record.
+
+### GEN-ROLLTWICE-MODIFIERS-001
+
+- **Scope/source:** Same consumers; p. 30 supports Command Rights modifiers but does not explicitly address secondary/replacement rolls.
+- **Ambiguity/disposition:** Apply the same applicable modifier to initial, secondary, and any replacement rolls. Preserve No Complication exceptions and table-specific effects.
+- **Authority:** Provisional project interpretation.
+- **Implementation / verification:** Guidance and retained evaluators implemented; R/H. Tests do not turn this into official authority.
+- **Code/tests:** D `ROLL_TWICE_PRESENTATION`, `resolveDaharComplications`, `resolveLeBlancComplications`, `resolveLucerneComplications`; A guidance renderer; T modifier/evaluator tests.
+- **History / related:** Original contract approvals retained through D2/D3.
+- **Outstanding clarification:** Explicit authoritative secondary/replacement modifier procedure.
+
+The following child records inherit the two parent records' code, verification, history and modifier limitation. Each child's scope is the named contract/table; publication/printing follows section 1. **Implementation: guidance implemented; verification: R/H under D3 for every child.** No new clarification is needed to preserve the accepted presentation. Official clarification of modifiers remains open. Dedicated evaluators exist only where named; manual selection elsewhere is not an automated roll evaluator.
+
+### RT-ACHERNAR-001
+
+- **Source / trigger / modifiers:** pp. 76–77; 7+; Tybalt +0, Home Guard +1.
+- **Requirement/ambiguity:** Printed duplicate instruction is to ignore duplicates; secondary Roll Twice application follows the parent decision.
+- **Disposition / authority:** Ignore secondary Roll Twice and duplicate effects; no replacements. Accepted project interpretation for secondary treatment; Official — printed duplicate instruction; provisional modifiers.
+- **Code/tests:** D `ROLL_TWICE_PRESENTATION.achernar`, Achernar complication table; T Achernar row assertions and shared guidance tests.
+- **Aliases/related:** Achernar duplicate-handling subject; no older ambiguity ID recovered.
+
+### RT-DAHAR-001
+
+- **Alias / source / trigger / modifiers:** DAHAR-AMB-003; p. 84; exactly 8; Independent +0, Liaison +1, House +2, Integrated +2.
+- **Requirement/ambiguity:** Ignore duplicates, including secondary Roll Twice under the parent decision.
+- **Disposition / authority:** Two secondary results; ignore duplicates and secondary 8; no replacements/recursion. Accepted project interpretation for duplicate application; provisional modifiers.
+- **Code/tests:** D `DAHAR_COMMAND_COMPLICATIONS`, `resolveDaharComplications`; T Dahar secondary and duplicate evaluator tests.
+
+### RT-LEBLANC-001
+
+- **Alias / source / trigger / modifiers:** LEBLANC-AMB-002; pp. 30, 89; 8+; +0/+1/+2/+3.
+- **Requirement/ambiguity:** Ignore duplicates; keep track timing separate from secondary procedure.
+- **Disposition / authority:** Ignore secondary Roll Twice; duplicate actual effects apply once; no replacements/recursion. Accepted project interpretation for duplicate application; provisional modifiers.
+- **Code/tests:** D `LE_BLANC_COMMAND_COMPLICATIONS`, `resolveLeBlancComplications`; T Le Blanc duplicate/secondary tests.
+- **Related:** LEBLANC-AMB-003 resolves separate-track applicability.
+
+### RT-LUCERNE-001
+
+- **Alias / source / trigger / modifiers:** LUCERNE-ROLLTWICE-AMB-001; pp. 30, 92–93; 8+; +0/+1/+2/+3.
+- **Requirement/ambiguity:** Reroll duplicate actual effects; retain No Complication exceptions; 5 and 6 identify one swarm effect.
+- **Disposition / authority:** Reroll secondary Roll Twice and actual-effect duplicates until a different effect or No Complication is obtained. No recursive expansion. Accepted duplicate application; provisional secondary/replacement modifiers.
+- **Code/tests:** D `LUCERNE_COMMAND_COMPLICATIONS`, `resolveLucerneComplications`; T replacement, 5/6 identity, pending replacement, and duplicate No Complication tests.
+- **Related:** Bio-Gen Raid excluded; dual-swarm quantities are separate.
+
+### RT-MELCHER-001
+
+- **Source / trigger / modifiers:** pp. 97–98; 7+; Earwigs +0, Border Collies +1.
+- **Requirement/ambiguity:** Preserve duplicate No Complication; reroll other duplicate effects.
+- **Disposition / authority:** Reroll secondary Roll Twice and actual-effect duplicates; retain duplicate No Complication; no recursion. Accepted secondary application; provisional modifiers.
+- **Code/tests:** D `MELCHER_COMMAND_COMPLICATIONS`, `ROLL_TWICE_PRESENTATION.melcher`; T Melcher table/shared guidance assertions. No dedicated roll evaluator claimed.
+
+### RT-NEWIVAARSEN-STEPHENSONS-001
+
+- **Source / trigger / modifiers:** pp. 99–102; 8+; Liaison +1.
+- **Requirement/ambiguity:** Stephensons reroll procedure differs from the ISF procedure.
+- **Disposition / authority:** Reroll secondary Roll Twice and actual-effect duplicates; retain duplicate No Complication; no recursion. Accepted secondary application; provisional modifiers.
+- **Code/tests:** D `NEW_IVAARSEN_COMMAND_COMPLICATIONS`, faction-specific presentation key; T New Ivaarsen and shared guidance assertions.
+
+### RT-NEWIVAARSEN-ISF-001
+
+- **Source / trigger / modifiers:** pp. 99–102; 8+; House +2.
+- **Requirement/ambiguity:** Ignore duplicates rather than importing the Stephensons reroll procedure.
+- **Disposition / authority:** Ignore secondary Roll Twice and duplicate effects; no replacements/recursion. Accepted secondary application; provisional modifiers.
+- **Code/tests:** D `NEW_IVAARSEN_COMMAND_COMPLICATIONS`, ISF presentation key; T separate ignore/reroll guidance assertions.
+
+### RT-PROTECTION-001
+
+- **Source / trigger / modifiers:** pp. 30, 111; 8+; Platinum Sands +2, Kanagawa Group +1.
+- **Requirement/ambiguity:** Reroll actual-effect duplicates; retain duplicate No Complication.
+- **Disposition / authority:** Reroll secondary Roll Twice and actual-effect duplicates; no recursion. Accepted secondary application; provisional modifiers.
+- **Code/tests:** D `PROTECTION_COMMAND_COMPLICATIONS`; T Protection/shared guidance tests.
+- **Related:** PROTECTION-NAVAL-001 preserves same-player Atlantis interaction; do not change effect grouping.
+
+### RT-SUNPRAIRIE-001
+
+- **Source / trigger / modifiers:** pp. 30, 115; 8+; Garrison +1, Raid +0.
+- **Requirement/ambiguity:** Ignore duplicate effects; do not reroll them.
+- **Disposition / authority:** Ignore secondary Roll Twice and duplicates; no replacements/recursion. Accepted secondary application; provisional modifiers.
+- **Code/tests:** D `SUN_PRAIRIE_COMMAND_COMPLICATIONS`; T Sun Prairie/shared guidance assertions.
+
+### RT-XHOSA-001
+
+- **Source / trigger / modifiers:** pp. 30, 123; 8+; Cold Relief +2, Reforged Honor +3.
+- **Requirement/ambiguity:** Reroll actual-effect duplicates; retain duplicate No Complication.
+- **Disposition / authority:** Reroll secondary Roll Twice and actual-effect duplicates; no recursion. Accepted secondary application; provisional modifiers.
+- **Code/tests:** D `XHOSA_COMMAND_COMPLICATIONS`; T Xhosa/shared guidance assertions.
+- **Related:** FI-001-003 remains open; D3 did not remediate logistics victory.
+
+## 5. Contract-specific interpretations
+
+### ACHERNAR-AMB-001
+
+- **Scope/source:** Achernar contract victory; pp. 76–77.
+- **Requirement/ambiguity:** Contracts have independent victory conditions, including qualifying support destruction; simultaneous success was formerly provisional.
+- **Disposition / authority:** Both may succeed. Defector vehicles do not count merely because they are additional units. Official — printed, as resolved under B3.
+- **Implementation / verification:** Implemented; R/H; obsolete amber removed.
+- **Code/tests:** D `achernarVictoryRules`, `calculateAchernarVictory`; T Achernar independent victory/support assertions.
+- **History / related:** Original Achernar approval; B3 supersedes provisional authority. FI-003-B.
+- **Outstanding clarification:** None for this resolved question.
+
+### ACHERNAR-AMB-002
+
+- **Scope/source:** Achernar alternative victory; pp. 76–77.
+- **Requirement/ambiguity:** Strike-and-Retreat alternative cannot silently substitute another Track 3 branch.
+- **Disposition / authority:** Strike must actually have been played. Official — printed.
+- **Implementation / verification:** Implemented; R/H.
+- **Code/tests:** D `calculateAchernarVictory`, Achernar contract reference; T actual-Strike branch assertions.
+- **History / related:** B3 replaces earlier provisional classification.
+- **Outstanding clarification:** None for this resolved question.
+
+### ALTA-AMB-001
+
+- **Scope/source:** Alta Vista Raven cargo/contract victory; pp. 80–81.
+- **Requirement/ambiguity:** Cargo departure was previously interpreted alongside contract victory.
+- **Disposition / authority:** Cargo/departure alone does not grant Raven contract victory; win Extraction, implemented with Retreat mechanics. Official — printed.
+- **Implementation / verification:** Implemented; R/H; former provisional classification superseded.
+- **Code/tests:** D `ALTA_VISTA_CONFIRMED_RULES`, `evaluateAltaVistaCampaign`; T cargo/Extraction assertions.
+- **History / related:** Accepted Alta handoff; B3.
+- **Outstanding clarification:** None for this resolved question.
+
+### ALTA-AMB-002
+
+- **Scope/source:** Alta Vista independent contract victories; pp. 80–81.
+- **Requirement/ambiguity:** Whether both contracts can succeed simultaneously is not resolved by recovered authority.
+- **Disposition / authority:** Evaluate independently subject to explicit no-victor cases; simultaneous possibility remains open. Provisional project interpretation.
+- **Implementation / verification:** Implemented in retained evaluator/reference; R/H. Do not infer campaign-management scope from a retained evaluator.
+- **Code/tests:** D `ALTA_VISTA_PROVISIONAL_RULES`, `evaluateAltaVistaCampaign`; T Alta outcome tests.
+- **History / related:** Explicit ALTA-AMB-002 approval; B3 preserves it.
+- **Outstanding clarification:** Simultaneous contract-victory interaction.
+
+### ALTA-AMB-003
+
+- **Scope/source:** Alta Vista Withdrawal Order; pp. 80–81, general pp. 26, 29.
+- **Requirement/ambiguity:** Successful withdrawal, tactical victory, combat pay, and Extraction eligibility must not be conflated.
+- **Disposition / authority:** Preserve source-resolved completion/combat pay and Raven tactical victory; Withdrawal Order cannot trigger Extraction. A prohibited Extraction is not a declined one. Official — printed.
+- **Implementation / verification:** Implemented; R/H.
+- **Code/tests:** D `ALTA_VISTA_CONFIRMED_RULES`, `evaluateAltaVistaCampaign`; T four Withdrawal Order outcomes.
+- **History / related:** Original mixed provisional record split under B3. Continuation clarification is the following separate record.
+- **Outstanding clarification:** None for the source-resolved portion.
+
+### ALTA-MUTUAL-WITHDRAWAL-001
+
+- **Aliases; scope/source:** FI-002-005; continuation portion of historical ALTA-AMB-003; pp. 80–81 and accepted forum clarification.
+- **Requirement/ambiguity:** Whether mutual withdrawal ends the contract or permits another Meeting Engagement.
+- **Disposition / authority:** Continue normally to the next applicable Meeting Engagement if one remains. Accepted clarification — evidence pending.
+- **Implementation / verification:** Accepted behavior preserved; R/H. Original author, calendar date, direct URL, and original artifact not recovered; not independently reverified.
+- **Code/tests:** D `ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION`, `evaluateAltaVistaCampaign`; P attribution limitation; T mutual/final mutual withdrawal tests.
+- **History / related:** Accepted clarification reconciled by F2; preserved by B3. SRC-CLARIFICATION-ARTIFACTS-001.
+- **Outstanding clarification:** Recover original provenance, without reversing accepted behavior.
+
+### ALTA-AMB-004
+
+- **Scope/source:** Alta Vista Escobar success denominator; pp. 80–81.
+- **Requirement/ambiguity:** Only actually played Meeting Engagements contribute to the denominator.
+- **Disposition / authority:** Required completions are 1/1, 1/2, 2/3; Extraction excluded. Official — printed.
+- **Implementation / verification:** Implemented; R/H.
+- **Code/tests:** D `ALTA_VISTA_CONFIRMED_RULES`, evaluator; T played-trial denominator tests.
+- **History / related:** B3 supersedes former provisional classification.
+- **Outstanding clarification:** None for this resolved question.
+
+### DAHAR-AMB-001
+
+- **Alias; scope/source:** FI-002-004; Dahar IV identifiers, pp. 82–84; individual forum report in post 36, not established master errata.
+- **Requirement/ambiguity:** Sidebars print 105112A/B; Mission Brief prints 105070A–B.
+- **Disposition / authority:** Browser provisionally retains sidebar identifiers. Authority of the correction: Unresolved, reported discrepancy. Existing provisional display does not confirm a printing error.
+- **Implementation / verification:** Reference implemented; R/M; authoritative correction unverified.
+- **Code/tests:** D `DAHAR_PROVISIONAL_RULES`, Dahar contract reference; A `renderDaharMissionState`; T Dahar identifiers; P/post-36 provenance.
+- **History / related:** Accepted Dahar scope correction; F2 left FI-002-004 open.
+- **Outstanding clarification:** Authoritative confirmation of identifiers. No remediation authorized here.
+
+### DAHAR-AMB-002
+
+- **Scope/source:** Dahar IV victory/streaks; pp. 84–85.
+- **Requirement/ambiguity:** Equal final totals, duplicate/unplayed results, and played tactical draws need consistent treatment.
+- **Disposition / authority:** Equal totals after Month 3 are a draw; duplicates preserve streaks; played tactical draws interrupt both players' streaks. Provisional project interpretation.
+- **Implementation / verification:** Reference only; R/M. No campaign-history or streak administration is implemented.
+- **Code/tests:** D `DAHAR_PROVISIONAL_RULES`, Dahar progression; T Dahar reference/tactical-scope assertions.
+- **History / related:** Explicit DAHAR-AMB-002 preservation in accepted Tactical Scope Correction; FI-003.
+- **Outstanding clarification:** Official draw/streak treatment.
+
+### DAHAR-HIRE-001
+
+- **Scope/source:** Dahar IV Temporary Hire eligibility; pp. 29, 84–85; Track Force errata applies separately.
+- **Requirement/ambiguity:** Scenario-specific eligibility must not be silently replaced by the general threshold.
+- **Disposition / authority:** Retain Dahar's contract-specific threshold alongside applicable general force limits. Official — printed.
+- **Implementation / verification:** Reference implemented; R/M; hiring administration outside scope.
+- **Code/tests:** D Dahar track `setupDetails`; T assertion beginning “Dahar retains its contract-specific Temporary Hire threshold”.
+- **History / related:** A3; GEN-FORCE-ROUNDING-001.
+- **Outstanding clarification:** None established for the preserved explicit override.
+
+### LEBLANC-AMB-001
+
+- **Scope/source:** Le Blanc subsequent-track hiring; pp. 29, 89; corrected Track Force minimum.
+- **Requirement/ambiguity:** Does subsequent-track hiring permission override general eligibility? Initial availability and force minimums are separate established requirements.
+- **Disposition / authority:** Do not automate eligibility or invent an override. Unresolved; narrow provisional reference treatment retained.
+- **Implementation / verification:** Reference implemented; R/M; rules question unresolved.
+- **Code/tests:** D `LE_BLANC_PROVISIONAL_RULES`, `LE_BLANC_TEMPORARY_HIRE_REFERENCE`; T narrowed eligibility and source assertions.
+- **History / related:** Original accepted ambiguity; A3 narrows it. FI-004; GEN-FORCE-ROUNDING-001.
+- **Outstanding clarification:** Subsequent-track override and applicable threshold/rounding interaction.
+
+### LEBLANC-AMB-003
+
+- **Alias; scope/source:** FI-002-002; Le Blanc complication timing; pp. 30, 89; accepted NCKestrel Discord clarification dated 25 November 2026.
+- **Requirement/ambiguity:** Both Month 3 tracks are applicable, with separate resolution; earlier scope was uncertain.
+- **Disposition / authority:** Preserve both-track application. Accepted clarification — evidence pending. General printed timing is independently recorded in GEN-COMPLICATION-TIMING-001.
+- **Implementation / verification:** Implemented; R/H. Original Discord image not recovered/independently inspected here; exact direct message URL not recovered.
+- **Code/tests:** D `LE_BLANC_COMMAND_COMPLICATIONS.provenance`, Le Blanc reference; T both-track/table tests; P clarification note.
+- **History / related:** F2; RT-LEBLANC-001 handles secondary rolls separately.
+- **Outstanding clarification:** Original evidence/provenance recovery; do not demote the accepted implementation.
+
+### LUCERNE-PROGRESSION-AMB-001
+
+- **Scope/source:** Lucerne minimum intensity; pp. 90–93 and p. 92 monthly-selection erratum.
+- **Requirement/ambiguity:** Corrected monthly outcomes can produce fewer than the stated minimum of two tracks.
+- **Disposition / authority:** Do not add rerolls or extend the contract. Provisional project interpretation for current tabletop treatment; minimum-intensity discrepancy unresolved.
+- **Implementation / verification:** Narrow amber reference implemented; R/H; no monthly administration.
+- **Code/tests:** D `LUCERNE_PROVISIONAL_RULES`, Lucerne progression; T minimum-intensity/no-extension assertions.
+- **History / related:** Original progression record split by C3; resolved duration below; FI-001-010.
+- **Outstanding clarification:** Intended guarantee, if any, of minimum intensity.
+
+### LUCERNE-DURATION-001
+
+- **Scope/source:** Resolved portion of LUCERNE-PROGRESSION-AMB-001; pp. 90–93.
+- **Requirement/ambiguity:** Earlier broad provisional treatment combined term, six-track conclusion, Base Pay and intensity.
+- **Disposition / authority:** Six-month term; active operations conclude after six played tracks; Bio-Gen Raid is sixth if reached; Base Pay continues for remaining contractual months; equal successful-track totals give no victor. Official — printed.
+- **Implementation / verification:** Ordinary reference implemented; R/H; no campaign enforcement.
+- **Code/tests:** D Lucerne contract progression/victory; A `renderLucerneMissionState`; T duration, sixth-track, Base Pay and tie assertions.
+- **History / related:** C3 replaces broad provisional duration classification.
+- **Outstanding clarification:** None for this resolved portion; minimum intensity remains separate.
+
+### FI-001-010
+
+- **Scope/source:** Lucerne monthly track selection; p. 92; official master monthly-selection erratum.
+- **Requirement/ambiguity:** Quantity roll precedes separate track-selection rolls; older wording did not clearly preserve that distinction.
+- **Disposition / authority:** 1–4 gives one selection roll; 5–6 gives two; each track type once; duplicates yield no track and are not rerolled; 0–2 played tracks per month. Official — errata.
+- **Implementation / verification:** Corrected reference and six-row table implemented; R/H; closed.
+- **Code/tests:** D `LUCERNE_TRACK_TABLE`, progression; A Lucerne reference; T quantity/selection and superseded-wording assertions.
+- **History / related:** C3; LUCERNE-PROGRESSION-AMB-001 retains minimum-intensity question.
+- **Outstanding clarification:** None for the incorporated erratum.
+
+### LUCERNE-DEPLOYMENT-AMB-001
+
+- **Scope/source:** Bio-Gen Raid deployment; pp. 91–92.
+- **Requirement/ambiguity:** Odd-force rounding and asset inclusion/exclusion are not resolved in the recovered accepted record.
+- **Disposition / authority:** Preserve printed wording; no invented deployment calculation. Unresolved, with accepted preserve-print disposition.
+- **Implementation / verification:** Manual reference; M/U for mechanical resolution; dedicated ambiguity regression not established.
+- **Code/tests:** D `bioGenRaidTrack.setup`; T Bio-Gen Raid setup tests, not proof of a rounding rule.
+- **History / related:** Explicit original Lucerne approved-implementation handoff; retained through C3.
+- **Outstanding clarification:** Rounding and asset treatment.
+
+### LUCERNE-OBJECTIVE-AMB-001
+
+- **Scope/source:** Bio-Gen Raid Rough Up the Place; p. 92.
+- **Requirement/ambiguity:** Destroy/cripple 50 percent of the opponent's force does not receive an invented standard-Strike BV/PV/asset definition.
+- **Disposition / authority:** Preserve wording and manual 100-VP completion. Unresolved, with accepted preserve-print disposition; the original user decision declined imposing the standard-Strike inference.
+- **Implementation / verification:** Manual objective implemented; R/M; no automated threshold adjudication.
+- **Code/tests:** D `bioGenRaidTrack.objectives`; T Bio-Gen Raid objective/scoring tests.
+- **History / related:** Original Lucerne handoff; C3 does not resolve measurement.
+- **Outstanding clarification:** Measurement basis and asset eligibility.
+
+### LUCERNE-DUALSWARM-AMB-001
+
+- **Scope/source:** Ordinary reptile swarm complication; pp. 92–93.
+- **Requirement/ambiguity:** Separate players receiving the swarm effect may create additive quantities.
+- **Disposition / authority:** Each affected player generates 1D3 per mapsheet; both produce 2D3; all swarms neutral and centers unique. Provisional project interpretation.
+- **Implementation / verification:** Quantity/reference presentation implemented; R/H; no placement simulator.
+- **Code/tests:** D `LUCERNE_PROVISIONAL_RULES`, complication table; A `activeComplicationExtras`; T additive-swarm grouping and quantity assertions.
+- **History / related:** Explicit Lucerne approval; C3/D3 preserve it.
+- **Outstanding clarification:** Official additive-quantity interpretation.
+
+### LUCERNE-ENHANCEDSWARM-AMB-001
+
+- **Scope/source:** Bio-Gen Raid enhanced swarms; p. 92.
+- **Requirement/ambiguity:** Spawn location/timing details, nearest-unit ties, AS movement conversion and additional targeting are not resolved.
+- **Disposition / authority:** Preserve printed trigger/details; invent none of the missing procedures. Unresolved, with accepted preserve-print disposition.
+- **Implementation / verification:** Manual reference; M/U for resolved mechanics. Dedicated ambiguity-resolution coverage not established.
+- **Code/tests:** D `bioGenRaidTrack.special`, including AS enhanced-swarm note; T Bio-Gen Raid reference tests.
+- **History / related:** Explicit original Lucerne handoff; FI-004 if underlying source assistance is needed.
+- **Outstanding clarification:** Missing procedures listed above.
+
+### MELCHER-SCALE-001
+
+- **Scope/source:** Melcher simultaneous tracks; pp. 94–98.
+- **Requirement/ambiguity:** Contract Scale 2 differs from the explicit tactical Scale of each simultaneous track.
+- **Disposition / authority:** Two tactical Scale 1 tracks; do not label this explicit scenario override provisional. Official — printed.
+- **Implementation / verification:** Fixed tactical Scale and reference implemented; R/H.
+- **Code/tests:** D Melcher `fixedScale` and contract summary; T simultaneous Scale 1/Contract Scale 2 assertions.
+- **History / related:** Accepted Melcher batch; F1A/A3 force-rule preservation. RT-MELCHER-001 is separate.
+- **Outstanding clarification:** None for the explicit override.
+
+### NEWIVAARSEN-BUILDINGS-001
+
+- **Scope/source:** New Ivaarsen cumulative building damage and Track 3 support; pp. 99–102.
+- **Requirement/ambiguity:** Include applicable complication adjustments; exclude designated Strike objective buildings; character-absence effects are table-specific.
+- **Disposition / authority:** Preserve printed current-track inputs and support calculation; do not create campaign administration. Official — printed.
+- **Implementation / verification:** Inputs/reference/support implemented; R/H; no new ambiguity established.
+- **Code/tests:** D `NEW_IVAARSEN_COMMAND_COMPLICATIONS`, track variants; A `renderNewIvaarsenSetupInputs`, `activeComplicationExtras`; T New Ivaarsen building/support/character tests.
+- **History / related:** Accepted New Ivaarsen batch; E1 cross-check. Two Roll Twice faction records remain distinct.
+- **Outstanding clarification:** None newly established.
+
+### PASCAGOULA-EXTRACTION-001
+
+- **Scope/source:** Modified Objective Raid convoy extraction; pp. 104–106.
+- **Requirement/ambiguity:** Meaning of surviving Ryus and all-destroyed outcomes needs a project interpretation.
+- **Disposition / authority:** All surviving Ryus must exit and at least one must exit; destroyed Ryus do not prevent extraction, but destroying all four does not satisfy it. Enemy elimination/withdrawal is a separate alternative. Provisional project interpretation.
+- **Implementation / verification:** Reference/manual adjudication implemented; R/H.
+- **Code/tests:** D `PASCAGOULA_PROVISIONAL_RULES`, Track 1 variant; T surviving/all-destroyed convoy and branch-scoring assertions.
+- **History / related:** Accepted Pascagoula interpretation preserved by B3; Objective Raid capacity inherited separately.
+- **Outstanding clarification:** Official extraction interpretation.
+
+### PASCAGOULA-SUCCESS-001
+
+- **Scope/source:** Special tactical victory versus successful completion/pay/contract victory; pp. 26, 29, 104–106.
+- **Requirement/ambiguity:** Relationship between these distinct outcomes remains unresolved.
+- **Disposition / authority:** Adjudicate the campaign interactions at the table; do not infer them from the special tactical winner. Unresolved.
+- **Implementation / verification:** Unresolved reference implemented; R/M; no automatic answer.
+- **Code/tests:** D `PASCAGOULA_PROVISIONAL_RULES`, `PASCAGOULA_SPECIAL_VICTORY_RULE`; T preserved unresolved-relationship assertions.
+- **History / related:** B3 narrows the remaining question.
+- **Outstanding clarification:** Completion, combat pay, and overall victory consequences.
+
+### PASCAGOULA-VICTORY-PRECEDENCE-001
+
+- **Scope/source:** Track 1 tactical winner and Track 2 branch; pp. 104–106.
+- **Requirement/ambiguity:** Scenario victory must not be replaced by ordinary Objective Raid VP comparison.
+- **Disposition / authority:** Special conditions determine tactical winner; record manually for the branch. Official — printed.
+- **Implementation / verification:** Implemented; R/H; obsolete broad amber removed.
+- **Code/tests:** D `PASCAGOULA_SPECIAL_VICTORY_RULE`; A special tactical-victory reference; T branch/prerequisite assertions.
+- **History / related:** B3; PASCAGOULA-SUCCESS-001 remains open.
+- **Outstanding clarification:** None for tactical precedence itself.
+
+### PROTECTION-AS-WATER-001
+
+- **Scope/source:** Protection AS terrain; pp. 109–111, 154–155.
+- **Requirement/ambiguity:** No accepted direct AS dimensions/quantities are established for BT flooding/water tokens.
+- **Disposition / authority:** Use general AS terrain placement; do not invent the BT conversion. Provisional project interpretation.
+- **Implementation / verification:** Conditional reference implemented; R/H.
+- **Code/tests:** D `PROTECTION_PROVISIONAL_RULES`, battlefield rules; T AS water/no-invented-dimensions assertions.
+- **History / related:** Original Protection approval; B3 preserves it; FI-004 if applicable.
+- **Outstanding clarification:** Authoritative AS conversion, if any.
+
+### PROTECTION-NAVAL-001
+
+- **Scope/source:** Atlantis partisan boats; p. 111.
+- **Requirement/ambiguity:** Partisans and Monsoon must be resolved by the same player for the Atlantis conversion.
+- **Disposition / authority:** Another player's Monsoon does not convert the award; standard-map naval conversion is separate. Official — printed.
+- **Implementation / verification:** Implemented; R/H, including same/other-player interaction checks.
+- **Code/tests:** D `PROTECTION_CONFIRMED_PATROL_BOAT_RULE`, `protectionPartisanSupport`; A `activeComplicationExtras`; T Protection support assertions.
+- **History / related:** B3 resolves earlier provisional classification; D3 preserves it.
+- **Outstanding clarification:** None for this interaction.
+
+### PROTECTION-MOBILE-HQ-001
+
+- **Scope/source:** Track 4 Mobile HQ override; p. 110; standard Pursuit p. 172.
+- **Requirement/ambiguity:** All applicable objectives/winner override must coexist with opponent-earned VP.
+- **Disposition / authority:** Platinum Sands holding captured HQ at final turn earns all applicable objectives, represented by 450 effective VP, and wins even at equal 450; Kanagawa retains earned VP. Official — printed for the override; 450 is its verified implementation representation.
+- **Implementation / verification:** Implemented; R/H, including accepted source/value reconciliation and reset verification.
+- **Code/tests:** D `PROTECTION_CONFIRMED_MOBILE_HQ_RULE`, `evaluateProtectionPursuit`; T capture, tie-override, and opponent-VP assertions.
+- **History / related:** B3 and supplemental verification; no general Pursuit scoring change.
+- **Outstanding clarification:** None established for the accepted representation.
+
+### SUN-PRAIRIE-AMB-001
+
+- **Scope/source:** Sun Prairie consecutive success and final outcomes; pp. 113–115.
+- **Requirement/ambiguity:** Played-track streaks versus calendar months and unplayed outcomes.
+- **Disposition / authority:** Consecutive successful played tracks may occur in the same/different months; duplicate/No Track rolls preserve streaks; unsuccessful played tracks interrupt that force's streak. Provisional project interpretation.
+- **Implementation / verification:** Contract reference only; R/M; no winning-streak/campaign-history counter.
+- **Code/tests:** D Sun Prairie `contractReference.provisional`; T same/different-month and interruption assertion.
+- **History / related:** Explicit SUN-PRAIRIE-AMB-001 approved-correction handoff recovered in E1; compare but do not merge Dahar draw rules.
+- **Outstanding clarification:** Intended calendar/streak interaction.
+
+### SUNPRAIRIE-EFFECT-SCOPE-001
+
+- **Scope/source:** Fire/smoke and opposing placement awards; p. 115.
+- **Requirement/ambiguity:** Independent terrain placement must coexist with one shared environmental condition.
+- **Disposition / authority:** Display shared fire/smoke once; retain each player's opponent-directed rubble/fire entitlement. Accepted project interpretation with printed effect requirements.
+- **Implementation / verification:** Implemented; R/H; no Scale multiplication of the stated rubble entitlement.
+- **Code/tests:** D `SUN_PRAIRIE_COMMAND_COMPLICATIONS`; A `activeComplicationExtras`; T shared fire, independent placement, and collapsed count tests.
+- **History / related:** Accepted Sun Prairie batch; D3; GEN-COMPLICATION-EFFECT-SCOPE-001.
+- **Outstanding clarification:** None newly established for the preserved behavior.
+
+### TIGRESS-AMB-001
+
+- **Scope/source:** Liaison identity; pp. 117, 119.
+- **Requirement/ambiguity:** Narrative names Philomena Kang; Track 2 tactical text names Sutera Galindo and supplies details.
+- **Disposition / authority:** Use printed Galindo tactical support without deciding whether the names identify the same person. Unresolved reported identity discrepancy.
+- **Implementation / verification:** Reference/support implemented; R/H; no new identity ruling.
+- **Code/tests:** D `TIGRESS_PROVISIONAL_RULES`, `TIGRESS_SUTERA_SUPPORT`; T named discrepancy assertion.
+- **History / related:** C3 supersedes earlier affirmative identity interpretation.
+- **Outstanding clarification:** Correct identity and relation between the two names.
+
+### TIGRESS-AMB-002
+
+- **Scope/source:** Training VP carryover; p. 118.
+- **Requirement/ambiguity:** Earlier approved treatment was classified provisional.
+- **Disposition / authority:** Only Legion Trainers retain training-phase VP; remove obsolete amber. Official — printed.
+- **Implementation / verification:** Implemented; R/H.
+- **Code/tests:** D Tigress phase rules; A phase scoring; T resolved VP carryover/amber-removal assertions.
+- **History / related:** Original approval retained; C3 changes authority classification, not the accepted carryover behavior.
+- **Outstanding clarification:** None for carryover itself.
+
+### TIGRESS-AMB-003
+
+- **Scope/source:** Numerical clock at Roughriders arrival; pp. 118, 174.
+- **Requirement/ambiguity:** Arrival activates Recon objectives/VP distribution but does not expressly establish a new numerical Turn 1.
+- **Disposition / authority:** Start a Recon-relative clock at arrival. Provisional project interpretation.
+- **Implementation / verification:** Manual phase control/reference/scoring implemented; R/H.
+- **Code/tests:** D `TIGRESS_PROVISIONAL_RULES`, phase variants; A `renderCurrentTrackInputs`; T Recon-relative clock assertions.
+- **History / related:** Original continuous overall-clock ruling is superseded by later accepted Tigress treatment; C3 retains the narrowed provisional clock. Exact intervening approval timestamp not recovered.
+- **Outstanding clarification:** Official numerical turn convention after arrival.
+
+### TIGRESS-AMB-004
+
+- **Scope/source:** Arrival edge and existing deployment; p. 118.
+- **Requirement/ambiguity:** Entry edge interpretation must not reset the battlefield.
+- **Disposition / authority:** Actual Roughriders use trainees' original home edge; existing units/home edges remain; no redeployment. Provisional project interpretation.
+- **Implementation / verification:** Reference implemented; R/H.
+- **Code/tests:** D Tigress phase `setupDetails`; T original home-edge/no-redeployment assertions.
+- **History / related:** Explicit original TIGRESS-AMB-004 approval recovered; C3 preserves it.
+- **Outstanding clarification:** Authoritative entry-edge confirmation.
+
+### TIGRESS-AMB-005
+
+- **Scope/source:** Command Rights and Fatigue overflow; pp. 30, 118.
+- **Requirement/ambiguity:** Whether modifiers apply to this 1D6 table and how results above 6 behave remain unresolved.
+- **Disposition / authority:** Preserve existing modified 5+ Fatigue treatment while identifying both questions. Provisional project interpretation.
+- **Implementation / verification:** Table/reference implemented; R/H; no Roll Twice row is invented.
+- **Code/tests:** D `TIGRESS_COMMAND_COMPLICATIONS`; T modifier/overflow notice and no-Roll-Twice assertions.
+- **History / related:** Accepted supplemental Tigress treatment; C3 consolidates the notice.
+- **Outstanding clarification:** Modifier applicability and overflow handling.
+
+### TIGRESS-AMB-006
+
+- **Scope/source:** Premature training termination; p. 118 and Meeting Engagement pp. 170–171.
+- **Requirement/ambiguity:** No-units termination can occur before arrival; numerical limit cannot expire before arrival on overall Turn 2/3/4.
+- **Disposition / authority:** Provisionally keep combined Track 1 active until arrival in the premature no-units case. Provisional project interpretation.
+- **Implementation / verification:** Reference/phase treatment implemented; R/H.
+- **Code/tests:** D training phase `special`; A phase explanation; T narrowed no-units/numerical-limit assertions.
+- **History / related:** C3 narrows earlier broad “all ending conditions” wording.
+- **Outstanding clarification:** No-units-before-arrival interaction only.
+
+### TIGRESS-AMB-007
+
+- **Scope/source:** Recon objective timing; pp. 118, 174.
+- **Requirement/ambiguity:** Objective deadlines depend on the provisional clock convention.
+- **Disposition / authority:** Defender Orders uses first two Recon turns; Observe and Report uses more than four; Deny resolves at Recon Turn 8. Provisional project interpretation.
+- **Implementation / verification:** Implemented reference/scoring controls; R/H; no automatic turn tracker.
+- **Code/tests:** D `TIGRESS_PROVISIONAL_RULES`, Recon overrides; T objective-clock assertions.
+- **History / related:** Accepted supplemental treatment; C3; dependent on TIGRESS-AMB-003.
+- **Outstanding clarification:** Consequences of the authoritative post-arrival clock decision.
+
+### TIGRESS-AMB-008
+
+- **Scope/source:** Successful-track objective qualification; pp. 29, 118.
+- **Requirement/ambiguity:** Whether training objectives satisfy the combined track's completion prerequisite.
+- **Disposition / authority:** Trainers may qualify through a training objective; Roughriders through Recon objectives. Higher total VP still required; 350–350 is neither-successful. Provisional project interpretation.
+- **Implementation / verification:** Scoring/reference implemented; R/H.
+- **Code/tests:** D Tigress provisional rules; A phase score/completion functions; T training-objective qualification assertions.
+- **History / related:** Accepted supplemental scoring safeguards; C3 preserves distinction from printed VP carryover.
+- **Outstanding clarification:** Objective-completion prerequisite across phases.
+
+### XHOSA-EXIT-001
+
+- **Alias; scope/source:** XHOSA-AMB-001; truck delivery edge; p. 122; official master exit-edge correction.
+- **Requirement/ambiguity:** Former project interpretation used the Defender/DC home edge.
+- **Disposition / authority:** Defender-home-edge direction is now official errata; the former provisional authority is Superseded. Canonical current authority: Official — errata.
+- **Implementation / verification:** Same direction present, but application still calls it provisional; reconciliation outstanding. R confirms current text, not corrected provenance.
+- **Code/tests:** D `XHOSA_PROVISIONAL_RULES`, `XHOSA_LOGISTICS_SUPPORT`; T provisional-edge assertion currently preserves stale classification.
+- **History / related:** Official master incorporated by established checkpoint; FI-001-003 / FI-001-B deferred implementation.
+- **Outstanding clarification:** None for corrected edge; authority-label correction still pending.
+
+### FI-001-003
+
+- **Scope/source:** Xhosa VII Track 2 automatic victory; p. 122; official master correction.
+- **Requirement/ambiguity:** Former 50-percent automatic-winner rule is deleted; DC automatically wins only if no trucks escape, regardless of VP.
+- **Disposition / authority:** Correction accepted but implementation deferred. Official — errata.
+- **Implementation / verification:** Outstanding. Current evaluator still assigns FS at two or more delivered trucks, otherwise DC. Passing old regressions do not close this defect.
+- **Code/tests:** D `evaluateXhosaTruckOutcome`, Track 2 `special`; T truck-count/winner/branch tests preserve obsolete behavior.
+- **History / related:** FI-001-B remains open; XHOSA-EXIT-001 and XHOSA-AMB-002.
+- **Outstanding clarification:** Draw-to-Month-3 branch below; no remediation in FI-003-E.
+
+### XHOSA-AMB-002
+
+- **Scope/source:** Month 3 after drawn Month 2; pp. 122–123 with p. 122 errata.
+- **Requirement/ambiguity:** At least one escaping truck can permit a draw; briefing supplies only FS-victory Assault and DC-victory Strike branches.
+- **Disposition / authority:** No final fallback or answer recovered; do not invent a branch. Unresolved.
+- **Implementation / verification:** No corrected draw branch implemented; U. Old automatic-winner evaluator cannot verify the corrected case.
+- **Code/tests:** D `evaluateXhosaTruckOutcome`, Xhosa Track 3 `outcomes`; T existing truck branch tests are not draw resolution evidence.
+- **History / related:** Accepted FI-003 audit records a submitted Discord question; answer not recovered. FI-001-B.
+- **Outstanding clarification:** Which track/roles apply after a Track 2 draw.
+
+### PIRACY-AMB-001
+
+- **Scope/source:** Acts of Piracy Hazelhurst cargo movement; pp. 124–127, system result 6.
+- **Requirement/ambiguity:** BT conversion of the printed AS movement restriction is not established directly.
+- **Disposition / authority:** BT carrying allowance is half applicable movement allowance or four hexes, whichever is lower; exceeding restriction destroys cargo. Provisional project interpretation.
+- **Implementation / verification:** Conditional reference/manual adjudication implemented; R/H. No destruction simulator.
+- **Code/tests:** D Acts of Piracy `battlefieldProvisional`; T result-6-only interpretation and excluded-calculation assertions.
+- **History / related:** Explicit PIRACY-AMB-001 supplemental approval recovered. SRC-CARGO-001 / FI-004.
+- **Outstanding clarification:** Rounding, movement modes, terrain cost versus distance, modifier order, and applicable cargo interaction remain undecided.
+
+### PIRACY-AS-CARGO-001
+
+- **Scope/source:** Hazelhurst AS restriction; pp. 124–127.
+- **Requirement/ambiguity:** Printed AS limit must not be labeled as the provisional BT conversion.
+- **Disposition / authority:** Half MV or eight inches, whichever is lower; exceeding it destroys cargo. Official — printed.
+- **Implementation / verification:** Reference implemented; R/H; no automated cargo destruction.
+- **Code/tests:** D Acts of Piracy system-6 instructions; T Hazelhurst AS/cargo branch assertions.
+- **History / related:** Accepted supplemental piracy handoff distinguishes the systems; PIRACY-AMB-001.
+- **Outstanding clarification:** Underlying cargo interactions, if needed, belong to FI-004.
+
+### GAMEWORLDS-AMB-001
+
+- **Scope/source:** Team larger-weight-class bonus; pp. 128–131.
+- **Requirement/ambiguity:** No authoritative computed team weight class was established.
+- **Disposition / authority:** Manually adjudicate whether Victory! or Nice showing gets the doubled award. Provisional project interpretation.
+- **Implementation / verification:** Manual VP selection/reference implemented; R/H; solo printed rule remains separate.
+- **Code/tests:** D `GAME_WORLDS_PROVISIONAL_RULES`, duel objectives; T team/solo scoring assertions.
+- **History / related:** Explicit Game Worlds approved-implementation handoff recovered; FI-003-A preserves it.
+- **Outstanding clarification:** Team weight-class comparison method.
+
+### GAMEWORLDS-AMB-002
+
+- **Scope/source:** Team victory/loss threshold; pp. 128–131.
+- **Requirement/ambiguity:** Simultaneous threshold crossings need treatment.
+- **Disposition / authority:** When only one team exceeds 50-percent losses or surrenders, opponent qualifies; simultaneous loss threshold does not automatically qualify either team. Victory! stays manually awarded. Provisional project interpretation.
+- **Implementation / verification:** Manual award/reference implemented; R/H.
+- **Code/tests:** D `GAME_WORLDS_PROVISIONAL_RULES`, `gameWorldTeamLossThresholdMet`, `evaluateGameWorldDuelVictory`; T team threshold/manual-victory tests.
+- **History / related:** Explicit original Game Worlds approval.
+- **Outstanding clarification:** Official simultaneous-loss/victory procedure.
+
+### GAMEWORLDS-AMB-003
+
+- **Scope/source:** Team repeatable objectives; pp. 128–131.
+- **Requirement/ambiguity:** Multiple units must not silently multiply a per-turn team award.
+- **Disposition / authority:** Beat Them and Humiliating Shot each once per side per turn; independent of each other. Provisional project interpretation.
+- **Implementation / verification:** Counters/reference implemented; R/H; not a claim that the known internal counter-layout issue is fixed.
+- **Code/tests:** D `GAME_WORLDS_PROVISIONAL_RULES`, team mode details; T team objective/counter tests.
+- **History / related:** Explicit original Game Worlds approval; FI-005-001 layout remains deferred.
+- **Outstanding clarification:** Official team per-turn award interpretation.
+
+### GAMEWORLDS-AMB-004
+
+- **Alias; scope/source:** FI-002-001; Republic team generation, pp. 128–131, 182–201; accepted NCKestrel Discord clarification, reported in forum post 40.
+- **Requirement/ambiguity:** Earlier RAT-based Republic team procedure was provisional.
+- **Disposition / authority:** Reroll Republic team results; solo Republic remains valid; obsolete team RAT construction removed. Accepted clarification — evidence pending.
+- **Implementation / verification:** Implemented; R/H; original screenshot not recovered/independently inspected in E1/E2.
+- **Code/tests:** D `ERRATA_PROVENANCE.gameWorldsDiscordClarification`, Game Worlds opposition/reference; T obsolete AMB-004 removal and team/solo opposition tests; P.
+- **History / related:** F2 resolves behavior; A3 records accepted date 27 November 2026, displayed 8:13 PM; time zone not established. Stale post-40 status is documented below.
+- **Outstanding clarification:** Recover original artifact/direct Discord provenance; not published master errata.
+
+### MALLORY-AMB-001
+
+- **Scope/source:** AS campaign/Final Battle BSP; pp. 135–136, 141; general p. 36 conversion basis.
+- **Requirement/ambiguity:** Printed BT allocation is 96 BSP; AS allocation requires a project conversion.
+- **Disposition / authority:** AS campaign pool and Final Battle allocation are 15 BSP per command/side; preserve BT 96. Provisional project interpretation.
+- **Implementation / verification:** Reference/setup implemented; R/H.
+- **Code/tests:** D `MALLORY_PROVISIONAL_RULES`, Mallory force/Final Battle references; T 15/96 BSP assertions.
+- **History / related:** Accepted Mallory corrective/supplemental batches; A3 preserves it.
+- **Outstanding clarification:** Official AS support allocation.
+
+### MALLORY-AMB-002
+
+- **Alias; scope/source:** FI-002-003; Irrigation Control/LINGO, pp. 137–138; accepted MetalEd Discord clarification reported in forum post 41.
+- **Requirement/ambiguity:** Whether Irrigation Control removes Landing Zone LINGO penalties.
+- **Disposition / authority:** Preserve removal of LINGO penalties. Accepted clarification — evidence pending.
+- **Implementation / verification:** Implemented; R/H; original screenshot not recovered/independently inspected here.
+- **Code/tests:** D `ERRATA_PROVENANCE.malloryIrrigationDiscordClarification`, Mallory benefits; T LINGO/irrigation assertions; P.
+- **History / related:** Already implemented when F2 reviewed it; A3 records accepted 27 November 2026, displayed 8:38 PM; time zone unknown.
+- **Outstanding clarification:** Recover original artifact; not published master errata.
+
+### MALLORY-AMB-003
+
+- **Scope/source:** AS Final Battle force size; p. 141.
+- **Requirement/ambiguity:** Printed Defender BV +25 percent does not establish an AS force by an invented BV/PV ratio.
+- **Disposition / authority:** Attacker uses Defender PV +25 percent; no ordinary Scale 3 cap or invented rounding. Provisional project interpretation.
+- **Implementation / verification:** Reference implemented; R/H; no automatic force construction.
+- **Code/tests:** D `MALLORY_PROVISIONAL_RULES`, Final Battle `setupDetails`; T PV-plus-25-percent/no-cap assertions.
+- **History / related:** Accepted Mallory supplemental interpretation.
+- **Outstanding clarification:** Official AS Final Battle force size and any rounding instruction.
+
+### MALLORY-AMB-004
+
+- **Scope/source:** AS battlefield expansion; pp. 135–136, 141.
+- **Requirement/ambiguity:** BT expansion does not directly establish expanded AS dimensions.
+- **Disposition / authority:** Use 48×72 inches when multiple formations participate on both sides and for Final Battle. Ordinary single formations remain printed 36×48; one-sided multiples do not expand. Provisional project interpretation for expanded AS size.
+- **Implementation / verification:** Conditional setup/reference implemented; R/H.
+- **Code/tests:** D `MALLORY_PROVISIONAL_RULES`, battlefield rules; A `malloryBattlefieldMode`; T expanded/ordinary/Final Battle assertions.
+- **History / related:** Accepted Mallory supplemental interpretation; A3 preserves the narrow scope.
+- **Outstanding clarification:** Official expanded AS footprint; do not invent terrain-piece counts.
+
+### MALLORY-AMB-005
+
+- **Scope/source:** Initial whole-command eligibility; p. 29 and pp. 135–136.
+- **Requirement/ambiguity:** Tactical formation exception does not resolve initial contract-strength eligibility.
+- **Disposition / authority:** Leave initial eligibility unresolved; do not infer a blanket command-wide exemption or automate termination. Unresolved.
+- **Implementation / verification:** Narrow reference implemented; R/M; no roster validation.
+- **Code/tests:** D `MALLORY_PROVISIONAL_RULES` fourth entry; T initial-command/no-blanket-exemption assertions.
+- **History / related:** A3 splits the historical mixed force-exception record; resolved tactical portion below.
+- **Outstanding clarification:** Whether ordinary initial contract-strength eligibility must be satisfied before campaign entry.
+
+### MALLORY-TRACK-FORCE-001
+
+- **Scope/source:** Resolved tactical portion of MALLORY-AMB-005; pp. 135–136, 141 and accepted MetalEd clarification.
+- **Requirement/ambiguity:** Ordinary per-track two-thirds minimum must not invalidate prescribed formation breakdowns/Final Battle.
+- **Disposition / authority:** Use scenario-specific force construction; following it does not itself require breaking contract. Accepted clarification — evidence pending.
+- **Implementation / verification:** Implemented as ordinary reference; R/H; original screenshot accepted in Chat but not recovered here.
+- **Code/tests:** D `MALLORY_CONFIRMED_TRACK_FORCE_EXCEPTION`, Mallory contract/variants; T tactical exception and separate initial-eligibility assertions; P.
+- **History / related:** A3; accepted 28 November 2026, displayed 12:23 AM; time zone unknown. MALLORY-AMB-005 remains open.
+- **Outstanding clarification:** Recover original artifact/direct message; no reversal of accepted behavior.
+
+## 6. FI-001 and FI-002 reconciliation
+
+This is a finding crosswalk, not a second set of canonical interpretation records. Closed findings can have retained verification limitations or separately tracked documentation discrepancies.
+
+| Finding | Subject / source | Disposition and implementation | Evidence / history |
+| --- | --- | --- | --- |
+| FI-001-001 | Voluntary withdrawal, p. 31 errata | Closed; objective exits distinguished from non-objective withdrawals; actual repair damage preserved | D `GENERAL_RULES`; T withdrawal assertions; F1A |
+| FI-001-002 | Pursuit Track End, p. 172 errata | Closed; Defender-specific no-non-crippled-units condition and Turn 10 propagated to variants | D `TRACKS` Pursuit; T pursuit-consumer loop; F1A |
+| FI-001-003 | Xhosa victory, p. 122 errata | **Open**; canonical record above; old automatic threshold still implemented | D `evaluateXhosaTruckOutcome`; T old truck branch tests; FI-001-B |
+| FI-001-004 | Opposing-force tables, pp. 186–201 errata | Closed; Capellan p. 190 Scale 1 result 1-minus lacks an exposed player-facing browser route | D `OPPOSING_FORCE_TABLES`; T table assertions; F1C; authoritative/automated review accepted, browser limitation retained |
+| FI-001-005 | Named Pilot Handicap, p. 39 | Closed; confirmed procedure reference and exclusions retained | D `NAMED_PILOT_HANDICAP_RULE`; A OpFor reference; T handicap assertions; F1C |
+| FI-001-006 | Track Force, p. 29 errata | Closed; lower Contract Scale, common Track Scale, two-thirds minimum including hires/not BSP; scenario exceptions preserved | D `GENERAL_RULES`; T shared force and exception tests; F1A |
+| FI-001-007 | Changing Scale, p. 36 errata | Closed; new-contract/full-limit requirement; tactical selector is not campaign administration | D `GENERAL_RULES`; T Scale reference assertions; F1A |
+| FI-001-008 | Errata provenance | Accepted batch closed; PROVENANCE-POST40-001 below records a remaining stale field | D `ERRATA_PROVENANCE`; P; T provenance assertions; F1D/A3 |
+| FI-001-009 | Permanent hiring pp. 29, 32 and Achernar purchases p. 76 errata | Closed; corrected references implemented; strategic administration remains outside scope | D `GENERAL_RULES`, Achernar purchase reference; T recruitment/purchase assertions; F1D |
+| FI-001-010 | Lucerne monthly procedure p. 92 errata | Closed; canonical record above | C3 |
+| FI-002-001 | Republic team reroll | Closed; GAMEWORLDS-AMB-004; evidence-pending authority classification does not reverse behavior | F2/A3 |
+| FI-002-002 | Le Blanc both-track complications | Closed; LEBLANC-AMB-003; accepted clarification evidence pending | F2 |
+| FI-002-003 | Mallory Irrigation/LINGO | Closed; MALLORY-AMB-002; accepted clarification evidence pending | F2/A3 |
+| FI-002-004 | Dahar identifiers | **Open**; alias of DAHAR-AMB-001; unconfirmed report | Post 36; F2 |
+| FI-002-005 | Alta mutual-withdrawal continuation | Closed; ALTA-MUTUAL-WITHDRAWAL-001; original attribution unavailable | F2/B3 |
+
+Recorded progress: **FI-001 9/10**, **FI-002 4/5**. FI-003-A/B/C/D are closed. FI-003-E is not closed by drafting this document.
+
+## 7. Superseded decisions
+
+These historical dispositions are **Superseded**. They are not new canonical records or active instructions.
+
+| Historical subject | Replacement / canonical record | History and limitation |
+| --- | --- | --- |
+| Achernar independent/simultaneous success and actual-Strike requirement marked provisional | ACHERNAR-AMB-001 and ACHERNAR-AMB-002: source-resolved | B3; behavior preserved, authority corrected |
+| Alta cargo departure, Withdrawal Order mechanics, and denominator broadly provisional | ALTA-AMB-001/003/004: source-resolved; ALTA-AMB-002 remains provisional; continuation separated | B3; keep distinct authority components |
+| Lucerne broad provisional duration/conclusion | LUCERNE-DURATION-001 resolved; LUCERNE-PROGRESSION-AMB-001 retains minimum-intensity question | C3 |
+| Older Lucerne monthly independent-roll wording | FI-001-010 quantity-then-selection erratum | C3; do not reconstruct unavailable pre-correction snapshot |
+| Tigress continuous overall turn clock | TIGRESS-AMB-003 Recon-relative clock | Original handoff recovered; later accepted treatment/C3 supersedes it; intervening precise approval timestamp not recovered |
+| Tigress training-VP carryover marked provisional | TIGRESS-AMB-002 source-resolved | C3 |
+| Tigress affirmative identity selection as a resolved identity | TIGRESS-AMB-001 reported discrepancy with Galindo tactical details | C3; no identity equivalence decided |
+| Broad Tigress pre-arrival ending-condition exemption | TIGRESS-AMB-006 limited premature no-units issue | C3; numerical limit cannot precede scheduled arrival |
+| Broad provisional Mallory tactical force exception | MALLORY-TRACK-FORCE-001 accepted clarification; MALLORY-AMB-005 initial eligibility open | A3; original clarification artifact pending |
+| Game Worlds Republic team RAT construction | GAMEWORLDS-AMB-004 reroll Republic | F2/A3; solo Republic remains valid |
+| Xhosa Defender-edge direction treated only as project interpretation | XHOSA-EXIT-001 official errata | Application authority wording remains stale; FI-001-B deferred |
+
+## 8. Provenance discrepancies
+
+### PROVENANCE-POST40-001
+
+- **Scope/source:** Application provenance for forum post 40 and Republic team clarification; accepted E1 reconciliation, F2/A3.
+- **Requirement/ambiguity:** D `ERRATA_PROVENANCE.posts[40].status` says implementation deferred, while later accepted work and the current team-reroll implementation show completion.
+- **Disposition / authority:** Unresolved documentation discrepancy. Record the contradiction without changing the application. Underlying accepted clarification authority belongs to GAMEWORLDS-AMB-004; no duplicate rules decision is created here.
+- **Implementation / verification:** Application field remains uncorrected intentionally; discrepancy inspected in E1/E2. Tests passing do not resolve inconsistent provenance.
+- **Code/tests:** D `ERRATA_PROVENANCE`, Game Worlds opposition; P and T Republic-reroll/obsolete-procedure assertions.
+- **History / related:** F1D older post status; F2 behavior; A3 later clarification metadata. FI-001-008 historical closure is not silently undone.
+- **Outstanding clarification:** Separate authorization for application provenance correction; no rule decision required to document the discrepancy.
+
+Other provenance cautions:
+
+- Original Discord screenshots and direct message URLs are not recovered here. Unknown time zones remain unknown. Alta mutual-withdrawal attribution is especially incomplete.
+- Legacy Roll Twice strings can combine printed duplicate instructions with provisional modifiers/secondary application. Do not assign one authority level to an entire mixed string merely because its UI styling is amber or ordinary.
+- The register's later documentation date does not advance the official master revision or source-verification date automatically.
+- Initial local historical commit `9b12243` is not the current checkpoint; A3/B3/C3/D3 followed it.
+
+## 9. Supporting-source dependencies
+
+Availability is separate from authority reconciliation. E1 located readable PDF files in the local source library for Core Rulebook with errata v0.1; BattleMech Manual corrected seventh printing; BMM errata 20230917 v7.01; AS:CE seventh printing (filename v7.01); Tactical Operations: Advanced Rules corrected sixth printing; and its v7.0 errata. E1 identified PDF files, not completion of title-page/contents/errata reconciliation. These are not present in the four-file synced `sources/` mirror inspected in E1. Machine-specific paths are deliberately omitted.
+
+Also located: official Loneliness Island Poster Map and historical Draconis Reach pre-v1 errata dated 2026-10-02. The historical errata is not a replacement for the established master. No matching local AS:CE v7.02 PDF was located; the publisher link remains in P.
+
+### SRC-ASCE-702-001
+
+- **Scope/source:** Applicable Alpha Strike supporting rules; AS:CE seventh printing v7.01 plus official v7.02 errata.
+- **Requirement/ambiguity:** Reconcile applicable corrected rules; local availability and older publisher retrieval failures do not prove an absence of errata.
+- **Disposition / authority:** Unresolved supporting-source dependency; no mechanics change authorized here.
+- **Implementation / verification:** FI-004 pending; U. Local v7.01 file access established; v7.02 local PDF not located.
+- **Code/tests:** P official v7.02 link/provenance; T Objective Raid/Mallory/Game Worlds reference assertions are not full errata reconciliation.
+- **History / related:** E1 source inventory; FI-004, SRC-CARGO-001 and environment rules.
+- **Outstanding clarification:** Retrieve/verify exact applicable publisher errata and reconcile relevant passages.
+
+### SRC-PIRACY-MINEFIELDS-001
+
+- **Scope/source:** Acts of Piracy AS minefields; Draconis Reach pp. 124–127 and applicable AS:CE rules/errata; exact supporting page not recovered in E1.
+- **Requirement/ambiguity:** Underlying AS procedure requires supporting-source verification.
+- **Disposition / authority:** Unresolved source dependency; preserve accepted current reference pending review.
+- **Implementation / verification:** Current reference exists; U for complete supporting-rule verification.
+- **Code/tests:** D `ACT_OF_PIRACY_COMMAND_COMPLICATIONS`; T Acts of Piracy complication tests; P supporting provenance.
+- **History / related:** Accepted piracy supplemental scope; FI-004.
+- **Outstanding clarification:** Verify exact AS procedure/edition/errata; do not substitute BT mechanics.
+
+### SRC-PIRACY-MUD-001
+
+- **Scope/source:** Acts of Piracy AS mud/bogging; Draconis Reach pp. 124–127 and applicable AS:CE rules/errata; exact supporting page not recovered in E1.
+- **Requirement/ambiguity:** Supporting movement/bogging procedure is not fully verified by scenario tests.
+- **Disposition / authority:** Unresolved source dependency; no new conversion.
+- **Implementation / verification:** Current terrain reference exists; U for complete supporting reconciliation.
+- **Code/tests:** D `ACT_OF_PIRACY_TERRAIN_TABLES`, scenario setup; T piracy terrain/branch assertions.
+- **History / related:** Accepted piracy supplemental scope; FI-004.
+- **Outstanding clarification:** Applicable underlying mud/bogging rules and errata.
+
+### SRC-CARGO-001
+
+- **Scope/source:** Objective Raid p. 171 and Acts of Piracy pp. 124–127; previously inspected in Chat: AS:CE v7.01 pp. 84, 163–164 and BMM p. 21; applicable Core rules/errata still require FI-004 review.
+- **Requirement/ambiguity:** General lifting/cargo rules did not conclusively resolve the track-specific capacity relationship in recovered evidence.
+- **Disposition / authority:** Unresolved supporting-source dependency; preserve OBJECTIVE-RAID-CAPACITY-001 and PIRACY-AMB-001 without inventing an answer.
+- **Implementation / verification:** Provisional references implemented; U for final authoritative resolution.
+- **Code/tests:** D capacity/piracy provisional constants; T capacity formulas/conditional cargo tests; P cargo provenance.
+- **History / related:** A3/E1; FI-004 and SRC-ASCE-702-001.
+- **Outstanding clarification:** Relevant exact-edition cargo/lifting passages, errata, and scenario override applicability.
+
+### SRC-GAMEWORLDS-ENVIRONMENT-001
+
+- **Scope/source:** Draconis Reach pp. 128–131, 155; official 2021 MapPack: Alien Worlds Fungal Crevasse booklet; AS:CE seventh printing v7.01 pp. 50, 58, 62 plus v7.02 errata; TO:AR corrected sixth printing pp. 52, 54, 56 plus v7.0 errata.
+- **Requirement/ambiguity:** Preserve supporting provenance for Fungal Crevasse, atmosphere, dusk/darkness and Crew Stunned; implemented rules do not establish complete underlying-source reconciliation.
+- **Disposition / authority:** Unresolved FI-004 verification dependency, not a newly declared gameplay ambiguity.
+- **Implementation / verification:** Supporting references/rules implemented; prior accepted supplemental review recorded; U for complete FI-004 verification.
+- **Code/tests:** D Game Worlds environment definitions; T environment assertions; P supporting sources and official publisher links.
+- **History / related:** Accepted Game Worlds supplemental batch; FI-004; SRC-ASCE-702-001.
+- **Outstanding clarification:** Complete exact-edition supporting-page/errata reconciliation.
+
+### SRC-CLARIFICATION-ARTIFACTS-001
+
+- **Scope/source:** Accepted author/forum clarifications for Le Blanc, Alta Vista, Game Worlds and Mallory; see canonical records and P.
+- **Requirement/ambiguity:** Original evidence was accepted previously but was not recovered/independently inspected here; some attribution is incomplete.
+- **Disposition / authority:** Accepted clarification — evidence pending. Preserve accepted implemented behavior; do not reclassify as published master errata.
+- **Implementation / verification:** Behavior implemented; R/H; original evidence U. Do not infer dates from later forum posts.
+- **Code/tests:** D clarification/provenance constants; P; T accepted clarification behavior assertions.
+- **History / related:** F2/A3/B3, E1/E2; canonical clarification records above.
+- **Outstanding clarification:** Recover artifacts/direct URLs, attribution and any unknown time zones. Alta author/date/URL remain not recovered.
+
+FI-005-001 (Game Worlds system-specific counter layout), RC-001 (Random Contract Support), FI-006 (release verification), Phase 3 release, and Hinterlands integration remain separate workstreams. A lack of page-level overflow does not close the internal counter-layout finding. FigCraft preparation completion does not close FI-005 design review.
+
+## 10. Register maintenance procedure
+
+1. Identify the existing canonical record before adding a new ID. Preserve historical IDs and aliases. Repeated displays/consumers are not new ambiguities.
+2. Record the authoritative publication, exact printing, printed page, errata revision, author/date/direct URL where known, and evidence-access status. Use “not recovered” or “not independently reverified” when necessary.
+3. Separate printed requirements from project inferences. If a record becomes partly resolved, split the resolved portion and retain the unresolved canonical subject with explicit relationships. Do not silently overwrite the earlier decision.
+4. Add a dated decision-history entry only after an accepted decision or verified authority exists. Implementation alone is not approval. Clarifications with unrecovered original evidence use **Accepted clarification — evidence pending** without reversing accepted behavior.
+5. Update implementation status only after inspecting the relevant code/commit. Link stable symbols and tests. Record manual/reference-only treatment explicitly; do not imply campaign administration or automatic adjudication.
+6. Update verification status independently: identify test commands/results, source inspection, browser context/viewports, inaccessible routes, original-artifact limitations, and remaining dependencies. Passing regressions cannot resolve a source ambiguity or an acknowledged obsolete rule.
+7. Mark replaced decisions Superseded and link the replacement; retain their rationale and known history gaps. Record unresolved discrepancies rather than choosing a new rule to make the register consistent.
+8. Proposed documentation/provenance corrections do not authorize application changes. Obtain the scoped authority required for implementation, testing, commit/push, and deployment separately.
+9. Before register promotion, verify ID/alias uniqueness, navigation, source/code/test/history references, inventory coverage (including non-amber/manual records), open findings, authority classifications and superseded cross-links. Run established checks and review the documentation-only diff.
+
+E2 creates this document and its README link only. E3 must verify completeness, traceability and closure before any separately authorized commit/push. FI-004 and all deferred remediation remain outside this document's implementation authority.

@@ -10,5 +10,7 @@ Only the public page-reference build is included in this repository. The local r
 
 ## Verification
 
+[Draconis Reach interpretation register](docs/rules/draconis-reach-interpretations.md)
+
 Run `node tests/mission-data.test.mjs` for the Core Rulebook data smoke test and `node tests/hot-spots.test.mjs` for the Hot Spots browser data and interaction-structure smoke test. The apps intentionally do not build forces, select physical maps, place counters on a real board, or resolve player choices left to the rulebooks.
 
