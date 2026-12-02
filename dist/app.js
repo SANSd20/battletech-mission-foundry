@@ -25,12 +25,33 @@ const COMPLICATIONS = {
 };
 const MASTER = {2:'none', 3:'knifeFight', 4:'edge', 5:'commanders', 6:'duration', 7:'conditions', 8:'ecm', 9:'fog', 10:'thickerFog', 11:'waves', 12:'none'};
 const RESTRICTED = {1:'none', 2:'edge', 3:'commanders', 4:'duration', 5:'conditions', 6:'ecm'};
-const CONDITIONS={2:'Extreme Cold — roll 1D6 for level',3:'Extreme Cold — roll 1D6 for level',4:'Wind',5:'Snowfall',6:'Night',7:'Roll twice; ignore further 7s',8:'Rain',9:'Gravity — roll 1D6 for level',10:'Low Visibility',11:'Extreme Heat — roll 1D6 for level',12:'Extreme Heat — roll 1D6 for level'};
+const CONDITION_TABLE = {2:'cold', 3:'cold', 4:'wind', 5:'snowfall', 6:'night', 7:'rollTwice', 8:'rain', 9:'gravity', 10:'lowVisibility', 11:'heat', 12:'heat'};
+const CONDITIONS = {
+  cold: {label:'Extreme Cold', page:120, severity:'temperature'},
+  wind: {label:'Wind', page:121, note:'Smoke and fog terrain modifications cannot be used with Wind. Low Visibility is still possible.'},
+  snowfall: {label:'Snowfall', page:121, note:'The printed condition cannot be used with Fire or Extreme Heat.'},
+  night: {label:'Night', page:121},
+  rollTwice: {label:'Roll Twice'},
+  rain: {label:'Rain', page:121, note:'The printed condition cannot be used with Extreme Temperatures. Fire is disabled unless the mission specifies otherwise.'},
+  gravity: {label:'Gravity', page:121, severity:'gravity'},
+  lowVisibility: {label:'Low Visibility', page:121},
+  heat: {label:'Extreme Heat', page:120, severity:'temperature'},
+};
+const PLAY_GUIDANCE = {
+  duration: 'At the start of each applicable turn, roll 1D6. The mission ends after that turn’s End Phase on a 1 on Turn 7, 1–2 on Turns 8–9, or 1–4 on Turn 10 and each later turn. Edge can be spent to reroll this check (p. 229).',
+  waves: 'By default, each side chooses half its units, rounded down, to withhold in one wave. At the start of the Turn 2 Movement Phase, before assigning movement selections, roll 1D6 for each withheld wave. On 3+, it deploys that phase. If it has not arrived, roll again in the next Movement Phase and deploy it on 2+. Any wave still withheld arrives automatically on the following turn. Follow the mission’s deployment instructions, including Combat Drop (p. 227) where applicable. The mission may specify different defaults, or all players may agree to changes.',
+};
+const GENERAL_MELEE_FOG = {
+  label:'Fog of War: Thicker Fog',
+  text:'General Melee automatically uses Fog of War with the Thicker Fog variant. Follow the mission’s Fog of War counter deployment instructions.',
+  reference:'Core Rulebook p. 216 and pp. 229–230.',
+};
 let state={config:null,mission:null,complication:null,effects:[],conditions:[],log:[]};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],roll=n=>Math.floor(Math.random()*n)+1,fmt=n=>n.toLocaleString('en-US');
 function config(){return{scale:Math.max(1,Math.min(20,Number($('#scale').value)||3)),selection:$('input[name="selection"]:checked').value,manual:$('#manual-mission').value,bfs:$('#bfs').checked,options:$$('.check-list input:checked').map(x=>x.value),mapMode:$('#map-mode')?.value||'core',mapFormat:'battletech',terrainMode:$('#terrain-mode')?.value||'primary',terrain:$('#terrain')?.value||'Grasslands',ownedMapFilter:$('#owned-map-filter')?.checked||false,ownedPacks:$$('.owned-map-pack:checked').map(x=>x.value),compMode:$('#comp-mode')?.value||'random',compChoice:$('#comp-choice')?.value||'No Complication'}}
 
 const NO_RANDOM_DURATION = new Set(['Ambush', 'Annihilation', 'Dominate']);
 const MAX_COMPLICATION_REPLACEMENTS = 20;
+const MAX_CONDITION_REPLACEMENTS = 20;
 
 class GenerationError extends Error {
   constructor(message, log) {
@@ -57,11 +78,14 @@ function complicationRejection(mission, effectId, primary) {
   return null;
 }
 
+function complicationResult(outcome) {
+  return (outcome.table === 'Master' ? '2D6' : '1D6') + ' = ' + outcome.total + ' · ' + outcome.candidate;
+}
+
 function resolveComplication(draft, origin, primary, log) {
   const master = origin === 'additional' || draft.mission.comp === 'master';
   const table = master ? MASTER : RESTRICTED;
   const tableName = master ? 'Master' : 'Restricted';
-  const dice = master ? '2D6' : '1D6';
   const title = origin === 'primary' ? 'Complication' : 'Additional complication';
 
   for (let replacement = 0; replacement <= MAX_COMPLICATION_REPLACEMENTS; replacement++) {
@@ -84,32 +108,92 @@ function resolveComplication(draft, origin, primary, log) {
       tableName + ' Complications Table (p. 213)',
       position + ' [' + faces.join(', ') + '].' + progress + reference,
     ].join(' · ');
-    log(reason ? title + ' reroll' : title, description, dice + ' = ' + total + ' · ' + label, attempt);
+    log(reason ? title + ' reroll' : title, description, complicationResult(attempt), attempt);
     if (!reason) return attempt;
   }
 
   throw new GenerationError('A valid ' + origin + ' complication could not be rolled after 21 attempts.', draft.log);
 }
 
-// Preserve the existing primary condition presentation until the C3 resolver replaces it.
-function legacyBattlefieldConditions(primary, log) {
+function conditionRejection(id, retained) {
+  if (id === 'rollTwice') return 'Further Roll Twice results are ignored.';
+  if (!retained) return null;
+  if (id === retained && CONDITIONS[id].severity !== 'temperature') return 'Duplicate battlefield condition.';
+  const pair = new Set([id, retained]);
+  if (pair.has('rain') && pair.has('snowfall')) return 'Rain and Snowfall are incompatible.';
+  if (pair.has('heat') && pair.has('cold')) return 'Extreme Heat and Extreme Cold are incompatible.';
+  return null;
+}
+
+function rollCondition(parent, log, slot = null, replacement = 0, retained = null) {
   const faces = [roll(6), roll(6)];
   const total = faces[0] + faces[1];
-  let detail = CONDITIONS[total];
-  if (total === 7) {
-    const second = roll(6) + roll(6);
-    detail += '; second roll ' + second + ' · ' + CONDITIONS[second];
+  const id = CONDITION_TABLE[total];
+  const {label, page} = CONDITIONS[id];
+  const directive = slot === null && id === 'rollTwice';
+  const reason = slot === null ? null : conditionRejection(id, retained);
+  const attempt = {
+    kind:'condition', origin:parent.origin, parent, slot, replacement, faces, total,
+    tablePage:227, candidate:label, effectId:id === 'rollTwice' ? null : id, page, reason,
+    disposition:directive ? 'directive' : reason ? 'rejected' : 'accepted',
+  };
+  const position = slot === null ? 'Opening lookup' : 'Slot ' + slot + ' · ' + (replacement ? 'Replacement ' + replacement : 'Initial lookup');
+  const result = directive ? 'Roll Twice directive. Resolve two slots.' : reason ? 'Rejected: ' + reason : 'Accepted.';
+  const reference = page ? ' Condition rules p. ' + page + '.' : '';
+  log('Battlefield Conditions lookup',
+    `${parent.origin === 'primary' ? 'Primary' : 'Additional'} · Battlefield Conditions Table (p. 227) · ${position} [${faces.join(', ')}]. ${result}${reference}`,
+    `2D6 = ${total} · ${label}`, attempt);
+  return attempt;
+}
+
+function resolveConditionSlot(draft, parent, log, slot, retained) {
+  for (let replacement = 0; replacement <= MAX_CONDITION_REPLACEMENTS; replacement++) {
+    const attempt = rollCondition(parent, log, slot, replacement, retained);
+    if (!attempt.reason) return attempt;
   }
-  if ([2,3,11,12].includes(total)) {
-    const level = roll(6);
-    detail += '; level roll 1D6 = ' + level + ' → ' + (level <= 3 ? 1 : level <= 5 ? 2 : 3);
+  throw new GenerationError(`A valid ${parent.origin} Battlefield Conditions slot ${slot} could not be rolled after 21 attempts.`, draft.log);
+}
+
+function resolveSeverity(parent, lookups, log) {
+  const {effectId, candidate, page} = lookups[0];
+  const {severity} = CONDITIONS[effectId];
+  if (!severity) return null;
+  const face = roll(6);
+  const gravity = severity === 'gravity';
+  const base = gravity ? [0.5, 0.8, 1.2, 1.5, 1.5, 2][face - 1] : [1, 1, 1, 2, 2, 3][face - 1];
+  const adjustment = lookups.length - 1;
+  const value = gravity ? base : Math.min(3, base + adjustment);
+  const unit = gravity ? 'G' : 'Level';
+  const detail = adjustment ? ` Base Level ${base}, increased by one to a maximum of Level 3.` : '';
+  const outcome = {kind:'severity', origin:parent.origin, parent, effectId, lookups, faces:[face], base, adjustment, value, unit, page};
+  log('Battlefield Conditions severity',
+    `${parent.origin === 'primary' ? 'Primary' : 'Additional'} · ${candidate} severity (p. 227).${detail}`,
+    `1D6 = ${face} · ${gravity ? value + ' G' : 'Level ' + value}`, outcome);
+  return outcome;
+}
+
+function resolveBattlefieldConditions(draft, parent, log) {
+  const opening = rollCondition(parent, log);
+  let groups = [[opening]];
+  if (opening.disposition === 'directive') {
+    const first = resolveConditionSlot(draft, parent, log, 1);
+    const second = resolveConditionSlot(draft, parent, log, 2, first.effectId);
+    groups = first.effectId === second.effectId ? [[first, second]] : [[first], [second]];
   }
-  if (total === 9) {
-    const level = roll(6);
-    detail += '; level roll 1D6 = ' + level + ' → ' + [0.5,0.8,1.2,1.5,1.5,2][level-1];
+  // Both slots must succeed before any severity dice are drawn.
+  const effects = groups.map(lookups => {
+    const {effectId, candidate, page} = lookups[0];
+    const severity = resolveSeverity(parent, lookups, log);
+    const label = !severity ? candidate
+      : severity.unit === 'G' ? `${candidate} ${severity.value} G` : `${candidate} Level ${severity.value}`;
+    return {effectId, label, origin:parent.origin, parent, lookups, severity, page};
+  });
+  for (const effect of effects) {
+    log('Applied battlefield condition',
+      `${parent.origin === 'primary' ? 'Primary' : 'Additional'} · Applies throughout the mission. Core Rulebook pp. ${effect.page}, 227.`,
+      effect.label);
   }
-  log('Battlefield condition','Roll 2D6 on the Battlefield Conditions Table and resolve its conditional roll(s).','2D6 = ' + total + ' · ' + detail);
-  return {origin: primary.origin, parent: primary, faces, total, detail, legacy: true};
+  return effects;
 }
 
 function generateMission() {
@@ -165,15 +249,46 @@ function build() {
   }
   draft.complication = {primary, trigger, additional};
   draft.effects = [primary, additional].filter(outcome => outcome?.effectId && outcome.effectId !== 'conditions');
-  if (primary.effectId === 'conditions') draft.conditions.push(legacyBattlefieldConditions(primary, log));
-  if (primary.effectId === 'duration') log('Random duration','At the start of Turn 7, then Turns 8–9, then Turn 10 onward, roll as specified until the mission ends.','See p. 233');
-  if (primary.effectId === 'waves') log('Waves','Default: half of each force withheld; one wave; begin rolling on Turn 2.','See p. 233');
+  for (const outcome of [primary, additional]) {
+    if (outcome?.effectId === 'conditions') draft.conditions.push(...resolveBattlefieldConditions(draft, outcome, log));
+  }
+  for (const effect of draft.effects) {
+    if (PLAY_GUIDANCE[effect.effectId]) log(effect.candidate, PLAY_GUIDANCE[effect.effectId], 'See p. ' + effect.page);
+  }
+  if (m.name === 'General Melee') log('Automatic mission effect', GENERAL_MELEE_FOG.text + ' ' + GENERAL_MELEE_FOG.reference, GENERAL_MELEE_FOG.label);
   return draft;
 }
 function show(which){document.body.classList.toggle('work-view',which!=='configure');$$('.view').forEach(v=>v.classList.remove('active-view'));$(`#view-${which}`).classList.add('active-view');$$('.step').forEach(s=>s.classList.toggle('active',s.dataset.step===which));window.scrollTo({top:0,behavior:'smooth'})}
 function renderGeneration(){const c=state.config,m=state.mission;$('#generation-summary').innerHTML=`<div class="summary-cell"><small>Mission</small><strong>${m.name}</strong></div><div class="summary-cell"><small>Scale</small><strong>${c.scale} / ${fmt(c.scale*2000)} BV</strong></div><div class="summary-cell"><small>Complications</small><strong>${m.comp[0].toUpperCase()+m.comp.slice(1)}</strong></div><div class="summary-cell"><small>Mode</small><strong>${c.selection==='random'?'Random':'Manual'}</strong></div>`;$('#roll-log').innerHTML=state.log.map((x,i)=>`<article class="roll-card"><div class="roll-num">${String(i+1).padStart(2,'0')}</div><div><h4>${x.title}</h4><p>${x.text}</p></div><div class="roll-result">${x.result}</div></article>`).join('')}
 function decisions(){const m=state.mission,c=state.config;return[...m.decisions,...(c.options.includes('variant-setup')?['Use Variant Mission Setup: lowest-BV force is Defender; Attacker chooses two missions; Defender chooses one; Attacker chooses maps; Defender chooses home edge.']:[]),...(c.options.includes('forced-withdrawal')?['Apply Forced Withdrawal and Crippled rules as written on p. 230.']:[]),...(c.options.includes('enhanced-probes')?['Apply Enhanced Probes only if all players agreed before play.']:[]),...(c.options.includes('unit-vp-control')?['Use Unit Victory Point Control for objective contests.']:[])]}
-function renderSheet(){const m=state.mission,c=state.config,label=c.compMode==='pick'?'Player choice':'Generated outcome',out=state.log.filter(x=>['Complication','Battlefield condition','Random duration','Waves'].includes(x.title)).map(x=>`<div class="outcome"><strong>${label}</strong><p>${x.title}: ${x.result}. ${x.text}</p></div>`).join(''),dec=decisions().map(x=>`<li>${x}</li>`).join('');$('#mission-sheet').innerHTML=`<div class="mission-hero"><div class="eyebrow">STANDARD MISSION / ${m.pages}</div><h2>${m.name}</h2><p>${m.setup}</p><div class="mission-meta"><span class="meta-pill">Scale ${c.scale}</span><span class="meta-pill">${fmt(c.scale*2000)} BV / side</span><span class="meta-pill">${m.duration}</span><span class="meta-pill">${c.bfs?'BFS enabled':'BFS off'}</span></div></div><div class="sheet-grid"><article class="sheet-card"><h3>Generated results</h3>${out||'<div class="outcome"><strong>Generated outcome</strong><p>No additional complication result was rolled.</p></div>'}<p class="reference">Core Rulebook pp. 213, 229–230; mission-specific rules ${m.refs}.</p></article><article class="sheet-card"><h3>Players still decide</h3><ul>${dec}</ul><p class="reference">Map and objective choices follow pp. 223–224 and the mission entry.</p></article><article class="sheet-card full"><h3>Setup & deployment</h3><div class="outcome"><strong>Setup</strong><p>${m.setup}</p></div><div class="outcome"><strong>Objective counters</strong><p>${m.objectives}</p></div><div class="outcome"><strong>Deployment</strong><p>${m.deployment}</p></div>${m.terrain?`<div class="ambiguity"><strong>Terrain contingency</strong><p>${m.terrain}</p></div>`:''}<p class="reference">Core Rulebook ${m.refs}. Standard setup/deployment: pp. 212–213, 223–224.</p></article><article class="sheet-card full"><h3>Victory conditions</h3><p>${m.victory}</p><p class="reference">Victory conditions and VP procedures: pp. 225–227; mission-specific text: ${m.refs}.</p>${c.options.includes('forced-withdrawal')?'<div class="decision"><strong>Optional rule active</strong><p>Forced Withdrawal is selected. Crippled units and withdrawal scoring use p. 230.</p></div>':''}</article></div>`}
+function renderAcceptedResults({mission, complication, conditions}) {
+  const row = (heading, detail) => `<div class="outcome"><strong>${heading}</strong><p>${detail}</p></div>`;
+  const accepted = (heading, outcome) => {
+    const table = `${outcome.table} Complications Table, p. 213`;
+    const reference = outcome.page ? `${table}. Rule p. ${outcome.page}.` : `${table}. No applied effect.`;
+    const guidance = PLAY_GUIDANCE[outcome.effectId];
+    return row(heading, `${complicationResult(outcome)}. ${reference}${guidance ? ' ' + guidance : ''}`);
+  };
+  const {primary, additional, trigger} = complication;
+  const rows = [accepted('Primary complication', primary)];
+  if (additional) rows.push(accepted('Additional complication', additional));
+  else if (trigger) rows.push(row('Additional complication trigger', 'No additional roll (Annihilation, p. 214).'));
+  for (const condition of conditions) {
+    const {label, origin, lookups, severity, page, effectId} = condition;
+    const adjustment = severity?.adjustment
+      ? ` Matching results (${lookups.map(lookup => lookup.total).join(' and ')}) increase base Level ${severity.base} by one, to a maximum of Level 3.`
+      : '';
+    const note = CONDITIONS[effectId].note;
+    rows.push(row((origin === 'primary' ? 'Primary' : 'Additional') + ' battlefield condition',
+      `${label}. Applies throughout the mission. Core Rulebook pp. ${page}, 227.${adjustment}${note ? ' ' + note : ''}`));
+  }
+  if (mission.name === 'General Melee') {
+    rows.push(row('Automatic mission effect', `${GENERAL_MELEE_FOG.label}. ${GENERAL_MELEE_FOG.text} ${GENERAL_MELEE_FOG.reference}`));
+  }
+  return rows.join('');
+}
+
+function renderSheet(){const m=state.mission,c=state.config,out=renderAcceptedResults(state),dec=decisions().map(x=>`<li>${x}</li>`).join('');$('#mission-sheet').innerHTML=`<div class="mission-hero"><div class="eyebrow">STANDARD MISSION / ${m.pages}</div><h2>${m.name}</h2><p>${m.setup}</p><div class="mission-meta"><span class="meta-pill">Scale ${c.scale}</span><span class="meta-pill">${fmt(c.scale*2000)} BV / side</span><span class="meta-pill">${m.duration}</span><span class="meta-pill">${c.bfs?'BFS enabled':'BFS off'}</span></div></div><div class="sheet-grid"><article class="sheet-card"><h3>Generated results</h3>${out}<p class="reference">Core Rulebook pp. 213, 229–230; mission-specific rules ${m.refs}.</p></article><article class="sheet-card"><h3>Players still decide</h3><ul>${dec}</ul><p class="reference">Map and objective choices follow pp. 223–224 and the mission entry.</p></article><article class="sheet-card full"><h3>Setup & deployment</h3><div class="outcome"><strong>Setup</strong><p>${m.setup}</p></div><div class="outcome"><strong>Objective counters</strong><p>${m.objectives}</p></div><div class="outcome"><strong>Deployment</strong><p>${m.deployment}</p></div>${m.terrain?`<div class="ambiguity"><strong>Terrain contingency</strong><p>${m.terrain}</p></div>`:''}<p class="reference">Core Rulebook ${m.refs}. Standard setup/deployment: pp. 212–213, 223–224.</p></article><article class="sheet-card full"><h3>Victory conditions</h3><p>${m.victory}</p><p class="reference">Victory conditions and VP procedures: pp. 225–227; mission-specific text: ${m.refs}.</p>${c.options.includes('forced-withdrawal')?'<div class="decision"><strong>Optional rule active</strong><p>Forced Withdrawal is selected. Crippled units and withdrawal scoring use p. 230.</p></div>':''}</article></div>`}
 function syncManualOptions(){const limit=(Number($('#scale').value)||3)<=2?6:12,current=$('#manual-mission').value;$('#manual-mission').innerHTML=MISSIONS.slice(0,limit).map(m=>`<option value="${m.name}">${m.name} · ${m.pages}</option>`).join('');if([...$('#manual-mission').options].some(o=>o.value===current))$('#manual-mission').value=current}
 function init(){syncManualOptions();$('#scale').addEventListener('input',()=>{$('#bv-readout').textContent=fmt(Math.max(1,Number($('#scale').value)||3)*2000)+' BV';syncManualOptions()});$$('input[name="selection"]').forEach(x=>x.addEventListener('change',()=>$('#manual-mission-wrap').classList.toggle('hidden-field',x.value!=='manual'||!x.checked)));$('#bfs').addEventListener('change',e=>$('#bfs-note').classList.toggle('hidden-field',!e.target.checked));$('#generate-btn').addEventListener('click',generateMission);$('#back-config').addEventListener('click',()=>show('configure'));$('#open-sheet').addEventListener('click',()=>show('sheet'));$('#reroll').addEventListener('click',generateMission);$('#sheet-config').addEventListener('click',()=>show('configure'));$('#save-pdf').addEventListener('click',()=>window.openPrintDocument?window.openPrintDocument():window.print());$$('.step').forEach(s=>s.addEventListener('click',()=>{if(s.dataset.step==='configure')show('configure');if(s.dataset.step==='sheet'&&state.mission){renderSheet();renderRelatedRules();show('sheet')}if(s.dataset.step==='generate'&&state.mission){renderGeneration();show('generate')}}))}init();
-function renderRelatedRules(){if(!state.mission||document.querySelector('#related-rules'))return;const c=state.config,m=state.mission,items=[['Force building & BV','Spend up to the Scale allotment per side, including skill upgrades and any selected BFS purchases. BV cannot be exceeded.','pp. 212, 218–219'],['Maps & home edges','Standard Missions assume two mapsheets. The map selector chooses the map(s); the other side chooses a home edge unless the mission says otherwise.','pp. 212–213, 223–224'],['Movement onto the battlefield','Standard deployment uses Initiative, then forces move onto the field from home edges. Mission-specific deployment overrides it.','pp. 213, 223–224'],['Victory Points','After the last turn, total VPs. Objective VP and Unit VP are not normally combined except as a tiebreaker.','pp. 225–227'],['Scanning & probes','Default scanning range is 2 hexes with line of sight. Scanning is a sensor check with +3 TN. Review End Phase timing and eligibility under Scanning (p. 233). Active probes modify range and TN when unaffected by hostile ECM. Where applicable, see general active probes (p. 197), ECM (p. 200), the separate Fog of War probe procedure (p. 230), and minefield detection (p. 156 and v0.2 errata, PDF p. 4).','p. 233'],['Objectives','Control uses non-crippled units within the stated radius. Mobile, Fragile, and Potential variants have additional procedures.','pp. 231–233']];if(c.bfs)items.push(['Battlefield Support','If used, players may convert BV to BSP at 20 BV per 1 BSP, or use the applicable BFS force-building method.','pp. 157, 219']);if(c.options.includes('forced-withdrawal'))items.push(['Forced Withdrawal','Crippled units must retreat under the movement and surrender conditions; Forced Withdrawal also enables Crippled status.','p. 230']);if(c.options.includes('enhanced-probes'))items.push(['Enhanced Probes','A probe can detect hidden units while its unit moves.','p. 231']);if(c.options.includes('unit-vp-control'))items.push(['Unit Victory Point Control','This optional rule changes how ’Mechs contest Assets and non-’Mech units at objectives.','p. 232']);if(c.options.includes('variant-setup'))items.push(['Variant Mission Setup','This optional setup changes Attacker/Defender, mission, map, and home-edge selection order.','p. 213']);if(state.log.some(x=>x.title==='Battlefield condition'))items.push(['Battlefield Conditions','The generated condition lasts for the mission; resolve its listed environmental effects from the Conditions rules.','pp. 120–121, 227']);if(state.log.some(x=>x.title==='Random duration'))items.push(['Random Duration','Roll at the start of Turn 7, Turns 8–9, and Turn 10 onward using the thresholds on p. 233.','p. 233']);if(state.log.some(x=>x.title==='Waves'))items.push(['Waves','Withheld units roll for arrival beginning on the designated turn; defaults are half the force, one wave, Turn 2.','p. 233']);if(['Ambush','Steel Rain'].includes(m.name))items.push(['Combat Drop','Dropped ’Mechs follow the mission’s arrival and deployment instructions; Assets cannot Combat Drop.','p. 227']);$('#mission-sheet').insertAdjacentHTML('beforeend',`<article id="related-rules" class="sheet-card full"><h3>Related rules to have open</h3><div class="related-rules">${items.map(x=>`<div class="related-rule"><strong>${x[0]}</strong><p>${x[1]}</p><span>${x[2]}</span></div>`).join('')}</div></article>`)}
+function renderRelatedRules(){if(!state.mission||document.querySelector('#related-rules'))return;const c=state.config,m=state.mission,items=[['Force building & BV','Spend up to the Scale allotment per side, including skill upgrades and any selected BFS purchases. BV cannot be exceeded.','pp. 212, 218–219'],['Maps & home edges','Standard Missions assume two mapsheets. The map selector chooses the map(s); the other side chooses a home edge unless the mission says otherwise.','pp. 212–213, 223–224'],['Movement onto the battlefield','Standard deployment uses Initiative, then forces move onto the field from home edges. Mission-specific deployment overrides it.','pp. 213, 223–224'],['Victory Points','After the last turn, total VPs. Objective VP and Unit VP are not normally combined except as a tiebreaker.','pp. 225–227'],['Scanning & probes','Default scanning range is 2 hexes with line of sight. Scanning is a sensor check with +3 TN. Review End Phase timing and eligibility under Scanning (p. 233). Active probes modify range and TN when unaffected by hostile ECM. Where applicable, see general active probes (p. 197), ECM (p. 200), the separate Fog of War probe procedure (p. 230), and minefield detection (p. 156 and v0.2 errata, PDF p. 4).','p. 233'],['Objectives','Control uses non-crippled units within the stated radius. Mobile, Fragile, and Potential variants have additional procedures.','pp. 231–233']];if(c.bfs)items.push(['Battlefield Support','If used, players may convert BV to BSP at 20 BV per 1 BSP, or use the applicable BFS force-building method.','pp. 157, 219']);if(c.options.includes('forced-withdrawal'))items.push(['Forced Withdrawal','Crippled units must retreat under the movement and surrender conditions; Forced Withdrawal also enables Crippled status.','p. 230']);if(c.options.includes('enhanced-probes'))items.push(['Enhanced Probes','A probe can detect hidden units while its unit moves.','p. 231']);if(c.options.includes('unit-vp-control'))items.push(['Unit Victory Point Control','This optional rule changes how ’Mechs contest Assets and non-’Mech units at objectives.','p. 232']);if(c.options.includes('variant-setup'))items.push(['Variant Mission Setup','This optional setup changes Attacker/Defender, mission, map, and home-edge selection order.','p. 213']);if(state.conditions.length)items.push(['Battlefield Conditions','The resolved conditions apply throughout the mission. Use the individual condition rules and printed limitations with the table results above.','pp. 120–121, 227']);if(['Ambush','Steel Rain'].includes(m.name))items.push(['Combat Drop','Dropped ’Mechs follow the mission’s arrival and deployment instructions; Assets cannot Combat Drop.','p. 227']);$('#mission-sheet').insertAdjacentHTML('beforeend',`<article id="related-rules" class="sheet-card full"><h3>Related rules to have open</h3><div class="related-rules">${items.map(x=>`<div class="related-rule"><strong>${x[0]}</strong><p>${x[1]}</p><span>${x[2]}</span></div>`).join('')}</div></article>`)}

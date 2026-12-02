@@ -70,10 +70,6 @@ function createApp() {
       node('input[name="selection"]:checked').value = mode;
       node('#bfs').checked = bfs;
     },
-    stage(values) {
-      setFaces(values);
-      return {draft: JSON.parse(vm.runInContext('JSON.stringify(build())', context)), count: cursor};
-    },
     diagnostic(values) {
       setFaces(values);
       try { vm.runInContext('build()', context); }
@@ -131,7 +127,11 @@ function checkRecords(log, supplied, expected, trigger) {
     assert.equal(chronology[pos - 1].origin, 'primary');
     assert.equal(chronology[pos - 1].disposition, 'accepted');
     assert.equal(triggers[0].rollAdditional, trigger >= 4);
-    assert.ok(chronology.slice(pos + 1).every(a => a.origin === 'additional'));
+    assert.ok(chronology.slice(pos + 1).filter(a => a.kind === 'complication').every(a => a.origin === 'additional'));
+  }
+  const firstEnvironment = chronology.findIndex(a => a.kind === 'condition');
+  if (firstEnvironment !== -1) {
+    assert.ok(chronology.slice(firstEnvironment).every(a => ['condition', 'severity'].includes(a.kind)));
   }
   return rolls;
 }
@@ -159,13 +159,13 @@ const annihilation = [
   ["NONE-12-12", [6, 6, 4, 6, 6], 5, 12, 4, 12, []],
   ["PRIMARY-ABSENCE", [1, 1, 4, 1, 2], 5, 2, 4, 3, []],
   ["BC-PRIMARY", [3, 4, 4, 1, 2, 4, 5, 6], 8, 7, 4, 3, []],
-  ["BC-ADDITIONAL", [2, 2, 4, 3, 4, 2, 2], 5, 4, 4, 7, []],
-  ["BC-ADDITIONAL-EXTENDED", [2, 2, 4, 3, 4, 2, 2], 5, 4, 4, 7, []],
-  ["BC-ADDITIONAL-SEVERITY", [2, 2, 4, 3, 4, 4, 5, 2], 5, 4, 4, 7, []],
+  ["BC-ADDITIONAL", [2, 2, 4, 3, 4, 2, 2], 7, 4, 4, 7, []],
+  ["BC-ADDITIONAL-EXTENDED", [2, 2, 4, 3, 4, 2, 2], 7, 4, 4, 7, []],
+  ["BC-ADDITIONAL-SEVERITY", [2, 2, 4, 3, 4, 4, 5, 2], 8, 4, 4, 7, []],
   ["BC-DUPLICATE", [3, 4, 4, 3, 4, 1, 2, 2, 2], 9, 7, 4, 3, [[7, "duplicate"]]],
-  ["BC-ADDITIONAL-TWICE", [2, 2, 4, 3, 4, 1, 6, 5, 6, 1, 3, 5], 5, 4, 4, 7, []],
-  ["BC-EXHAUSTION", [2, 2, 4, 3, 4, 1, 6, 5, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 6], 5, 4, 4, 7, []],
-  ["ORIGINAL", [1, 2, 3, 3, 3, 4, 4, 2, 3, 3, 4, 4, 5, 2, 2, 2], 13, 7, 4, 5, []],
+  ["BC-ADDITIONAL-TWICE", [2, 2, 4, 3, 4, 1, 6, 5, 6, 1, 3, 5], 12, 4, 4, 7, []],
+  ["BC-EXHAUSTION", [2, 2, 4, 3, 4, 1, 6, 5, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 6], 51, 4, 4, 7, []],
+  ["ORIGINAL", [1, 2, 3, 3, 3, 4, 4, 2, 3, 3, 4, 4, 5, 2, 2, 2], 16, 7, 4, 5, []],
 ];
 
 function verifySuccess(name, {mission, scale = 3, mode = 'manual', dice, used, expected, trigger = null}) {
@@ -202,31 +202,18 @@ for (const [name,dice,used,primary,trigger,additional,rejected] of annihilation)
       ...(additional === null ? [] : [['additional',additional,null]]),
     ];
     if (name === 'BC-EXHAUSTION') {
-      // C3 owns environmental exhaustion. Check the accepted lookup in staging with a prior Sheet active.
-      const app = createApp();
-      app.form('Focal Point');
-      app.click('#generate-btn', [2]);
-      app.step('sheet');
-      const previous = app.getState();
-      const sheet = app.sheet;
-      app.form('Annihilation');
-      const {draft, count} = app.stage(dice);
-      assert.equal(count, used);
-      assert.equal(draft.complication.additional.effectId, 'conditions');
-      assert.equal(draft.complication.additional.origin, 'additional');
-      assert.deepEqual(draft.conditions, []);
-      const attempts = checkRecords(draft.log, dice, expected, trigger);
-      assert.strictEqual(app.getState(), previous);
-      assert.equal(app.view, 'sheet');
-      assert.equal(app.sheet, sheet);
-      assert.equal(app.node('#manual-mission').value, 'Annihilation');
-      evidence[idFor('AN-' + name)] = {used, attempts, accepted:draft.complication, log:draft.log,
-        publication:{stagedOnly:true, retained:'Focal Point', view:app.view, retainedDraft:'Annihilation'}};
+      verifyExhaustion('AN-' + name, {
+        mission:'Annihilation', dice, used, expected, trigger, prior:'Focal Point', priorView:'sheet',
+        environmentOrigin:'additional',
+      });
       return;
     }
     verifySuccess('AN-' + name, {mission:'Annihilation', mode:name === 'ORIGINAL' ? 'random' : 'manual', dice, used, expected, trigger});
     const result = evidence[idFor('AN-' + name)];
-    if (additional === 7) assert.equal(result.conditions.length, 0);
+    if (additional === 7) {
+      assert.equal(result.conditions.length, name === 'BC-ADDITIONAL-TWICE' ? 2 : 1);
+      assert.ok(result.conditions.every(condition => condition.origin === 'additional'));
+    }
   });
 }
 
@@ -248,7 +235,7 @@ test(idFor('GUARD-ADDITIONAL-LAST'), () => {
   verifySuccess('GUARD-ADDITIONAL-LAST', {mission:'Annihilation',dice,used:45,expected,trigger:4});
 });
 
-function verifyExhaustion(name, {mission, scale = 3, dice, used, expected, trigger = null, prior, priorView}) {
+function verifyExhaustion(name, {mission, scale = 3, dice, used, expected, trigger = null, prior, priorView, environmentOrigin}) {
   const app = createApp();
   if (prior) {
     app.form(prior, 3, 'manual', true);
@@ -274,7 +261,10 @@ function verifyExhaustion(name, {mission, scale = 3, dice, used, expected, trigg
   assert.equal(app.node('#scale').value, String(scale));
   assert.equal(app.node('#bfs').checked, false);
   assert.equal(app.alerts.length, 1);
-  assert.match(app.alerts[0], new RegExp('valid ' + (trigger === null ? 'primary' : 'additional') + ' complication.*21 attempts'));
+  const failure = environmentOrigin
+    ? environmentOrigin + ' Battlefield Conditions slot 2'
+    : (trigger === null ? 'primary' : 'additional') + ' complication';
+  assert.match(app.alerts[0], new RegExp('valid ' + failure + '.*21 attempts'));
   assert.equal(app.alerts[0].includes('previous mission'), Boolean(prior));
   assert.match(app.alerts[0], /Please try again/);
   if (!prior) {
@@ -293,6 +283,16 @@ function verifyExhaustion(name, {mission, scale = 3, dice, used, expected, trigg
   const diagnostic = app.diagnostic(dice);
   assert.equal(diagnostic.count, used);
   const attempts = checkRecords(diagnostic.log, dice, expected, trigger);
+  if (environmentOrigin) {
+    assert.equal(attempts.at(-1).effectId, 'conditions');
+    assert.equal(attempts.at(-1).origin, environmentOrigin);
+    const environment = diagnostic.log.map(row => row.attempt).filter(a => a?.kind === 'condition');
+    assert.deepEqual(environment.slice(0, 2).map(a => [a.total, a.disposition]), [[7, 'directive'], [11, 'accepted']]);
+    assert.equal(environment.length, 23);
+    assert.ok(environment.slice(2).every((a, index) => a.origin === environmentOrigin && a.slot === 2
+      && a.replacement === index && a.total === 2 && a.disposition === 'rejected'));
+    assert.ok(diagnostic.log.every(row => row.attempt?.kind !== 'severity'));
+  }
   evidence[idFor(name)] = {used, attempts, log:diagnostic.log, alert:app.alerts[0],
     publication:{before:before.mission?.name ?? null, after:app.snap().mission?.name ?? null, unchanged:true, view, retainedDraft:{mission,scale}, retainedConditions:before.conditions}};
 }
