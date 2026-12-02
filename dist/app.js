@@ -11,17 +11,165 @@ const MISSIONS=[
 {name:'Sensor Check',group:'second',pages:'p. 217',comp:'master',note:'',duration:'8 turns unless Random Duration',setup:'Standard.',objectives:'None.',deployment:'Standard deployment.',victory:'Keep a separate total of successful enemy-unit scans for each scanning unit. Beginning on Turn 5, a unit that has successfully scanned at least one enemy unit may exit through its own home edge. Upon qualifying departure, its side earns 1 VP for each successful scan performed by that unit. Successful scans of the same enemy unit on different turns count separately. A unit that does not make a qualifying departure earns no Sensor Check scan VP. A permitted displacement off the unit’s home edge can qualify under the departure rules (p. 225).',decisions:['Track scans per unit and choose when eligible units leave via their home edge.'],refs:'pp. 213, 217, 225, 227, 233'},
 {name:'Steel Rain',group:'second',pages:'p. 218',comp:'restricted',note:'',duration:'8 turns unless Random Duration',setup:'Determine maps normally. Roll off Attacker/Defender. After objective placement, Attacker selects home edge first.',objectives:'Defender places five Mobile Objectives with control radius 0. Each is at least 5 hexes from any other and any home edge.',deployment:'Attacker standard deployment. Defender ’Mechs use Combat Drop: half on Turn 1 (round up), half on Turn 2. Defender non-’Mechs enter from home edge on Turn 1.',victory:'Attacker may leave via its home edge. Carried-off objectives remain controlled. From Turn 3, Attacker gains 1 VP per controlled objective; Defender gains 1 VP per controlled and 1 VP per uncontrolled objective. From Turn 8, Attacker’s controlled-objective value becomes 2 VP each.',decisions:['Resolve Attacker/Defender, place five Mobile Objectives, and track Combat Drop arrival.'],refs:'pp. 213, 218, 227, 232'},
 {name:'Urban Sweep',group:'second',pages:'p. 218',comp:'master',note:'',duration:'8 turns unless Random Duration',setup:'Roll off to determine map selector. Selected maps should have at least six printed buildings; if not, have six building counters available.',objectives:'Place six objectives, each in a separate building hex at least 4 hexes from any home edge. The map-nonselecting player places the first; alternate. Objectives are at ground level, not roofs.',deployment:'Standard deployment.',victory:'Units scan objectives normally while their building stands. On a successful scan, roll 1D6; 4+ awards 2 VP, rerollable with Edge. Each side can claim the VP from a given counter only once; a successful-intel counter is removed at the start of the next turn. A collapsed building removes its counter and the side that triggered the collapse loses 2 VP.',decisions:['Provide/choose legal building hexes, alternate objective placement, and track scans, intel, removals, and collapse penalties.'],refs:'pp. 213, 218, 229, 233'}];
-const MASTER={2:'No Complication',3:'Knife-Fight',4:'Edge',5:'Edge: Commanders',6:'Random Duration',7:'Battlefield Conditions',8:'ECM Interference',9:'Fog of War',10:'Fog of War: Thicker Fog',11:'Waves',12:'No Complication'};
-const RESTRICTED={1:'No Complication',2:'Edge',3:'Edge: Commanders',4:'Random Duration',5:'Battlefield Conditions',6:'ECM Interference'};
+const COMPLICATIONS = {
+  none: {label: 'No Complication'},
+  knifeFight: {label: 'Knife-Fight', page: 231},
+  edge: {label: 'Edge', page: 229, family: 'Edge'},
+  commanders: {label: 'Edge: Commanders', page: 229, family: 'Edge'},
+  duration: {label: 'Random Duration', page: 233},
+  conditions: {label: 'Battlefield Conditions', page: 227},
+  ecm: {label: 'ECM Interference', page: 229},
+  fog: {label: 'Fog of War', page: 229, family: 'Fog of War'},
+  thickerFog: {label: 'Fog of War: Thicker Fog', page: 229, family: 'Fog of War'},
+  waves: {label: 'Waves', page: 233},
+};
+const MASTER = {2:'none', 3:'knifeFight', 4:'edge', 5:'commanders', 6:'duration', 7:'conditions', 8:'ecm', 9:'fog', 10:'thickerFog', 11:'waves', 12:'none'};
+const RESTRICTED = {1:'none', 2:'edge', 3:'commanders', 4:'duration', 5:'conditions', 6:'ecm'};
 const CONDITIONS={2:'Extreme Cold — roll 1D6 for level',3:'Extreme Cold — roll 1D6 for level',4:'Wind',5:'Snowfall',6:'Night',7:'Roll twice; ignore further 7s',8:'Rain',9:'Gravity — roll 1D6 for level',10:'Low Visibility',11:'Extreme Heat — roll 1D6 for level',12:'Extreme Heat — roll 1D6 for level'};
-let state={config:null,mission:null,complication:null,log:[]};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],roll=n=>Math.floor(Math.random()*n)+1,fmt=n=>n.toLocaleString('en-US');
+let state={config:null,mission:null,complication:null,effects:[],conditions:[],log:[]};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],roll=n=>Math.floor(Math.random()*n)+1,fmt=n=>n.toLocaleString('en-US');
 function config(){return{scale:Math.max(1,Math.min(20,Number($('#scale').value)||3)),selection:$('input[name="selection"]:checked').value,manual:$('#manual-mission').value,bfs:$('#bfs').checked,options:$$('.check-list input:checked').map(x=>x.value),mapMode:$('#map-mode')?.value||'core',mapFormat:'battletech',terrainMode:$('#terrain-mode')?.value||'primary',terrain:$('#terrain')?.value||'Grasslands',ownedMapFilter:$('#owned-map-filter')?.checked||false,ownedPacks:$$('.owned-map-pack:checked').map(x=>x.value),compMode:$('#comp-mode')?.value||'random',compChoice:$('#comp-choice')?.value||'No Complication'}}
-function log(title,text,result){state.log.push({title,text,result})}
-const NO_RANDOM_DURATION=new Set(['Ambush','Annihilation','Dominate']);
-function randomDurationAllowed(m){return !NO_RANDOM_DURATION.has(m.name)}
-function validateMission(m){if(!m||typeof m.name!=='string'){const error=new Error('Unable to select a valid mission. Your previous mission and settings have been preserved. Please try again.');error.name='MissionSelectionError';throw error}return m}
-function generateMission(){const previous=state;state={...state,log:[]};try{build()}catch(error){if(error.name!=='MissionSelectionError')throw error;state=previous;window.alert(error.message)}}
-function build(){state.config=config();const c=state.config,pool=c.scale<=2?MISSIONS.slice(0,6):MISSIONS;let m;if(c.selection==='manual'){m=validateMission(pool.find(x=>x.name===c.manual)||pool[0]);log('Mission selection','Manual mission selection — no mission die rolled.',m.name)}else if(c.scale<=2){const a=roll(6);m=validateMission(pool[a-1]);log('Mission selection','Scale 1–2: one 1D6 applied to Ambush through General Melee.',`1D6 = ${a} · ${m.name}`)}else{const a=roll(6),b=roll(6);m=validateMission(pool[(a <= 3 ? 0 : 6) + (b - 1)]);log('Mission selection','Two-sided Standard Mission Table: first roll chooses the group, second chooses the mission.',`1D6 = ${a}, 1D6 = ${b} · ${m.name}`)}state.mission=m;const d=m.comp==='master'?roll(6)+roll(6):roll(6),table=m.comp==='master'?MASTER:RESTRICTED;let comp=table[d],guard=0;while(comp==='Random Duration'&&!randomDurationAllowed(m)&&guard++<20){const r=m.comp==='master'?roll(6)+roll(6):roll(6);log('Complication reroll','This mission does not use Random Duration; reroll the same complications table.',`${m.comp==='master'?'2D6':'1D6'} = ${r}`);comp=table[r]}log('Complication',`${m.comp==='master'?'Master (2D6)':'Restricted (1D6)'} Complications Table${m.note?' · '+m.note:''}`,`${m.comp==='master'?'2D6':'1D6'} = ${d} · ${comp}`);if(m.name==='Annihilation'&&roll(6)>=4){let extra=MASTER[roll(6)+roll(6)],extraGuard=0;while((extra==='Random Duration'||extra===comp)&&extraGuard++<20)extra=MASTER[roll(6)+roll(6)];log('Additional complication','Annihilation calls for a second Master Complication on 4+; duplicates, Random Duration, and a second Edge/Fog type are rerolled.','Additional Master result · '+extra)}if(comp==='Battlefield Conditions'){const r=roll(6)+roll(6);let details=CONDITIONS[r];if(r===7){const second=roll(6)+roll(6);details+='; second roll '+second+' · '+CONDITIONS[second]}if([2,3,11,12].includes(r)){const level=roll(6);details+=`; level roll 1D6 = ${level} → ${level<=3?1:level<=5?2:3}`}if(r===9){const level=roll(6);details+=`; level roll 1D6 = ${level} → ${[0.5,0.8,1.2,1.5,1.5,2][level-1]}`}log('Battlefield condition','Roll 2D6 on the Battlefield Conditions Table and resolve its conditional roll(s).',`2D6 = ${r} · ${details}`)}if(comp==='Random Duration')log('Random duration','At the start of Turn 7, then Turns 8–9, then Turn 10 onward, roll as specified until the mission ends.','See p. 233');if(comp==='Waves')log('Waves','Default: half of each force withheld; one wave; begin rolling on Turn 2.','See p. 233');renderGeneration();renderSheet();renderRelatedRules();show('generate')}
+
+const NO_RANDOM_DURATION = new Set(['Ambush', 'Annihilation', 'Dominate']);
+const MAX_COMPLICATION_REPLACEMENTS = 20;
+
+class GenerationError extends Error {
+  constructor(message, log) {
+    super(message);
+    this.log = log;
+  }
+}
+
+function validateMission(mission) {
+  if (!mission || typeof mission.name !== 'string') {
+    throw new GenerationError('Unable to select a valid mission.');
+  }
+  return mission;
+}
+
+function complicationRejection(mission, effectId, primary) {
+  if (effectId === 'duration' && NO_RANDOM_DURATION.has(mission.name)) {
+    return 'Random Duration is prohibited for this mission.';
+  }
+  if (!primary || !effectId) return null;
+  if (primary.effectId === effectId) return 'Duplicate applied complication.';
+  const {family} = COMPLICATIONS[effectId];
+  if (family && family === primary.family) return 'Incompatible ' + family + ' complications.';
+  return null;
+}
+
+function resolveComplication(draft, origin, primary, log) {
+  const master = origin === 'additional' || draft.mission.comp === 'master';
+  const table = master ? MASTER : RESTRICTED;
+  const tableName = master ? 'Master' : 'Restricted';
+  const dice = master ? '2D6' : '1D6';
+  const title = origin === 'primary' ? 'Complication' : 'Additional complication';
+
+  for (let replacement = 0; replacement <= MAX_COMPLICATION_REPLACEMENTS; replacement++) {
+    const faces = master ? [roll(6), roll(6)] : [roll(6)];
+    const total = faces.reduce((sum, face) => sum + face, 0);
+    const id = table[total];
+    const {label, page, family} = COMPLICATIONS[id];
+    const effectId = id === 'none' ? null : id;
+    const reason = complicationRejection(draft.mission, effectId, primary);
+    const attempt = {
+      kind: 'complication', origin, table: tableName, tablePage: 213,
+      replacement, faces, total, candidate: label, effectId, page, family,
+      disposition: reason ? 'rejected' : 'accepted', reason,
+    };
+    const position = replacement === 0 ? 'Initial lookup' : 'Replacement ' + replacement;
+    const reference = page ? ' Candidate rule p. ' + page + '.' : '';
+    const progress = reason ? ' Rejected: ' + reason : (effectId ? ' Accepted.' : ' Accepted absence of an applied effect.');
+    const description = [
+      origin === 'primary' ? 'Primary' : 'Additional',
+      tableName + ' Complications Table (p. 213)',
+      position + ' [' + faces.join(', ') + '].' + progress + reference,
+    ].join(' · ');
+    log(reason ? title + ' reroll' : title, description, dice + ' = ' + total + ' · ' + label, attempt);
+    if (!reason) return attempt;
+  }
+
+  throw new GenerationError('A valid ' + origin + ' complication could not be rolled after 21 attempts.', draft.log);
+}
+
+// Preserve the existing primary condition presentation until the C3 resolver replaces it.
+function legacyBattlefieldConditions(primary, log) {
+  const faces = [roll(6), roll(6)];
+  const total = faces[0] + faces[1];
+  let detail = CONDITIONS[total];
+  if (total === 7) {
+    const second = roll(6) + roll(6);
+    detail += '; second roll ' + second + ' · ' + CONDITIONS[second];
+  }
+  if ([2,3,11,12].includes(total)) {
+    const level = roll(6);
+    detail += '; level roll 1D6 = ' + level + ' → ' + (level <= 3 ? 1 : level <= 5 ? 2 : 3);
+  }
+  if (total === 9) {
+    const level = roll(6);
+    detail += '; level roll 1D6 = ' + level + ' → ' + [0.5,0.8,1.2,1.5,1.5,2][level-1];
+  }
+  log('Battlefield condition','Roll 2D6 on the Battlefield Conditions Table and resolve its conditional roll(s).','2D6 = ' + total + ' · ' + detail);
+  return {origin: primary.origin, parent: primary, faces, total, detail, legacy: true};
+}
+
+function generateMission() {
+  let draft;
+  try {
+    draft = build();
+  } catch (error) {
+    if (!(error instanceof GenerationError)) throw error;
+    const retained = state.mission ? ' Your previous mission and settings have been preserved.' : '';
+    window.alert(error.message + retained + ' Please try again.');
+    return;
+  }
+
+  state = draft;
+  renderGeneration();
+  renderSheet();
+  renderRelatedRules();
+  show('generate');
+}
+
+function build() {
+  const c = config();
+  const draft = {config:c, mission:null, complication:null, effects:[], conditions:[], log:[]};
+  const log = (title, text, result, attempt) => draft.log.push({title, text, result, attempt});
+  const pool = c.scale <= 2 ? MISSIONS.slice(0, 6) : MISSIONS;
+  let m;
+  if (c.selection === 'manual') {
+    m = validateMission(pool.find(x => x.name === c.manual) || pool[0]);
+    log('Mission selection','Manual mission selection — no mission die rolled.',m.name,
+      {kind:'mission', mode:c.selection, tablePage:213, faces:[], mission:m.name});
+  } else if (c.scale <= 2) {
+    const a = roll(6);
+    m = validateMission(pool[a-1]);
+    log('Mission selection','Scale 1–2: one 1D6 applied to Ambush through General Melee.',`1D6 = ${a} · ${m.name}`,
+      {kind:'mission', mode:c.selection, tablePage:213, faces:[a], mission:m.name});
+  } else {
+    const a = roll(6), b = roll(6);
+    m = validateMission(pool[(a <= 3 ? 0 : 6) + (b - 1)]);
+    log('Mission selection','Two-sided Standard Mission Table: first roll chooses the group, second chooses the mission.',`1D6 = ${a}, 1D6 = ${b} · ${m.name}`,
+      {kind:'mission', mode:c.selection, tablePage:213, faces:[a,b], mission:m.name});
+  }
+
+  draft.mission = m;
+  const primary = resolveComplication(draft, 'primary', null, log);
+  let trigger = null;
+  let additional = null;
+  if (m.name === 'Annihilation') {
+    const face = roll(6);
+    trigger = {kind:'trigger', origin:'additional', page:214, faces:[face], total:face, rollAdditional:face >= 4};
+    log('Additional complication trigger','Annihilation (p. 214): 1–3 ends selection; 4–6 requires an additional Master lookup.',
+      `1D6 = ${face} · ${trigger.rollAdditional ? 'Roll an additional complication' : 'No additional roll'}`, trigger);
+    if (trigger.rollAdditional) additional = resolveComplication(draft, 'additional', primary, log);
+  }
+  draft.complication = {primary, trigger, additional};
+  draft.effects = [primary, additional].filter(outcome => outcome?.effectId && outcome.effectId !== 'conditions');
+  if (primary.effectId === 'conditions') draft.conditions.push(legacyBattlefieldConditions(primary, log));
+  if (primary.effectId === 'duration') log('Random duration','At the start of Turn 7, then Turns 8–9, then Turn 10 onward, roll as specified until the mission ends.','See p. 233');
+  if (primary.effectId === 'waves') log('Waves','Default: half of each force withheld; one wave; begin rolling on Turn 2.','See p. 233');
+  return draft;
+}
 function show(which){document.body.classList.toggle('work-view',which!=='configure');$$('.view').forEach(v=>v.classList.remove('active-view'));$(`#view-${which}`).classList.add('active-view');$$('.step').forEach(s=>s.classList.toggle('active',s.dataset.step===which));window.scrollTo({top:0,behavior:'smooth'})}
 function renderGeneration(){const c=state.config,m=state.mission;$('#generation-summary').innerHTML=`<div class="summary-cell"><small>Mission</small><strong>${m.name}</strong></div><div class="summary-cell"><small>Scale</small><strong>${c.scale} / ${fmt(c.scale*2000)} BV</strong></div><div class="summary-cell"><small>Complications</small><strong>${m.comp[0].toUpperCase()+m.comp.slice(1)}</strong></div><div class="summary-cell"><small>Mode</small><strong>${c.selection==='random'?'Random':'Manual'}</strong></div>`;$('#roll-log').innerHTML=state.log.map((x,i)=>`<article class="roll-card"><div class="roll-num">${String(i+1).padStart(2,'0')}</div><div><h4>${x.title}</h4><p>${x.text}</p></div><div class="roll-result">${x.result}</div></article>`).join('')}
 function decisions(){const m=state.mission,c=state.config;return[...m.decisions,...(c.options.includes('variant-setup')?['Use Variant Mission Setup: lowest-BV force is Defender; Attacker chooses two missions; Defender chooses one; Attacker chooses maps; Defender chooses home edge.']:[]),...(c.options.includes('forced-withdrawal')?['Apply Forced Withdrawal and Crippled rules as written on p. 230.']:[]),...(c.options.includes('enhanced-probes')?['Apply Enhanced Probes only if all players agreed before play.']:[]),...(c.options.includes('unit-vp-control')?['Use Unit Victory Point Control for objective contests.']:[])]}
