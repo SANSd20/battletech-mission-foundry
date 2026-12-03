@@ -409,10 +409,10 @@ function generateMission() {
   renderSheet();
   renderRelatedRules();
   show('generate');
-  if (draft.config.variant) {
-    setVariantNotice();
-    updateVariantText(variantField('variant-publication'), draft.mission.name + ' generated using Variant Mission Setup. Mission Sheet is available.');
-  }
+  if (draft.config.variant) setVariantNotice();
+  const setup = draft.config.variant ? ' using Variant Mission Setup' : '';
+  updateVariantText(variantField('variant-publication'),
+    `${draft.mission.name} generated${setup}. Mission Sheet is available.`);
 }
 
 function build() {

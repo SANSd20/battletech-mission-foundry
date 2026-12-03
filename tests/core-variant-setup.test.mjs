@@ -457,3 +457,145 @@ test('Variant first-run and existing-result generation failure preserve draft, s
     };
   }
 });
+
+const publicationStatus = run => run.field('variant-publication').textContent;
+const focalVariant = {
+  scale:2, a:3500, b:3500, attacker:'A', manual:'A',
+  offers:['Focal Point','Extraction'], pick:'Focal Point',
+};
+const focalStatus = 'Focal Point generated using Variant Mission Setup. Mission Sheet is available.';
+const extractionStatus = 'Extraction generated. Mission Sheet is available.';
+const statusEvidence = {};
+after(() => {
+  if (process.env.CR001_C5_N01_EVIDENCE_PATH) fs.writeFileSync(
+    process.env.CR001_C5_N01_EVIDENCE_PATH, JSON.stringify(statusEvidence, null, 2) + '\n',
+  );
+});
+
+function verifyStatusPublication(run, id, {dice, mission, total, variant, expected, button}) {
+  const published = verifyPublication(run,dice,mission,total,variant,button);
+  assert.equal(publicationStatus(run),expected);
+  assert.equal(published.snapshot.config.selection==='variant',Boolean(variant));
+  assert.match(published.sheet,new RegExp('<h2>'+mission+'</h2>'));
+  assert.ok(run.field('generation-summary').innerHTML.includes('<strong>'+mission+'</strong>'));
+  statusEvidence[id] = {
+    mission, selection:published.snapshot.config.selection, status:publicationStatus(run),
+    dice, used:published.used, view:run.view,
+  };
+}
+
+test('C5-N01 first ordinary random and manual publication announces the committed mission',()=>{
+  const random=app();
+  assert.equal(publicationStatus(random),'');
+  random.ordinary(2);
+  verifyStatusPublication(random,'ordinary-random',{
+    dice:[1,1],mission:'Ambush',total:1,expected:'Ambush generated. Mission Sheet is available.',
+  });
+  const manual=app();
+  assert.equal(publicationStatus(manual),'');
+  manual.ordinary(2,'Extraction');
+  verifyStatusPublication(manual,'ordinary-manual',{dice:[1],mission:'Extraction',total:1,expected:extractionStatus});
+});
+
+test('C5-N01 original variant to ordinary reproduction and reverse transition',()=>{
+  const run=app();
+  assert.equal(publicationStatus(run),'');
+  run.variant(focalVariant);
+  verifyStatusPublication(run,'variant-first',{dice:[1],mission:'Focal Point',total:1,variant:focalVariant,expected:focalStatus});
+  const old=run.state;
+  run.nav('configure');
+  run.change('variant-mode',false);
+  run.ordinary(2,'Extraction');
+  assert.equal(run.state,old);
+  assert.equal(publicationStatus(run),focalStatus);
+  verifyStatusPublication(run,'variant-to-ordinary',{dice:[1],mission:'Extraction',total:1,expected:extractionStatus});
+  const ordinary=run.state;
+  run.nav('configure');
+  run.change('variant-mode',true);
+  assert.deepEqual(run.draft.offers,focalVariant.offers);
+  assert.equal(run.draft.choice,focalVariant.pick);
+  assert.equal(run.state,ordinary);
+  assert.equal(publicationStatus(run),extractionStatus);
+  verifyStatusPublication(run,'ordinary-to-variant',{dice:[1],mission:'Focal Point',total:1,variant:focalVariant,expected:focalStatus});
+});
+
+test('C5-N01 each mode regenerates using its current draft',()=>{
+  const run=app();
+  run.ordinary(2,'Extraction');
+  verifyStatusPublication(run,'ordinary-seed',{dice:[1],mission:'Extraction',total:1,expected:extractionStatus});
+  run.ordinary(2,'Focal Point');
+  assert.equal(publicationStatus(run),extractionStatus);
+  verifyStatusPublication(run,'ordinary-regenerate',{
+    dice:[4],mission:'Focal Point',total:4,button:'reroll',expected:'Focal Point generated. Mission Sheet is available.',
+  });
+  run.variant(focalVariant);
+  verifyStatusPublication(run,'variant-seed',{dice:[1],mission:'Focal Point',total:1,variant:focalVariant,expected:focalStatus});
+  run.change('variant-pick','Extraction');
+  assert.equal(publicationStatus(run),focalStatus);
+  verifyStatusPublication(run,'variant-regenerate',{
+    dice:[1],mission:'Extraction',total:1,button:'reroll',variant:{...focalVariant,pick:'Extraction'},
+    expected:'Extraction generated using Variant Mission Setup. Mission Sheet is available.',
+  });
+});
+
+test('C5-N01 mode toggles and invalid variant draft preserve the published status',()=>{
+  const run=app();
+  const prior=oldResult(run);
+  const ordinaryStatus='Focal Point generated. Mission Sheet is available.';
+  const draws=run.draws;
+  assert.equal(publicationStatus(run),ordinaryStatus);
+  run.nav('configure');
+  run.change('variant-mode',true);
+  run.change('variant-mode',false);
+  assert.equal(run.draws,draws);
+  assert.equal(publicationStatus(run),ordinaryStatus);
+  run.variant({...focalVariant,agreed:false});
+  const validation=blocked(run,prior,/agree/);
+  assert.match(validation.notice,/Your previous mission is still available/);
+  assert.equal(run.draws,draws);
+  assert.equal(publicationStatus(run),ordinaryStatus);
+  statusEvidence['draft-and-invalid']={status:publicationStatus(run),used:run.draws-draws,view:run.view};
+});
+
+test('C5-N01 expected generation errors retain status until successful retry',()=>{
+  for(const hasPrior of [false,true]){
+    const run=app();
+    if(hasPrior){
+      run.variant(focalVariant);
+      verifyStatusPublication(run,'retention-seed',{
+        dice:[1],mission:'Focal Point',total:1,variant:focalVariant,expected:focalStatus,
+      });
+    }
+    const current={scale:3,a:6000,b:5200,attacker:'A',offers:['Annihilation','Ambush'],pick:'Annihilation'};
+    run.variant(current);
+    const prior={state:run.state,sheet:run.sheet,log:run.log,view:run.view};
+    const form=run.draft;
+    const expected=hasPrior?focalStatus:'';
+    assert.equal(publicationStatus(run),expected);
+    const failure=Array(42).fill(3);
+    const button=hasPrior?'reroll':'generate-btn';
+    assert.equal(run.generate(failure,button),failure.length);
+    intact(run,prior);
+    assert.deepEqual(run.draft,form);
+    assert.equal(publicationStatus(run),expected);
+    assert.match(run.alerts[0],/primary complication.*21 attempts.*Please try again/);
+    assert.equal(run.alerts[0].includes('Your previous mission'),hasPrior);
+    const suffix=hasPrior?'existing':'first';
+    statusEvidence['failure-'+suffix]={status:publicationStatus(run),view:run.view,dice:failure,used:failure.length,alert:run.alerts[0]};
+    const retry=[2,2,4,3,4,4,5,2];
+    const beforeRetry=run.draws;
+    assert.equal(run.generate(retry,button),retry.length);
+    assert.equal(run.draws-beforeRetry,retry.length);
+    assert.equal(run.view,'generate');
+    assert.equal(run.snapshot.mission.name,'Annihilation');
+    assert.equal(run.snapshot.config.selection,'variant');
+    assert.deepEqual(run.snapshot.log[0].attempt.faces,[]);
+    assert.deepEqual(run.snapshot.log.flatMap(row=>row.attempt?.faces??[]),retry);
+    assert.equal(run.snapshot.conditions[0].label,'Gravity 0.8 G');
+    assert.match(run.sheet,/<h2>Annihilation<\/h2>/);
+    assert.equal(publicationStatus(run),'Annihilation generated using Variant Mission Setup. Mission Sheet is available.');
+    statusEvidence['retry-'+suffix]={
+      status:publicationStatus(run),mission:run.snapshot.mission.name,view:run.view,dice:retry,used:retry.length,
+    };
+  }
+});
