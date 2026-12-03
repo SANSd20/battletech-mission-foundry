@@ -218,3 +218,30 @@ body.print-document .print-document-main{width:min(760px,calc(100vw - 56px));mar
 .print-page-one .map-section{grid-column:1/-1}
 .print-order-footer{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:7px;border-top:1px solid #b9bec3;color:#68717a;font-size:7px;letter-spacing:.06em;text-transform:uppercase}
 @media print{body.print-document .print-document-main{width:auto;margin:0}.print-order-header{padding-bottom:11px}.print-order h1{font-size:29px}.print-page-one .print-section{min-height:0}.print-section{padding:10px 11px}.print-meta{margin-top:10px}.print-meta th{font-size:6.5px}.print-meta td{font-size:8px}.outcome-table th,.outcome-table td{padding:5px 6px}.outcome-table td,.decision-list li,.setup-list dd,.reference-table td,.reference-wide p,.map-section p{font-size:8px}.print-section h2{font-size:9px;margin-bottom:7px}.print-citation{font-size:6.8px}.appendix-header{padding-top:10px}.appendix-header h2{font-size:22px}.print-order-footer{font-size:6px}}
+
+/* Participant-led Core setup. */
+.variant-mode-panel, .variant-workflow { grid-column: 1 / -1; }
+.variant-mode-panel [hidden], .variant-workflow [hidden], .variant-workflow[hidden],
+.variant-action-error[hidden], .variant-generate-help[hidden], #scale-error[hidden] { display: none; }
+.variant-check { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.variant-check input { accent-color: var(--orange); width: 20px; height: 20px; flex: none; }
+.variant-check small { display: block; color: var(--muted); margin-top: 4px; }
+.variant-workflow fieldset { min-width: 0; border: 0; border-top: 1px solid var(--line); padding: 12px 0 0; margin: 0 0 20px; }
+.variant-workflow fieldset:last-child { margin-bottom: 0; }
+.variant-workflow legend { color: var(--ink); padding-right: 10px; font-weight: 700; }
+.variant-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.variant-workflow .field-help { margin: 0 0 12px; }
+.variant-workflow :is(input, select), #scale[aria-required="true"] { min-height: 48px; }
+.variant-workflow :is(input, select) { width: 100%; min-width: 0; padding: 10px 12px; color: var(--ink); background: var(--bg); border: 1px solid var(--muted); }
+.variant-workflow select:disabled { opacity: .65; }
+.variant-mode-panel :focus-visible, .variant-workflow :focus-visible, #scale[aria-required="true"]:focus-visible,
+#generate-btn:focus-visible, #reroll:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.variant-workflow [aria-invalid="true"], #scale[aria-invalid="true"] { border-color: var(--red); }
+.variant-error, .variant-action-error { color: var(--red); font-size: 13px; }
+.variant-error { margin: 7px 0 0; }
+.variant-action-error { border-left-color: var(--red); margin-bottom: 16px; }
+#generate-btn, #reroll { min-height: 44px; }
+#generate-btn[aria-disabled="true"], #reroll[aria-disabled="true"] { opacity: .7; cursor: not-allowed; }
+.variant-generate-help { margin-top: 8px; }
+.variant-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) { .variant-fields { grid-template-columns: minmax(0, 1fr); } }

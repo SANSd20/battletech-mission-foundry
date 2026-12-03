@@ -1,13 +1,59 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10151f"><title>Mission Foundry — BattleTech Core Rulebook</title><link rel="stylesheet" href="styles.css?v=20261125-branding"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10151f"><title>Mission Foundry — BattleTech Core Rulebook</title><link rel="stylesheet" href="styles.css?v=20261202-variant"></head><body>
 <header class="topbar"><div class="brand"><span class="brand-mark">BT</span><div><strong>CORE MISSION FOUNDRY</strong><small>CORE RULEBOOK / 2026</small></div></div><div class="topbar-meta">Mission generator <span class="divider">•</span> v0.1 <span class="divider">•</span> <a class="app-nav-link" href="hot-spots/">Hot Spots Mission Foundry →</a></div></header>
 <main class="shell"><section class="hero"><div class="eyebrow">STANDARD MISSION GENERATOR</div><h1>Put the battle<br><em>on the table.</em></h1><p>Generate a two-sided Standard Mission from the BattleTech Core Rulebook, with every random result labeled and every player decision kept in view.</p></section>
 <nav class="steps"><button class="step active" data-step="configure"><span>01</span><strong>Configure</strong><small>Set the game</small></button><div class="step-line"></div><button class="step" data-step="generate"><span>02</span><strong>Generate</strong><small>Roll the setup</small></button><div class="step-line"></div><button class="step" data-step="sheet"><span>03</span><strong>Mission Sheet</strong><small>Play the mission</small></button></nav>
+<p id="variant-action-error" class="callout variant-action-error" role="alert" hidden></p>
+<p id="variant-publication" class="variant-sr-only" role="status"></p>
 <section id="view-configure" class="view active-view"><div class="section-heading"><div><div class="eyebrow">01 / CONFIGURE</div><h2>Build the frame</h2></div><div class="rule-chip">Core Rulebook pp. 212–213</div></div><div class="config-grid">
-<article class="panel primary-panel"><div class="panel-heading"><div><span class="panel-kicker">MISSION SCALE</span><h3>How big is the fight?</h3></div><span class="icon-badge">BV</span></div><label class="field-label" for="scale">Scale</label><div class="scale-row"><input id="scale" type="number" min="1" max="20" value="3"><div class="bv-readout"><strong id="bv-readout">6,000 BV</strong><span>per side</span></div></div><p class="field-help">Each Scale point is 2,000 BV. Scale 3 (6,000 BV) is the recommended pick-up game size.</p><div class="scale-note"><span>◆</span><span>Scale 1–2 uses only the first six missions: Ambush through General Melee.</span></div></article>
-<article class="panel"><div class="panel-heading"><div><span class="panel-kicker">MISSION SELECTION</span><h3>Who chooses the brief?</h3></div></div><div class="segmented"><label><input type="radio" name="selection" value="random" checked><span>Random roll</span></label><label><input type="radio" name="selection" value="manual"><span>Choose one</span></label></div><div id="manual-mission-wrap" class="hidden-field"><label class="field-label" for="manual-mission">Mission</label><select id="manual-mission"></select></div><p class="field-help">Random follows the Standard Mission Table: two 1D6 rolls at Scale 3+, one 1D6 at Scale 1–2.</p></article>
+<article class="panel variant-mode-panel">
+  <label class="variant-check"><input id="variant-mode" type="checkbox" aria-controls="variant-agreement-row variant-workflow"><span><strong>Use Variant Mission Setup</strong><small>Participant-led mission selection · Core Rulebook p. 213</small></span></label>
+  <div id="variant-agreement-row" hidden>
+    <label class="variant-check"><input id="variant-agreement" type="checkbox" required aria-describedby="variant-agreement-help variant-agreement-error"><span>All participants agree to use Variant Mission Setup.</span></label>
+    <p class="field-help" id="variant-agreement-help">Agree on Scale and build both forces outside Mission Foundry.</p>
+    <p class="variant-error" id="variant-agreement-error" hidden></p>
+  </div>
+</article>
+<article class="panel primary-panel"><div class="panel-heading"><div><span class="panel-kicker">MISSION SCALE</span><h3>How big is the fight?</h3></div><span class="icon-badge">BV</span></div><label class="field-label" for="scale">Scale</label><div class="scale-row"><input id="scale" type="number" min="1" max="20" value="3"><div class="bv-readout"><strong id="bv-readout">6,000 BV</strong><span>per side</span></div></div><p class="variant-error" id="scale-error" hidden></p><p class="field-help">Each Scale point is 2,000 BV. Scale 3 (6,000 BV) is the recommended pick-up game size.</p><div class="scale-note"><span>◆</span><span>Scale 1–2 uses only the first six missions: Ambush through General Melee.</span></div></article>
+<article class="panel" id="ordinary-mission-selection"><div class="panel-heading"><div><span class="panel-kicker">MISSION SELECTION</span><h3>Who chooses the brief?</h3></div></div><div class="segmented"><label><input type="radio" name="selection" value="random" checked><span>Random roll</span></label><label><input type="radio" name="selection" value="manual"><span>Choose one</span></label></div><div id="manual-mission-wrap" class="hidden-field"><label class="field-label" for="manual-mission">Mission</label><select id="manual-mission"></select></div><p class="field-help">Random follows the Standard Mission Table: two 1D6 rolls at Scale 3+, one 1D6 at Scale 1–2.</p></article>
 <article class="panel"><div class="panel-heading"><div><span class="panel-kicker">BATTLEFIELD SUPPORT</span><h3>Use BFS?</h3></div><span class="optional-tag">OPTIONAL</span></div><label class="switch-row"><input id="bfs" type="checkbox"><span class="switch"></span><span><strong>Enable Battlefield Support</strong><small>Let players convert BV to BSP at 20 BV = 1 BSP.</small></span></label><div id="bfs-note" class="callout hidden-field">BFS force-building is a player choice. The generator does not build rosters or choose Assets.</div></article>
-<article class="panel"><div class="panel-heading"><div><span class="panel-kicker">OPTIONAL RULES</span><h3>Published add-ons</h3></div><span class="optional-tag">AGREE FIRST</span></div><div class="check-list"><label><input type="checkbox" value="forced-withdrawal"><span><strong>Forced Withdrawal</strong><small>Optional in Standard Missions · p. 230</small></span></label><label><input type="checkbox" value="variant-setup"><span><strong>Variant Mission Setup</strong><small>Optional setup sequence · p. 213</small></span></label><label><input type="checkbox" value="enhanced-probes"><span><strong>Enhanced Probes</strong><small>Optional hidden-unit detection · p. 231</small></span></label><label><input type="checkbox" value="unit-vp-control"><span><strong>Unit Victory Point Control</strong><small>Optional objective control rule · p. 232</small></span></label></div></article></div><div class="configure-footer"><p><span class="status-dot"></span>This tool generates published rules only. It does not build forces, choose maps, or invent mission results.</p><button class="button primary" id="generate-btn">Generate mission <span>→</span></button></div></section>
+<article class="panel"><div class="panel-heading"><div><span class="panel-kicker">OPTIONAL RULES</span><h3>Published add-ons</h3></div><span class="optional-tag">AGREE FIRST</span></div><div class="check-list"><label><input type="checkbox" value="forced-withdrawal"><span><strong>Forced Withdrawal</strong><small>Optional in Standard Missions · p. 230</small></span></label><label><input type="checkbox" value="enhanced-probes"><span><strong>Enhanced Probes</strong><small>Optional hidden-unit detection · p. 231</small></span></label><label><input type="checkbox" value="unit-vp-control"><span><strong>Unit Victory Point Control</strong><small>Optional objective control rule · p. 232</small></span></label></div></article>
+<article class="panel variant-workflow" id="variant-workflow" hidden>
+  <div class="panel-heading"><div><span class="panel-kicker">PARTICIPANT-LED SELECTION</span><h3>Variant Mission Setup</h3></div></div>
+  <fieldset>
+    <legend>Actual Battle Value spent</legend>
+    <p class="field-help" id="variant-bv-help">Enter the confirmed whole BV spent by each participant, including applicable skill costs. Enter 0 explicitly when appropriate. Include Battlefield Support purchased with BV when applicable. Keep separately allotted BSP out of actual BV (pp. 212, 218–220).</p>
+    <div class="variant-fields">
+      <div><label class="field-label" for="variant-bv-a">Participant A actual BV</label><input id="variant-bv-a" type="text" inputmode="numeric" required aria-describedby="variant-bv-help variant-bv-a-error"><p class="variant-error" id="variant-bv-a-error" hidden></p></div>
+      <div><label class="field-label" for="variant-bv-b">Participant B actual BV</label><input id="variant-bv-b" type="text" inputmode="numeric" required aria-describedby="variant-bv-help variant-bv-b-error"><p class="variant-error" id="variant-bv-b-error" hidden></p></div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Roles</legend>
+    <p id="variant-roles" class="field-help" role="status"></p>
+    <div id="variant-role-row" hidden>
+      <label class="field-label" for="variant-attacker">Manually assign the Attacker</label>
+      <p class="field-help" id="variant-role-help">Agree on roles outside the app. The other participant becomes the Defender.</p>
+      <select id="variant-attacker" required aria-describedby="variant-role-help variant-attacker-error">
+        <option value="">Choose the Attacker</option><option value="A">Participant A</option><option value="B">Participant B</option>
+      </select>
+      <p class="variant-error" id="variant-attacker-error" hidden></p>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend id="variant-offer-legend">Attacker mission offers</legend>
+    <div class="variant-fields">
+      <div><label class="field-label" for="variant-offer-one">First mission offer</label><select id="variant-offer-one" required aria-describedby="variant-offer-one-error"></select><p class="variant-error" id="variant-offer-one-error" hidden></p></div>
+      <div><label class="field-label" for="variant-offer-two">Second mission offer</label><select id="variant-offer-two" required aria-describedby="variant-offer-two-error"></select><p class="variant-error" id="variant-offer-two-error" hidden></p></div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Defender mission selection</legend>
+    <label class="field-label" for="variant-pick" id="variant-pick-label">Defender selects one offered mission</label>
+    <select id="variant-pick" required aria-describedby="variant-pick-error"></select>
+    <p class="variant-error" id="variant-pick-error" hidden></p>
+  </fieldset>
+</article></div><div class="configure-footer"><p><span class="status-dot"></span>This tool generates published rules only. It does not build forces, choose maps, or invent mission results.</p><button class="button primary" id="generate-btn" aria-describedby="variant-generate-help">Generate mission <span>→</span></button></div><p id="variant-generate-help" class="field-help variant-generate-help" role="status" hidden></p></section>
 <section id="view-generate" class="view"><div class="section-heading"><div><div class="eyebrow">02 / GENERATE</div><h2>Resolve the setup</h2></div><div class="rule-chip">Rolls are recorded as they happen</div></div><div id="generation-summary" class="generation-summary"></div><div id="roll-log" class="roll-log"></div><div class="generate-actions"><button class="button secondary" id="back-config">← Change configuration</button><button class="button primary" id="open-sheet">Open mission sheet <span>→</span></button></div></section>
 <section id="view-sheet" class="view"><div id="mission-sheet"></div><div class="sheet-actions"><button class="button secondary" id="reroll">↻ Generate again</button><button class="button ghost" id="sheet-config">Edit configuration</button><button class="button primary" id="save-pdf">Save final as PDF</button></div></section></main>
-<footer class="footer"><span>MISSION FOUNDRY</span><span>Rules references point to the printed page numbers in the uploaded BattleTech Core Rulebook.</span><span>LOCAL v0.1</span></footer><script src="app.js?v=20261021n"></script></body></html>
+<footer class="footer"><span>MISSION FOUNDRY</span><span>Rules references point to the printed page numbers in the uploaded BattleTech Core Rulebook.</span><span>LOCAL v0.1</span></footer><script src="app.js?v=20261202-variant"></script></body></html>
 

@@ -47,7 +47,14 @@ const GENERAL_MELEE_FOG = {
   reference:'Core Rulebook p. 216 and pp. 229–230.',
 };
 let state={config:null,mission:null,complication:null,effects:[],conditions:[],log:[]};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],roll=n=>Math.floor(Math.random()*n)+1,fmt=n=>n.toLocaleString('en-US');
-function config(){return{scale:Math.max(1,Math.min(20,Number($('#scale').value)||3)),selection:$('input[name="selection"]:checked').value,manual:$('#manual-mission').value,bfs:$('#bfs').checked,options:$$('.check-list input:checked').map(x=>x.value),mapMode:$('#map-mode')?.value||'core',mapFormat:'battletech',terrainMode:$('#terrain-mode')?.value||'primary',terrain:$('#terrain')?.value||'Grasslands',ownedMapFilter:$('#owned-map-filter')?.checked||false,ownedPacks:$$('.owned-map-pack:checked').map(x=>x.value),compMode:$('#comp-mode')?.value||'random',compChoice:$('#comp-choice')?.value||'No Complication'}}
+function config(){const c={scale:Math.max(1,Math.min(20,Number($('#scale').value)||3)),selection:$('input[name="selection"]:checked').value,manual:$('#manual-mission').value,bfs:$('#bfs').checked,options:$$('.check-list input:checked').map(x=>x.value),mapMode:$('#map-mode')?.value||'core',mapFormat:'battletech',terrainMode:$('#terrain-mode')?.value||'primary',terrain:$('#terrain')?.value||'Grasslands',ownedMapFilter:$('#owned-map-filter')?.checked||false,ownedPacks:$$('.owned-map-pack:checked').map(x=>x.value),compMode:$('#comp-mode')?.value||'random',compChoice:$('#comp-choice')?.value||'No Complication'};
+  if (variantEnabled()) {
+    c.variant = acceptedVariantConfig();
+    c.scale = c.variant.scale;
+    c.selection = 'variant';
+  }
+  return c;
+}
 
 const NO_RANDOM_DURATION = new Set(['Ambush', 'Annihilation', 'Dominate']);
 const MAX_COMPLICATION_REPLACEMENTS = 20;
@@ -58,6 +65,191 @@ class GenerationError extends Error {
     super(message);
     this.log = log;
   }
+}
+
+class VariantValidationError extends GenerationError {}
+
+const VARIANT_OFFERS = ['variant-offer-one', 'variant-offer-two'];
+const VARIANT_BV = ['variant-bv-a', 'variant-bv-b'];
+const PARTICIPANTS = ['A', 'B'];
+const variantEnabled = () => Boolean($('#variant-mode')?.checked);
+const variantField = id => $('#' + id);
+const missionPool = scale => scale <= 2 ? MISSIONS.slice(0, 6) : MISSIONS;
+let variantScaleKey;
+let variantRoleKey = '';
+
+function inspectVariant() {
+  const errors = {};
+  const agreed = variantField('variant-agreement').checked;
+  if (!agreed) errors['variant-agreement'] = 'Confirm that all participants agree to use the variant.';
+  const scale = Number(variantField('scale').value);
+  const validScale = Number.isInteger(scale) && scale >= 1 && scale <= 20;
+  if (!validScale) errors.scale = 'Enter a whole Scale from 1 through 20.';
+  const cap = validScale ? scale * 2000 : null;
+  const spent = VARIANT_BV.map(id => {
+    const value = variantField(id).value.trim();
+    if (!value) errors[id] = 'Enter actual BV spent. Enter 0 for zero.';
+    else if (!/^\d+$/.test(value) || !Number.isFinite(Number(value))) errors[id] = 'Enter a whole BV amount of zero or more.';
+    else if (cap !== null && Number(value) > cap) errors[id] = `Reduce the expenditure to ${fmt(cap)} BV or less.`;
+    return errors[id] ? null : Number(value);
+  });
+  const canAssign = validScale && spent.every(value => value !== null);
+  const equal = canAssign && spent[0] === spent[1];
+  const manual = variantField('variant-attacker').value;
+  let attacker = '';
+  if (canAssign) {
+    if (equal) {
+      if (PARTICIPANTS.includes(manual)) attacker = manual;
+      else errors['variant-attacker'] = 'Choose the Attacker after agreeing on roles.';
+    } else attacker = spent[0] > spent[1] ? 'A' : 'B';
+  }
+  const defender = attacker ? PARTICIPANTS.find(person => person !== attacker) : '';
+  const roleKey = attacker ? (equal ? 'manual:' : 'automatic:') + attacker : '';
+  const eligible = validScale ? missionPool(scale).map(mission => mission.name) : [];
+  const offers = VARIANT_OFFERS.map(id => variantField(id).value);
+  const choice = variantField('variant-pick').value;
+  const validOffers = Boolean(attacker) && offers.every(offer => eligible.includes(offer)) && offers[0] !== offers[1];
+  if (attacker) {
+    for (const [index, id] of VARIANT_OFFERS.entries()) {
+      if (!eligible.includes(offers[index])) errors[id] = 'Choose an eligible Standard Mission.';
+    }
+    if (offers[0] && offers[0] === offers[1]) errors['variant-offer-two'] = 'Choose a different mission for the second offer.';
+  }
+  if (validOffers && !offers.includes(choice)) errors['variant-pick'] = 'The Defender must choose one of the current offers.';
+  return {errors, agreed, scale, cap, spent, equal, attacker, defender, roleKey, eligible, offers, choice, validOffers};
+}
+
+function updateVariantText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+function variantFieldError(id, text = '') {
+  const field = variantField(id);
+  const message = variantField(id + '-error');
+  if (text) field.setAttribute('aria-invalid', 'true');
+  else field.removeAttribute('aria-invalid');
+  updateVariantText(message, text);
+  message.hidden = !text;
+}
+
+function variantOptions(select, options, placeholder) {
+  const optionsMatch = select.options.length === options.length + 1
+    && options.every((value, index) => select.options[index + 1].value === value);
+  if (optionsMatch) return;
+  const selected = select.value;
+  select.innerHTML = '<option value="">' + placeholder + '</option>'
+    + options.map(value => `<option value="${value}">${value}</option>`).join('');
+  select.value = options.includes(selected) ? selected : '';
+}
+
+function renderVariant(plan) {
+  variantField('variant-role-row').hidden = !plan.equal;
+  updateVariantText(variantField('variant-roles'), plan.attacker
+    ? `Participant ${plan.attacker} is the Attacker. Participant ${plan.defender} is the Defender. `
+      + (plan.equal ? 'Manually assigned due to equal BV expenditure.' : 'Automatically assigned by actual BV expenditure.')
+    : plan.equal ? 'Equal BV expenditure. Roles are unassigned.' : 'Enter valid expenditure for both participants to assign roles.');
+  for (const id of VARIANT_OFFERS) variantField(id).disabled = !plan.attacker;
+  variantField('variant-pick').disabled = !plan.validOffers;
+  updateVariantText(variantField('variant-offer-legend'), plan.attacker ? `Participant ${plan.attacker}, Attacker, offers two missions` : 'Attacker mission offers');
+  updateVariantText(variantField('variant-pick-label'), plan.defender ? `Participant ${plan.defender}, Defender, selects one offered mission` : 'Defender selects one offered mission');
+  for (const id of ['variant-agreement', 'scale', ...VARIANT_BV, 'variant-attacker', ...VARIANT_OFFERS, 'variant-pick']) {
+    variantFieldError(id, plan.errors[id]);
+  }
+  const blocked = Object.keys(plan.errors).length>0;
+  const guidance = variantField('variant-generate-help');
+  guidance.hidden = false;
+  updateVariantText(guidance, blocked
+    ? 'Complete the variant configuration before generating. ' + Object.values(plan.errors)[0]
+    : 'Variant setup is ready. Generate to resolve the selected mission’s complications.');
+  for (const id of ['generate-btn', 'reroll']) variantField(id).setAttribute('aria-disabled', String(blocked));
+  updateVariantText(variantField('bv-readout'), plan.cap !== null ? fmt(plan.cap) + ' BV' : 'Set a valid Scale');
+}
+
+function updateVariantDraft() {
+  const scaleKey = variantField('scale').value;
+  const scaleChanged = variantScaleKey !== undefined && scaleKey !== variantScaleKey;
+  variantScaleKey = scaleKey;
+  if (scaleChanged) variantField('variant-agreement').checked = false;
+  let plan = inspectVariant();
+  if (scaleChanged || !plan.equal) variantField('variant-attacker').value = '';
+  plan = inspectVariant();
+  if (scaleChanged || plan.roleKey !== variantRoleKey) {
+    for (const id of [...VARIANT_OFFERS, 'variant-pick']) variantField(id).value = '';
+  }
+  variantRoleKey = plan.roleKey;
+  for (const id of VARIANT_OFFERS) variantOptions(variantField(id), plan.eligible, 'Choose a mission');
+  plan = inspectVariant();
+  variantOptions(variantField('variant-pick'), plan.validOffers ? plan.offers : [], 'Choose an offered mission');
+  if (!plan.validOffers || !plan.offers.includes(plan.choice)) variantField('variant-pick').value = '';
+  if (variantEnabled()) renderVariant(inspectVariant());
+}
+
+function setVariantNotice(text = '') {
+  const notice = variantField('variant-action-error');
+  notice.hidden = !text;
+  updateVariantText(notice, text);
+}
+
+function bindVariantSetup() {
+  variantField('variant-mode')?.addEventListener('change', () => {
+    const enabled = variantEnabled();
+    variantField('ordinary-mission-selection').hidden = enabled;
+    variantField('variant-agreement-row').hidden = !enabled;
+    variantField('variant-workflow').hidden = !enabled;
+    if (enabled) {
+      variantField('scale').setAttribute('aria-required', 'true');
+      variantField('scale').setAttribute('aria-describedby', 'scale-error');
+      updateVariantDraft();
+    } else {
+      variantFieldError('scale');
+      variantField('scale').removeAttribute('aria-required');
+      variantField('scale').removeAttribute('aria-describedby');
+      variantField('variant-generate-help').hidden = true;
+      for (const id of ['generate-btn', 'reroll']) variantField(id).removeAttribute('aria-disabled');
+      updateOrdinaryScale();
+    }
+    setVariantNotice();
+  });
+  for (const id of ['variant-agreement', ...VARIANT_BV, 'variant-attacker', ...VARIANT_OFFERS, 'variant-pick']) {
+    variantField(id)?.addEventListener(VARIANT_BV.includes(id) ? 'input' : 'change', () => {
+      updateVariantDraft();
+      setVariantNotice();
+    });
+  }
+}
+
+function acceptedVariantConfig() {
+  const plan = inspectVariant();
+  const message = Object.values(plan.errors)[0];
+  if (message) throw new VariantValidationError(message);
+  if (plan.roleKey !== variantRoleKey || variantField('scale').value !== variantScaleKey) {
+    throw new VariantValidationError('Recheck the roles and mission offers after changing Scale or expenditure.');
+  }
+  const {scale, cap, spent, equal, attacker, defender, offers, choice} = plan;
+  return {scale, cap, agreement:plan.agreed, spent, attacker, defender, assignment:equal ? 'manual' : 'automatic', offers, choice};
+}
+
+function variantAssignment(variant) {
+  return variant.assignment === 'manual'
+    ? 'Manually assigned due to equal BV expenditure'
+    : 'Automatically assigned by actual BV expenditure';
+}
+
+function variantDuties(mission, {attacker, defender}) {
+  const duties = [`Participant ${attacker} (Attacker) selects the maps.`];
+  if (mission.name === 'Steel Rain') duties.push(`Participant ${defender} (Defender) places all five Mobile Objective counters before home edges are chosen.`);
+  if (mission.name === 'Urban Sweep') {
+    duties.push('Use maps with at least six printed buildings or have at least six building counters available.');
+    duties.push(`Participant ${defender} (Defender) places the first objective because they did not choose the maps. The sides alternate the remaining placements before choosing home edges.`);
+  }
+  duties.push(`Participant ${defender} (Defender) chooses their home edge.`);
+  return duties;
+}
+
+function variantRecord(variant) {
+  const participants = PARTICIPANTS.map((id, index) => `Participant ${id} · ${id === variant.attacker ? 'Attacker' : 'Defender'} · ${fmt(variant.spent[index])} BV`);
+  return `All participants agreed. Scale ${variant.scale} · ${fmt(variant.cap)} BV per side. ${participants.join('; ')}. ${variantAssignment(variant)}. `
+    + `Attacker offers, in order: ${variant.offers.join(' / ')}. Defender chooses ${variant.choice}.`;
 }
 
 function validateMission(mission) {
@@ -202,6 +394,11 @@ function generateMission() {
     draft = build();
   } catch (error) {
     if (!(error instanceof GenerationError)) throw error;
+    if (error instanceof VariantValidationError) {
+      setVariantNotice(error.message + (state.mission ? ' Your previous mission is still available.' : '')
+        + ' Edit the variant configuration and try again.');
+      return;
+    }
     const retained = state.mission ? ' Your previous mission and settings have been preserved.' : '';
     window.alert(error.message + retained + ' Please try again.');
     return;
@@ -212,15 +409,24 @@ function generateMission() {
   renderSheet();
   renderRelatedRules();
   show('generate');
+  if (draft.config.variant) {
+    setVariantNotice();
+    updateVariantText(variantField('variant-publication'), draft.mission.name + ' generated using Variant Mission Setup. Mission Sheet is available.');
+  }
 }
 
 function build() {
   const c = config();
   const draft = {config:c, mission:null, complication:null, effects:[], conditions:[], log:[]};
   const log = (title, text, result, attempt) => draft.log.push({title, text, result, attempt});
-  const pool = c.scale <= 2 ? MISSIONS.slice(0, 6) : MISSIONS;
+  const pool = missionPool(c.scale);
   let m;
-  if (c.selection === 'manual') {
+  if (c.variant) {
+    m = validateMission(pool.find(mission => mission?.name === c.variant.choice));
+    log('Mission selection', 'Variant Mission Setup (p. 213). ' + variantRecord(c.variant) + ' No mission die rolled.',
+      m.name, {kind:'mission', mode:c.selection, tablePage:213, faces:[], mission:m.name, variant:c.variant});
+    log('Participant decisions', variantDuties(m, c.variant).join(' '), 'Maps and home edge');
+  } else if (c.selection === 'manual') {
     m = validateMission(pool.find(x => x.name === c.manual) || pool[0]);
     log('Mission selection','Manual mission selection — no mission die rolled.',m.name,
       {kind:'mission', mode:c.selection, tablePage:213, faces:[], mission:m.name});
@@ -259,8 +465,8 @@ function build() {
   return draft;
 }
 function show(which){document.body.classList.toggle('work-view',which!=='configure');$$('.view').forEach(v=>v.classList.remove('active-view'));$(`#view-${which}`).classList.add('active-view');$$('.step').forEach(s=>s.classList.toggle('active',s.dataset.step===which));window.scrollTo({top:0,behavior:'smooth'})}
-function renderGeneration(){const c=state.config,m=state.mission;$('#generation-summary').innerHTML=`<div class="summary-cell"><small>Mission</small><strong>${m.name}</strong></div><div class="summary-cell"><small>Scale</small><strong>${c.scale} / ${fmt(c.scale*2000)} BV</strong></div><div class="summary-cell"><small>Complications</small><strong>${m.comp[0].toUpperCase()+m.comp.slice(1)}</strong></div><div class="summary-cell"><small>Mode</small><strong>${c.selection==='random'?'Random':'Manual'}</strong></div>`;$('#roll-log').innerHTML=state.log.map((x,i)=>`<article class="roll-card"><div class="roll-num">${String(i+1).padStart(2,'0')}</div><div><h4>${x.title}</h4><p>${x.text}</p></div><div class="roll-result">${x.result}</div></article>`).join('')}
-function decisions(){const m=state.mission,c=state.config;return[...m.decisions,...(c.options.includes('variant-setup')?['Use Variant Mission Setup: lowest-BV force is Defender; Attacker chooses two missions; Defender chooses one; Attacker chooses maps; Defender chooses home edge.']:[]),...(c.options.includes('forced-withdrawal')?['Apply Forced Withdrawal and Crippled rules as written on p. 230.']:[]),...(c.options.includes('enhanced-probes')?['Apply Enhanced Probes only if all players agreed before play.']:[]),...(c.options.includes('unit-vp-control')?['Use Unit Victory Point Control for objective contests.']:[])]}
+function renderGeneration(){const c=state.config,m=state.mission;$('#generation-summary').innerHTML=`<div class="summary-cell"><small>Mission</small><strong>${m.name}</strong></div><div class="summary-cell"><small>Scale</small><strong>${c.scale} / ${fmt(c.scale*2000)} BV</strong></div><div class="summary-cell"><small>Complications</small><strong>${m.comp[0].toUpperCase()+m.comp.slice(1)}</strong></div><div class="summary-cell"><small>Mode</small><strong>${c.variant?'Variant Mission Setup':c.selection==='random'?'Random':'Manual'}</strong></div>`;$('#roll-log').innerHTML=state.log.map((x,i)=>`<article class="roll-card"><div class="roll-num">${String(i+1).padStart(2,'0')}</div><div><h4>${x.title}</h4><p>${x.text}</p></div><div class="roll-result">${x.result}</div></article>`).join('')}
+function decisions(m){const c=state.config;return[...m.decisions,...(c.options.includes('forced-withdrawal')?['Apply Forced Withdrawal and Crippled rules as written on p. 230.']:[]),...(c.options.includes('enhanced-probes')?['Apply Enhanced Probes only if all players agreed before play.']:[]),...(c.options.includes('unit-vp-control')?['Use Unit Victory Point Control for objective contests.']:[])]}
 function renderAcceptedResults({mission, complication, conditions}) {
   const row = (heading, detail) => `<div class="outcome"><strong>${heading}</strong><p>${detail}</p></div>`;
   const accepted = (heading, outcome) => {
@@ -288,7 +494,41 @@ function renderAcceptedResults({mission, complication, conditions}) {
   return rows.join('');
 }
 
-function renderSheet(){const m=state.mission,c=state.config,out=renderAcceptedResults(state),dec=decisions().map(x=>`<li>${x}</li>`).join('');$('#mission-sheet').innerHTML=`<div class="mission-hero"><div class="eyebrow">STANDARD MISSION / ${m.pages}</div><h2>${m.name}</h2><p>${m.setup}</p><div class="mission-meta"><span class="meta-pill">Scale ${c.scale}</span><span class="meta-pill">${fmt(c.scale*2000)} BV / side</span><span class="meta-pill">${m.duration}</span><span class="meta-pill">${c.bfs?'BFS enabled':'BFS off'}</span></div></div><div class="sheet-grid"><article class="sheet-card"><h3>Generated results</h3>${out}<p class="reference">Core Rulebook pp. 213, 229–230; mission-specific rules ${m.refs}.</p></article><article class="sheet-card"><h3>Players still decide</h3><ul>${dec}</ul><p class="reference">Map and objective choices follow pp. 223–224 and the mission entry.</p></article><article class="sheet-card full"><h3>Setup & deployment</h3><div class="outcome"><strong>Setup</strong><p>${m.setup}</p></div><div class="outcome"><strong>Objective counters</strong><p>${m.objectives}</p></div><div class="outcome"><strong>Deployment</strong><p>${m.deployment}</p></div>${m.terrain?`<div class="ambiguity"><strong>Terrain contingency</strong><p>${m.terrain}</p></div>`:''}<p class="reference">Core Rulebook ${m.refs}. Standard setup/deployment: pp. 212–213, 223–224.</p></article><article class="sheet-card full"><h3>Victory conditions</h3><p>${m.victory}</p><p class="reference">Victory conditions and VP procedures: pp. 225–227; mission-specific text: ${m.refs}.</p>${c.options.includes('forced-withdrawal')?'<div class="decision"><strong>Optional rule active</strong><p>Forced Withdrawal is selected. Crippled units and withdrawal scoring use p. 230.</p></div>':''}</article></div>`}
-function syncManualOptions(){const limit=(Number($('#scale').value)||3)<=2?6:12,current=$('#manual-mission').value;$('#manual-mission').innerHTML=MISSIONS.slice(0,limit).map(m=>`<option value="${m.name}">${m.name} · ${m.pages}</option>`).join('');if([...$('#manual-mission').options].some(o=>o.value===current))$('#manual-mission').value=current}
-function init(){syncManualOptions();$('#scale').addEventListener('input',()=>{$('#bv-readout').textContent=fmt(Math.max(1,Number($('#scale').value)||3)*2000)+' BV';syncManualOptions()});$$('input[name="selection"]').forEach(x=>x.addEventListener('change',()=>$('#manual-mission-wrap').classList.toggle('hidden-field',x.value!=='manual'||!x.checked)));$('#bfs').addEventListener('change',e=>$('#bfs-note').classList.toggle('hidden-field',!e.target.checked));$('#generate-btn').addEventListener('click',generateMission);$('#back-config').addEventListener('click',()=>show('configure'));$('#open-sheet').addEventListener('click',()=>show('sheet'));$('#reroll').addEventListener('click',generateMission);$('#sheet-config').addEventListener('click',()=>show('configure'));$('#save-pdf').addEventListener('click',()=>window.openPrintDocument?window.openPrintDocument():window.print());$$('.step').forEach(s=>s.addEventListener('click',()=>{if(s.dataset.step==='configure')show('configure');if(s.dataset.step==='sheet'&&state.mission){renderSheet();renderRelatedRules();show('sheet')}if(s.dataset.step==='generate'&&state.mission){renderGeneration();show('generate')}}))}init();
-function renderRelatedRules(){if(!state.mission||document.querySelector('#related-rules'))return;const c=state.config,m=state.mission,items=[['Force building & BV','Spend up to the Scale allotment per side, including skill upgrades and any selected BFS purchases. BV cannot be exceeded.','pp. 212, 218–219'],['Maps & home edges','Standard Missions assume two mapsheets. The map selector chooses the map(s); the other side chooses a home edge unless the mission says otherwise.','pp. 212–213, 223–224'],['Movement onto the battlefield','Standard deployment uses Initiative, then forces move onto the field from home edges. Mission-specific deployment overrides it.','pp. 213, 223–224'],['Victory Points','After the last turn, total VPs. Objective VP and Unit VP are not normally combined except as a tiebreaker.','pp. 225–227'],['Scanning & probes','Default scanning range is 2 hexes with line of sight. Scanning is a sensor check with +3 TN. Review End Phase timing and eligibility under Scanning (p. 233). Active probes modify range and TN when unaffected by hostile ECM. Where applicable, see general active probes (p. 197), ECM (p. 200), the separate Fog of War probe procedure (p. 230), and minefield detection (p. 156 and v0.2 errata, PDF p. 4).','p. 233'],['Objectives','Control uses non-crippled units within the stated radius. Mobile, Fragile, and Potential variants have additional procedures.','pp. 231–233']];if(c.bfs)items.push(['Battlefield Support','If used, players may convert BV to BSP at 20 BV per 1 BSP, or use the applicable BFS force-building method.','pp. 157, 219']);if(c.options.includes('forced-withdrawal'))items.push(['Forced Withdrawal','Crippled units must retreat under the movement and surrender conditions; Forced Withdrawal also enables Crippled status.','p. 230']);if(c.options.includes('enhanced-probes'))items.push(['Enhanced Probes','A probe can detect hidden units while its unit moves.','p. 231']);if(c.options.includes('unit-vp-control'))items.push(['Unit Victory Point Control','This optional rule changes how ’Mechs contest Assets and non-’Mech units at objectives.','p. 232']);if(c.options.includes('variant-setup'))items.push(['Variant Mission Setup','This optional setup changes Attacker/Defender, mission, map, and home-edge selection order.','p. 213']);if(state.conditions.length)items.push(['Battlefield Conditions','The resolved conditions apply throughout the mission. Use the individual condition rules and printed limitations with the table results above.','pp. 120–121, 227']);if(['Ambush','Steel Rain'].includes(m.name))items.push(['Combat Drop','Dropped ’Mechs follow the mission’s arrival and deployment instructions; Assets cannot Combat Drop.','p. 227']);$('#mission-sheet').insertAdjacentHTML('beforeend',`<article id="related-rules" class="sheet-card full"><h3>Related rules to have open</h3><div class="related-rules">${items.map(x=>`<div class="related-rule"><strong>${x[0]}</strong><p>${x[1]}</p><span>${x[2]}</span></div>`).join('')}</div></article>`)}
+function missionForSheet(mission, variant) {
+  const urban = mission.name === 'Urban Sweep';
+  const steel = mission.name === 'Steel Rain';
+  if (!variant && !urban) return mission;
+  const m = {...mission};
+  if (urban) {
+    m.objectives += ' Where no suitable building is available, place a building counter in the same hex at the same time as the objective.';
+    if (!variant) {
+      m.setup += ' After objective placement, roll off to see who chooses their home edge first.';
+      return m;
+    }
+  }
+  if (steel || urban) {
+    m.setup = variantDuties(m, variant).join(' ');
+    m.decisions = steel ? ['Track the Defender’s Combat Drop arrivals.'] : ['Track scans, intel, objective removal, and collapse penalties.'];
+  }
+  if (m.name === 'Ambush') m.decisions = m.decisions.slice(1);
+  if (m.name === 'Control the Field') m.objectives += ' When alternating placements, the first home-edge chooser places first.';
+  return m;
+}
+
+function variantSheetRecord(mission, variant) {
+  if (!variant) return '';
+  return `<div class="outcome"><strong>Variant Mission Setup</strong><p>${variantRecord(variant)}</p><p>Core Rulebook p. 213.</p></div>
+    <ul>${variantDuties(mission, variant).map(duty => `<li>${duty}</li>`).join('')}</ul>`;
+}
+function renderSheet(){const c=state.config,m=missionForSheet(state.mission,c.variant),out=renderAcceptedResults(state),dec=decisions(m).map(x=>`<li>${x}</li>`).join('');$('#mission-sheet').innerHTML=`<div class="mission-hero"><div class="eyebrow">STANDARD MISSION / ${m.pages}</div><h2>${m.name}</h2><p>${m.setup}</p><div class="mission-meta">${c.variant?'<span class="meta-pill">Variant Mission Setup</span>':''}<span class="meta-pill">Scale ${c.scale}</span><span class="meta-pill">${fmt(c.scale*2000)} BV / side</span><span class="meta-pill">${m.duration}</span><span class="meta-pill">${c.bfs?'BFS enabled':'BFS off'}</span></div></div><div class="sheet-grid"><article class="sheet-card"><h3>Generated results</h3>${out}<p class="reference">Core Rulebook pp. 213, 229–230; mission-specific rules ${m.refs}.</p></article><article class="sheet-card"><h3>Players still decide</h3>${variantSheetRecord(m,c.variant)}<ul>${dec}</ul><p class="reference">Map and objective choices follow pp. 223–224 and the mission entry.</p></article><article class="sheet-card full"><h3>Setup & deployment</h3><div class="outcome"><strong>Setup</strong><p>${m.setup}</p></div><div class="outcome"><strong>Objective counters</strong><p>${m.objectives}</p></div><div class="outcome"><strong>Deployment</strong><p>${m.deployment}</p></div>${m.terrain?`<div class="ambiguity"><strong>Terrain contingency</strong><p>${m.terrain}</p></div>`:''}<p class="reference">Core Rulebook ${m.refs}. Standard setup/deployment: pp. 212–213, 223–224.</p></article><article class="sheet-card full"><h3>Victory conditions</h3><p>${m.victory}</p><p class="reference">Victory conditions and VP procedures: pp. 225–227; mission-specific text: ${m.refs}.</p>${c.options.includes('forced-withdrawal')?'<div class="decision"><strong>Optional rule active</strong><p>Forced Withdrawal is selected. Crippled units and withdrawal scoring use p. 230.</p></div>':''}</article></div>`}
+function syncManualOptions(){const current=$('#manual-mission').value;$('#manual-mission').innerHTML=missionPool(Number($('#scale').value)||3).map(m=>`<option value="${m.name}">${m.name} · ${m.pages}</option>`).join('');if([...$('#manual-mission').options].some(o=>o.value===current))$('#manual-mission').value=current}
+function updateOrdinaryScale() {
+  $('#bv-readout').textContent=fmt(Math.max(1,Number($('#scale').value)||3)*2000)+' BV';
+  syncManualOptions();
+}
+function init(){syncManualOptions();bindVariantSetup();$('#scale').addEventListener('input',()=>{
+  if (variantEnabled() || variantScaleKey !== undefined) updateVariantDraft();
+  if (variantEnabled()) setVariantNotice();
+  else updateOrdinaryScale();
+});$$('input[name="selection"]').forEach(x=>x.addEventListener('change',()=>$('#manual-mission-wrap').classList.toggle('hidden-field',x.value!=='manual'||!x.checked)));$('#bfs').addEventListener('change',e=>$('#bfs-note').classList.toggle('hidden-field',!e.target.checked));$('#generate-btn').addEventListener('click',generateMission);$('#back-config').addEventListener('click',()=>show('configure'));$('#open-sheet').addEventListener('click',()=>show('sheet'));$('#reroll').addEventListener('click',generateMission);$('#sheet-config').addEventListener('click',()=>show('configure'));$('#save-pdf').addEventListener('click',()=>window.openPrintDocument?window.openPrintDocument():window.print());$$('.step').forEach(s=>s.addEventListener('click',()=>{if(s.dataset.step==='configure')show('configure');if(s.dataset.step==='sheet'&&state.mission){renderSheet();renderRelatedRules();show('sheet')}if(s.dataset.step==='generate'&&state.mission){renderGeneration();show('generate')}}))}init();
+function renderRelatedRules(){if(!state.mission||document.querySelector('#related-rules'))return;const c=state.config,m=state.mission,items=[['Force building & BV','Spend up to the Scale allotment per side, including skill upgrades and any selected BFS purchases. BV cannot be exceeded.','pp. 212, 218–219'],['Maps & home edges',c.variant?'Standard Missions assume two mapsheets. Use the published Attacker and Defender duties above.':'Standard Missions assume two mapsheets. The map selector chooses the map(s); the other side chooses a home edge unless the mission says otherwise.','pp. 212–213, 223–224'],['Movement onto the battlefield','Standard deployment uses Initiative, then forces move onto the field from home edges. Mission-specific deployment overrides it.','pp. 213, 223–224'],['Victory Points','After the last turn, total VPs. Objective VP and Unit VP are not normally combined except as a tiebreaker.','pp. 225–227'],['Scanning & probes','Default scanning range is 2 hexes with line of sight. Scanning is a sensor check with +3 TN. Review End Phase timing and eligibility under Scanning (p. 233). Active probes modify range and TN when unaffected by hostile ECM. Where applicable, see general active probes (p. 197), ECM (p. 200), the separate Fog of War probe procedure (p. 230), and minefield detection (p. 156 and v0.2 errata, PDF p. 4).','p. 233'],['Objectives','Control uses non-crippled units within the stated radius. Mobile, Fragile, and Potential variants have additional procedures.','pp. 231–233']];if(c.bfs)items.push(['Battlefield Support','If used, players may convert BV to BSP at 20 BV per 1 BSP, or use the applicable BFS force-building method.','pp. 157, 219']);if(c.options.includes('forced-withdrawal'))items.push(['Forced Withdrawal','Crippled units must retreat under the movement and surrender conditions; Forced Withdrawal also enables Crippled status.','p. 230']);if(c.options.includes('enhanced-probes'))items.push(['Enhanced Probes','A probe can detect hidden units while its unit moves.','p. 231']);if(c.options.includes('unit-vp-control'))items.push(['Unit Victory Point Control','This optional rule changes how ’Mechs contest Assets and non-’Mech units at objectives.','p. 232']);if(c.variant)items.push(['Variant Mission Setup','Use the published participant assignments and mission-specific setup sequence above.','p. 213']);if(state.conditions.length)items.push(['Battlefield Conditions','The resolved conditions apply throughout the mission. Use the individual condition rules and printed limitations with the table results above.','pp. 120–121, 227']);if(['Ambush','Steel Rain'].includes(m.name))items.push(['Combat Drop','Dropped ’Mechs follow the mission’s arrival and deployment instructions; Assets cannot Combat Drop.','p. 227']);$('#mission-sheet').insertAdjacentHTML('beforeend',`<article id="related-rules" class="sheet-card full"><h3>Related rules to have open</h3><div class="related-rules">${items.map(x=>`<div class="related-rule"><strong>${x[0]}</strong><p>${x[1]}</p><span>${x[2]}</span></div>`).join('')}</div></article>`)}
