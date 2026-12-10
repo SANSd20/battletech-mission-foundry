@@ -20,6 +20,22 @@ function harness(source=app){
   context.recordRender=kind=>renders.push(kind);
   return {context,element,alerts,renders,set(scale,mode='random',manual=''){element('#scale').value=String(scale);element('input[name="selection"]:checked').value=mode;element('#manual-mission').value=manual},roll(...values){dice.splice(0,dice.length,...values);rollCount=0},get rolls(){return rollCount},click(selector='#generate-btn'){element(selector).handlers.click()},get state(){return vm.runInContext('state',context)},get view(){return vm.runInContext('currentView',context)}};
 }
+function assertGenerationError(run, replacing) {
+  const notice = run.element('#variant-action-error');
+  assert.equal(notice.hidden, false);
+  const prefix = replacing ? 'Replacement mission' : 'Mission';
+  const retained = replacing ? ' Your previous mission and settings have been preserved.' : '';
+  assert.equal(notice.textContent,
+    `${prefix} could not be generated. Unable to select a valid mission.${retained} Please try again.`);
+  assert.equal(run.alerts.length, 0);
+}
+
+function assertNoticeCleared(run) {
+  const notice = run.element('#variant-action-error');
+  assert.equal(notice.hidden, true);
+  assert.equal(notice.textContent, '');
+}
+
 const h=harness();
 assert.deepEqual(Array.from(vm.runInContext('MISSIONS.map(m=>m.name)',h.context)),published);
 let high=0,low=0,manual=0;
@@ -58,14 +74,22 @@ h.set(3,'manual','Objective Raid');h.roll();h.click('#reroll');assert.equal(h.st
 for(const button of ['#generate-btn','#reroll']){
   h.set(3);h.roll(1,1);h.click();const before=h.state,log=JSON.stringify(before.log),renderCount=h.renders.length;
   vm.runInContext("currentView='sheet';var removedMission=MISSIONS[6];MISSIONS[6]=undefined",h.context);
+  const publication = h.element('#variant-publication').textContent;
   h.set(20);h.roll(4,1);h.click(button);
-  assert.equal(h.alerts.length,button==='#generate-btn'?1:2);assert.match(h.alerts.at(-1),/Unable to select a valid mission/);
+  assertGenerationError(h, true);
+  assert.equal(h.element('#variant-publication').textContent, publication);
   assert.equal(h.state,before);assert.equal(JSON.stringify(h.state.log),log);assert.equal(h.element('#scale').value,'20');
   assert.equal(h.view,'sheet');assert.equal(h.renders.length,renderCount);assert.equal(h.rolls,2);
   vm.runInContext('MISSIONS[6]=removedMission',h.context);h.roll(4,1);h.click(button);assert.equal(h.state.mission.name,'Control the Field');assert.equal(h.view,'generate');
+  assertNoticeCleared(h);
 }
-const fresh=harness();fresh.set(3);vm.runInContext('MISSIONS[6]=undefined',fresh.context);fresh.roll(4,1);fresh.click();
-assert.equal(fresh.state.mission,null);assert.equal(fresh.state.config,null);assert.equal(fresh.state.log.length,0);assert.equal(fresh.view,'configure');assert.equal(fresh.renders.length,0);assert.equal(fresh.alerts.length,1);
+const fresh=harness();fresh.set(3);vm.runInContext('var removedMission=MISSIONS[6];MISSIONS[6]=undefined',fresh.context);fresh.roll(4,1);fresh.click();
+assert.equal(fresh.state.mission,null);assert.equal(fresh.state.config,null);assert.equal(fresh.state.log.length,0);assert.equal(fresh.view,'configure');assert.equal(fresh.renders.length,0);assertGenerationError(fresh, false);
+assert.equal(fresh.element('#variant-publication').textContent ?? '', '');
+vm.runInContext('MISSIONS[6]=removedMission',fresh.context);
+fresh.roll(4,1);fresh.click();
+assert.equal(fresh.state.mission.name,'Control the Field');
+assertNoticeCleared(fresh);
 // Mutation check: the same executable oracle must reject the original defective lookup.
 const originalLookup=app.replace('(a <= 3 ? 0 : 6) + (b - 1)','(a-1)*6+b-1');
 assert.notEqual(originalLookup,app);

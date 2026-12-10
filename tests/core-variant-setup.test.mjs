@@ -4,6 +4,14 @@ import test, {after} from 'node:test';
 import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+
+// The empty alert container stays mounted while its child notice is hidden.
+assert.match(html, /<div role="alert" aria-atomic="true">\s*<p id="variant-action-error"[^>]* hidden><\/p>\s*<\/div>/);
+assert.equal((html.match(/id="variant-action-error"/g) ?? []).length, 1);
+assert.match(html, /<p id="variant-publication"[^>]* role="status"><\/p>/);
+assert.equal((html.match(/id="variant-publication"/g) ?? []).length, 1);
+
 const evidence = {};
 after(() => {
   if (process.env.CR001_C4_EVIDENCE_PATH) fs.writeFileSync(
@@ -430,6 +438,24 @@ test('Variant Scale failures retain drafts and publication. Battlefield Support 
   evidence['supplement-scale-bfs']={shared:true,validation:true,used:0};
 });
 
+function assertComplicationNotice(run, replacing) {
+  const notice = run.field('variant-action-error');
+  assert.equal(notice.hidden, false);
+  const prefix = replacing ? 'Replacement mission' : 'Mission';
+  const retained = replacing ? ' Your previous mission and settings have been preserved.' : '';
+  assert.equal(notice.textContent,
+    `${prefix} could not be generated. A valid primary complication could not be rolled after 21 attempts.${retained} Please try again.`);
+  assert.equal(run.alerts.length, 0);
+  return notice.textContent;
+}
+
+function assertGenerationNoticeCleared(run) {
+  const notice = run.field('variant-action-error');
+  assert.equal(notice.hidden, true);
+  assert.equal(notice.textContent, '');
+  assert.equal(run.alerts.length, 0);
+}
+
 test('Variant first-run and existing-result generation failure preserve draft, state, content and active view',()=>{
   for(const priorExists of [false,true]){
     const run=app();
@@ -440,20 +466,20 @@ test('Variant first-run and existing-result generation failure preserve draft, s
     assert.equal(run.generate(failure,priorExists?'reroll':'generate-btn'),42);
     intact(run,before);
     assert.deepEqual(run.draft,form);
-    assert.match(run.alerts[0],/primary complication.*21 attempts.*Please try again/);
-    assert.equal(run.alerts[0].includes('Your previous mission'),priorExists);
+    const failureNotice = assertComplicationNotice(run, priorExists);
     if(!priorExists) {
       run.nav('generate');run.nav('sheet');intact(run,before);
     }
     const retry=[2,2,4,3,4,4,5,2];
     assert.equal(run.generate(retry,priorExists?'reroll':'generate-btn'),retry.length);
+    assertGenerationNoticeCleared(run);
     assert.equal(run.view,'generate');
     assert.equal(run.snapshot.log[0].attempt.mode,'variant');
     assert.equal(run.snapshot.log[0].attempt.faces.length,0);
     assert.equal(run.snapshot.conditions[0].label,'Gravity 0.8 G');
     assert.doesNotMatch(run.log,/Rejected|Random Duration/);
     evidence[priorExists?'supplement-existing-rollback':'supplement-fresh-rollback']={
-      failure,priorExists,view:before.view,retainedDraft:form,retry,publication:run.snapshot,alerts:run.alerts,
+      failure,priorExists,view:before.view,retainedDraft:form,retry,publication:run.snapshot,notice:failureNotice,
     };
   }
 });
@@ -578,13 +604,13 @@ test('C5-N01 expected generation errors retain status until successful retry',()
     intact(run,prior);
     assert.deepEqual(run.draft,form);
     assert.equal(publicationStatus(run),expected);
-    assert.match(run.alerts[0],/primary complication.*21 attempts.*Please try again/);
-    assert.equal(run.alerts[0].includes('Your previous mission'),hasPrior);
+    const failureNotice = assertComplicationNotice(run, hasPrior);
     const suffix=hasPrior?'existing':'first';
-    statusEvidence['failure-'+suffix]={status:publicationStatus(run),view:run.view,dice:failure,used:failure.length,alert:run.alerts[0]};
+    statusEvidence['failure-'+suffix]={status:publicationStatus(run),view:run.view,dice:failure,used:failure.length,notice:failureNotice};
     const retry=[2,2,4,3,4,4,5,2];
     const beforeRetry=run.draws;
     assert.equal(run.generate(retry,button),retry.length);
+    assertGenerationNoticeCleared(run);
     assert.equal(run.draws-beforeRetry,retry.length);
     assert.equal(run.view,'generate');
     assert.equal(run.snapshot.mission.name,'Annihilation');

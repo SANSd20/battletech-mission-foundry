@@ -173,6 +173,8 @@ function verifySuccess(name, {mission, scale = 3, mode = 'manual', dice, used, e
   app.form(mission, scale, mode);
   assert.equal(app.click('#generate-btn', dice), used);
   assert.equal(app.alerts.length, 0);
+  assert.equal(app.node('#variant-action-error').hidden, true);
+  assert.equal(app.node('#variant-action-error').textContent, '');
   assert.equal(app.view, 'generate');
   const snapshot = app.snap();
   assert.equal(snapshot.mission.name, mission);
@@ -250,6 +252,7 @@ function verifyExhaustion(name, {mission, scale = 3, dice, used, expected, trigg
   const view = app.view;
   const sheet = app.sheet;
   const log = app.generated;
+  const publication = app.node('#variant-publication').textContent;
   const action = view === 'sheet' ? '#reroll' : '#generate-btn';
   assert.equal(app.click(action, dice), used);
   assert.strictEqual(app.getState(), before);
@@ -260,13 +263,20 @@ function verifyExhaustion(name, {mission, scale = 3, dice, used, expected, trigg
   assert.equal(app.node('#manual-mission').value, mission);
   assert.equal(app.node('#scale').value, String(scale));
   assert.equal(app.node('#bfs').checked, false);
-  assert.equal(app.alerts.length, 1);
+  assert.equal(app.alerts.length, 0);
+  const notice = app.node('#variant-action-error');
+  assert.equal(notice.hidden, false);
+  assert.equal(app.node('#variant-publication').textContent, publication);
+  const failureNotice = notice.textContent;
+  assert.ok(failureNotice.startsWith(prior
+    ? 'Replacement mission could not be generated. '
+    : 'Mission could not be generated. '));
   const failure = environmentOrigin
     ? environmentOrigin + ' Battlefield Conditions slot 2'
     : (trigger === null ? 'primary' : 'additional') + ' complication';
-  assert.match(app.alerts[0], new RegExp('valid ' + failure + '.*21 attempts'));
-  assert.equal(app.alerts[0].includes('previous mission'), Boolean(prior));
-  assert.match(app.alerts[0], /Please try again/);
+  assert.match(notice.textContent, new RegExp('valid ' + failure + '.*21 attempts'));
+  assert.equal(notice.textContent.includes('previous mission'), Boolean(prior));
+  assert.match(notice.textContent, /Please try again/);
   if (!prior) {
     app.step('generate');
     app.step('sheet');
@@ -293,7 +303,7 @@ function verifyExhaustion(name, {mission, scale = 3, dice, used, expected, trigg
       && a.replacement === index && a.total === 2 && a.disposition === 'rejected'));
     assert.ok(diagnostic.log.every(row => row.attempt?.kind !== 'severity'));
   }
-  evidence[idFor(name)] = {used, attempts, log:diagnostic.log, alert:app.alerts[0],
+  evidence[idFor(name)] = {used, attempts, log:diagnostic.log, notice:failureNotice,
     publication:{before:before.mission?.name ?? null, after:app.snap().mission?.name ?? null, unchanged:true, view, retainedDraft:{mission,scale}, retainedConditions:before.conditions}};
 }
 
@@ -321,12 +331,18 @@ test(idFor('GUARD-RETRY'), () => {
   assert.equal(app.view, 'configure');
   assert.equal(app.snap().log.length, 0);
   assert.equal(app.node('#manual-mission').value, 'Ambush');
+  const notice = app.node('#variant-action-error');
+  assert.equal(notice.hidden, false);
+  assert.equal(notice.textContent,
+    'Mission could not be generated. A valid primary complication could not be rolled after 21 attempts. Please try again.');
   assert.equal(app.click('#generate-btn', [4,2]), 2);
+  assert.equal(notice.hidden, true);
+  assert.equal(notice.textContent, '');
   const result = app.snap();
   const attempts = checkRecords(result.log, [4,2], [['primary',4,'duration'],['primary',2,null]], null);
   assert.equal(result.config.scale, 1);
   assert.equal(app.view, 'generate');
-  assert.equal(app.alerts.length, 1);
+  assert.equal(app.alerts.length, 0);
   assert.doesNotMatch(app.sheet, /Random Duration/);
   evidence[idFor('GUARD-RETRY')] = {used:2, attempts, accepted:result.complication, log:result.log,
     publication:{mission:result.mission.name, scale:result.config.scale, view:app.view, failedDraftRetained:true}};
@@ -360,5 +376,7 @@ test('Unexpected errors propagate without replacing the previous state', () => {
   assert.throws(() => app.click('#generate-btn', [2]), /Unexpected extra die draw/);
   assert.strictEqual(app.getState(), prior);
   assert.equal(app.alerts.length, 0);
+  assert.equal(app.node('#variant-action-error').hidden, true);
+  assert.equal(app.node('#variant-action-error').textContent, '');
   assert.equal(app.view, 'generate');
 });

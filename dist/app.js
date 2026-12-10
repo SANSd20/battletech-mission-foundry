@@ -143,6 +143,10 @@ function variantOptions(select, options, placeholder) {
 }
 
 function renderVariant(plan) {
+  updateVariantText(variantField('variant-eligible-summary'), plan.cap === null
+    ? 'Set a valid Scale to see eligible missions.'
+    : `Scale ${variantField('scale').value} · ${plan.eligible.length} choices`);
+  updateVariantText(variantField('variant-eligible-list'), plan.eligible.join(', '));
   variantField('variant-role-row').hidden = !plan.equal;
   updateVariantText(variantField('variant-roles'), plan.attacker
     ? `Participant ${plan.attacker} is the Attacker. Participant ${plan.defender} is the Defender. `
@@ -196,14 +200,15 @@ function bindVariantSetup() {
     variantField('ordinary-mission-selection').hidden = enabled;
     variantField('variant-agreement-row').hidden = !enabled;
     variantField('variant-workflow').hidden = !enabled;
+    variantField('variant-eligible').hidden = !enabled;
     if (enabled) {
       variantField('scale').setAttribute('aria-required', 'true');
-      variantField('scale').setAttribute('aria-describedby', 'scale-error');
+      variantField('scale').setAttribute('aria-describedby', 'scale-help scale-error');
       updateVariantDraft();
     } else {
       variantFieldError('scale');
       variantField('scale').removeAttribute('aria-required');
-      variantField('scale').removeAttribute('aria-describedby');
+      variantField('scale').setAttribute('aria-describedby', 'scale-help');
       variantField('variant-generate-help').hidden = true;
       for (const id of ['generate-btn', 'reroll']) variantField(id).removeAttribute('aria-disabled');
       updateOrdinaryScale();
@@ -400,7 +405,8 @@ function generateMission() {
       return;
     }
     const retained = state.mission ? ' Your previous mission and settings have been preserved.' : '';
-    window.alert(error.message + retained + ' Please try again.');
+    const prefix = state.mission ? 'Replacement mission could not be generated. ' : 'Mission could not be generated. ';
+    setVariantNotice(prefix + error.message + retained + ' Please try again.');
     return;
   }
 
@@ -409,7 +415,7 @@ function generateMission() {
   renderSheet();
   renderRelatedRules();
   show('generate');
-  if (draft.config.variant) setVariantNotice();
+  setVariantNotice();
   const setup = draft.config.variant ? ' using Variant Mission Setup' : '';
   updateVariantText(variantField('variant-publication'),
     `${draft.mission.name} generated${setup}. Mission Sheet is available.`);
@@ -464,8 +470,49 @@ function build() {
   if (m.name === 'General Melee') log('Automatic mission effect', GENERAL_MELEE_FOG.text + ' ' + GENERAL_MELEE_FOG.reference, GENERAL_MELEE_FOG.label);
   return draft;
 }
-function show(which){document.body.classList.toggle('work-view',which!=='configure');$$('.view').forEach(v=>v.classList.remove('active-view'));$(`#view-${which}`).classList.add('active-view');$$('.step').forEach(s=>s.classList.toggle('active',s.dataset.step===which));window.scrollTo({top:0,behavior:'smooth'})}
-function renderGeneration(){const c=state.config,m=state.mission;$('#generation-summary').innerHTML=`<div class="summary-cell"><small>Mission</small><strong>${m.name}</strong></div><div class="summary-cell"><small>Scale</small><strong>${c.scale} / ${fmt(c.scale*2000)} BV</strong></div><div class="summary-cell"><small>Complications</small><strong>${m.comp[0].toUpperCase()+m.comp.slice(1)}</strong></div><div class="summary-cell"><small>Mode</small><strong>${c.variant?'Variant Mission Setup':c.selection==='random'?'Random':'Manual'}</strong></div>`;$('#roll-log').innerHTML=state.log.map((x,i)=>`<article class="roll-card"><div class="roll-num">${String(i+1).padStart(2,'0')}</div><div><h4>${x.title}</h4><p>${x.text}</p></div><div class="roll-result">${x.result}</div></article>`).join('')}
+function show(which) {
+  document.body.classList.toggle('work-view', which !== 'configure');
+  $$('.view').forEach(view => view.classList.remove('active-view'));
+  $(`#view-${which}`).classList.add('active-view');
+
+  $$('.step').forEach(step => {
+    const current = step.dataset.step === which;
+    step.classList.toggle('active', current);
+    step.disabled = step.dataset.step !== 'configure' && !state.mission;
+    step.ariaCurrent = current ? 'step' : null;
+  });
+
+  const heading = which === 'sheet' ? $('#mission-sheet .mission-hero h2') : $(`#${which}-heading`);
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus?.({preventScroll:true});
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function renderGeneration() {
+  const {config, mission, log} = state;
+  const {variant, scale, selection, bfs} = config;
+  const mode = variant ? 'Variant Mission Setup' : selection === 'random' ? 'Random' : 'Manual';
+  const summary = [
+    ['Mission', mission.name],
+    ['Scale', `${scale} / ${fmt(scale * 2000)} BV`],
+    ['Complications', mission.comp[0].toUpperCase() + mission.comp.slice(1)],
+    ['Mode', mode],
+  ];
+  $('#generation-summary').innerHTML = summary.map(([label, value]) =>
+    `<div class="summary-cell"><dt>${label}</dt><dd><strong>${value}</strong></dd></div>`).join('');
+  $('#roll-log').innerHTML = log.map(({title, text, result}, index) =>
+    `<li class="roll-card"><span class="roll-num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
+      <div><h4>${title}</h4><p class="roll-result">${result}</p><p>${text}</p></div></li>`).join('');
+  $('#accepted-lookups').innerHTML = renderAcceptedResults(state);
+
+  const playerDecisions = decisions(missionForSheet(mission, variant));
+  if (variant) playerDecisions.unshift(...variantDuties(mission, variant));
+  if (bfs) playerDecisions.push('Battlefield Support is enabled. Apply the Core Rulebook guidance for allocating and selecting Assets.');
+  $('#generate-decisions').innerHTML = playerDecisions.map(decision => `<li>${decision}</li>`).join('');
+  $('#generate-source').textContent = `Printed ${mission.pages}. Mission-specific rules: ${mission.refs}.`;
+}
+
 function decisions(m){const c=state.config;return[...m.decisions,...(c.options.includes('forced-withdrawal')?['Apply Forced Withdrawal and Crippled rules as written on p. 230.']:[]),...(c.options.includes('enhanced-probes')?['Apply Enhanced Probes only if all players agreed before play.']:[]),...(c.options.includes('unit-vp-control')?['Use Unit Victory Point Control for objective contests.']:[])]}
 function renderAcceptedResults({mission, complication, conditions}) {
   const row = (heading, detail) => `<div class="outcome"><strong>${heading}</strong><p>${detail}</p></div>`;
@@ -520,15 +567,71 @@ function variantSheetRecord(mission, variant) {
   return `<div class="outcome"><strong>Variant Mission Setup</strong><p>${variantRecord(variant)}</p><p>Core Rulebook p. 213.</p></div>
     <ul>${variantDuties(mission, variant).map(duty => `<li>${duty}</li>`).join('')}</ul>`;
 }
-function renderSheet(){const c=state.config,m=missionForSheet(state.mission,c.variant),out=renderAcceptedResults(state),dec=decisions(m).map(x=>`<li>${x}</li>`).join('');$('#mission-sheet').innerHTML=`<div class="mission-hero"><div class="eyebrow">STANDARD MISSION / ${m.pages}</div><h2>${m.name}</h2><p>${m.setup}</p><div class="mission-meta">${c.variant?'<span class="meta-pill">Variant Mission Setup</span>':''}<span class="meta-pill">Scale ${c.scale}</span><span class="meta-pill">${fmt(c.scale*2000)} BV / side</span><span class="meta-pill">${m.duration}</span><span class="meta-pill">${c.bfs?'BFS enabled':'BFS off'}</span></div></div><div class="sheet-grid"><article class="sheet-card"><h3>Generated results</h3>${out}<p class="reference">Core Rulebook pp. 213, 229–230; mission-specific rules ${m.refs}.</p></article><article class="sheet-card"><h3>Players still decide</h3>${variantSheetRecord(m,c.variant)}<ul>${dec}</ul><p class="reference">Map and objective choices follow pp. 223–224 and the mission entry.</p></article><article class="sheet-card full"><h3>Setup & deployment</h3><div class="outcome"><strong>Setup</strong><p>${m.setup}</p></div><div class="outcome"><strong>Objective counters</strong><p>${m.objectives}</p></div><div class="outcome"><strong>Deployment</strong><p>${m.deployment}</p></div>${m.terrain?`<div class="ambiguity"><strong>Terrain contingency</strong><p>${m.terrain}</p></div>`:''}<p class="reference">Core Rulebook ${m.refs}. Standard setup/deployment: pp. 212–213, 223–224.</p></article><article class="sheet-card full"><h3>Victory conditions</h3><p>${m.victory}</p><p class="reference">Victory conditions and VP procedures: pp. 225–227; mission-specific text: ${m.refs}.</p>${c.options.includes('forced-withdrawal')?'<div class="decision"><strong>Optional rule active</strong><p>Forced Withdrawal is selected. Crippled units and withdrawal scoring use p. 230.</p></div>':''}</article></div>`}
+function renderSheet(){const c=state.config,m=missionForSheet(state.mission,c.variant),out=renderAcceptedResults(state),dec=decisions(m).map(x=>`<li>${x}</li>`).join('');$('#mission-sheet').innerHTML=`<div class="mission-hero"><div class="eyebrow">STANDARD MISSION / ${m.pages}</div><h2>${m.name}</h2><p>${m.setup}</p><div class="mission-meta">${c.variant?'<span class="meta-pill">Variant Mission Setup</span>':''}<span class="meta-pill">Scale ${c.scale}</span><span class="meta-pill">${fmt(c.scale*2000)} BV / side</span><span class="meta-pill">${m.duration}</span><span class="meta-pill">${c.bfs?'BFS enabled':'BFS off'}</span></div></div><div class="sheet-grid"><article class="sheet-card" data-sheet-region="results"><h3>Generated results</h3>${out}<p class="reference">Core Rulebook pp. 213, 229–230; mission-specific rules ${m.refs}.</p></article><article class="sheet-card" data-sheet-region="decisions"><h3>Players still decide</h3>${variantSheetRecord(m,c.variant)}<ul>${dec}</ul><p class="reference">Map and objective choices follow pp. 223–224 and the mission entry.</p></article><article class="sheet-card full" data-sheet-region="setup"><h3>Setup & deployment</h3><div class="outcome"><strong>Setup</strong><p>${m.setup}</p></div><div class="outcome"><strong>Objective counters</strong><p>${m.objectives}</p></div><div class="outcome"><strong>Deployment</strong><p>${m.deployment}</p></div>${m.terrain?`<div class="ambiguity"><strong>Terrain contingency</strong><p>${m.terrain}</p></div>`:''}<p class="reference">Core Rulebook ${m.refs}. Standard setup/deployment: pp. 212–213, 223–224.</p></article><article class="sheet-card full" data-sheet-region="victory"><h3>Victory conditions</h3><p>${m.victory}</p><p class="reference">Victory conditions and VP procedures: pp. 225–227; mission-specific text: ${m.refs}.</p>${c.options.includes('forced-withdrawal')?'<div class="decision"><strong>Optional rule active</strong><p>Forced Withdrawal is selected. Crippled units and withdrawal scoring use p. 230.</p></div>':''}</article></div>
+<div class="sheet-screen-stack" data-sheet-region="support" hidden>
+<article class="sheet-screen-card">
+  <h3>Optional rules selected</h3>
+  <ul>
+    ${c.options.includes('forced-withdrawal') ? '<li>Forced Withdrawal · p. 230</li>' : ''}
+    ${c.options.includes('enhanced-probes') ? '<li>Enhanced Probes · p. 231</li>' : ''}
+    ${c.options.includes('unit-vp-control') ? '<li>Unit Victory Point Control · p. 232</li>' : ''}
+    ${c.variant ? '<li>Variant Mission Setup · p. 213</li>' : ''}
+    ${!c.options.length && !c.variant ? '<li>No optional rules selected.</li>' : ''}
+  </ul>
+</article>
+<article class="sheet-screen-card">
+  <h3>Battlefield Support</h3>
+  <p>${c.bfs ? 'If used, players may convert BV to BSP at 20 BV per 1 BSP, or use the applicable BFS force-building method.' : 'Battlefield Support is off for this mission.'}</p>
+  ${c.bfs ? '<p class="reference">Core Rulebook pp. 157, 219.</p>' : ''}
+</article>
+</div>
+<article class="sheet-screen-card" data-sheet-region="source" hidden>
+  <h3>Printed source</h3>
+  <p>BattleTech Core Rulebook</p>
+  <p class="reference">Printed ${m.refs}. Page labels identify printed pages.</p>
+</article>
+<article class="sheet-screen-card" data-sheet-region="settings" hidden>
+  <h3>Mission and settings</h3>
+  <p>Edit configuration keeps the current mission in memory. Generate again uses the current form settings. Reloading or opening Hot Spots clears the result.</p>
+</article>`}
 function syncManualOptions(){const current=$('#manual-mission').value;$('#manual-mission').innerHTML=missionPool(Number($('#scale').value)||3).map(m=>`<option value="${m.name}">${m.name} · ${m.pages}</option>`).join('');if([...$('#manual-mission').options].some(o=>o.value===current))$('#manual-mission').value=current}
 function updateOrdinaryScale() {
   $('#bv-readout').textContent=fmt(Math.max(1,Number($('#scale').value)||3)*2000)+' BV';
   syncManualOptions();
 }
-function init(){syncManualOptions();bindVariantSetup();$('#scale').addEventListener('input',()=>{
+function bindScaleStepper(scale) {
+  const buttons = $$('[data-scale-step]');
+  const refresh = () => {
+    const value = scale.valueAsNumber;
+    buttons.forEach(button => {
+      button.disabled = Number(button.dataset.scaleStep) < 0
+        ? value <= Number(scale.min)
+        : value >= Number(scale.max);
+    });
+  };
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    const previous = scale.value;
+    try {
+      if (Number(button.dataset.scaleStep) < 0) scale.stepDown();
+      else scale.stepUp();
+    } catch (error) {
+      if (error.name !== 'InvalidStateError') throw error;
+      return;
+    }
+    if (scale.value === previous) return;
+    scale.dispatchEvent(new Event('input', {bubbles:true}));
+    scale.dispatchEvent(new Event('change', {bubbles:true}));
+    if (button.disabled) scale.focus();
+  }));
+  refresh();
+  return refresh;
+}
+
+function init(){syncManualOptions();bindVariantSetup();const refreshScaleButtons = bindScaleStepper($('#scale'));$('#scale').addEventListener('input',()=>{
+  refreshScaleButtons();
   if (variantEnabled() || variantScaleKey !== undefined) updateVariantDraft();
   if (variantEnabled()) setVariantNotice();
   else updateOrdinaryScale();
 });$$('input[name="selection"]').forEach(x=>x.addEventListener('change',()=>$('#manual-mission-wrap').classList.toggle('hidden-field',x.value!=='manual'||!x.checked)));$('#bfs').addEventListener('change',e=>$('#bfs-note').classList.toggle('hidden-field',!e.target.checked));$('#generate-btn').addEventListener('click',generateMission);$('#back-config').addEventListener('click',()=>show('configure'));$('#open-sheet').addEventListener('click',()=>show('sheet'));$('#reroll').addEventListener('click',generateMission);$('#sheet-config').addEventListener('click',()=>show('configure'));$('#save-pdf').addEventListener('click',()=>window.openPrintDocument?window.openPrintDocument():window.print());$$('.step').forEach(s=>s.addEventListener('click',()=>{if(s.dataset.step==='configure')show('configure');if(s.dataset.step==='sheet'&&state.mission){renderSheet();renderRelatedRules();show('sheet')}if(s.dataset.step==='generate'&&state.mission){renderGeneration();show('generate')}}))}init();
-function renderRelatedRules(){if(!state.mission||document.querySelector('#related-rules'))return;const c=state.config,m=state.mission,items=[['Force building & BV','Spend up to the Scale allotment per side, including skill upgrades and any selected BFS purchases. BV cannot be exceeded.','pp. 212, 218–219'],['Maps & home edges',c.variant?'Standard Missions assume two mapsheets. Use the published Attacker and Defender duties above.':'Standard Missions assume two mapsheets. The map selector chooses the map(s); the other side chooses a home edge unless the mission says otherwise.','pp. 212–213, 223–224'],['Movement onto the battlefield','Standard deployment uses Initiative, then forces move onto the field from home edges. Mission-specific deployment overrides it.','pp. 213, 223–224'],['Victory Points','After the last turn, total VPs. Objective VP and Unit VP are not normally combined except as a tiebreaker.','pp. 225–227'],['Scanning & probes','Default scanning range is 2 hexes with line of sight. Scanning is a sensor check with +3 TN. Review End Phase timing and eligibility under Scanning (p. 233). Active probes modify range and TN when unaffected by hostile ECM. Where applicable, see general active probes (p. 197), ECM (p. 200), the separate Fog of War probe procedure (p. 230), and minefield detection (p. 156 and v0.2 errata, PDF p. 4).','p. 233'],['Objectives','Control uses non-crippled units within the stated radius. Mobile, Fragile, and Potential variants have additional procedures.','pp. 231–233']];if(c.bfs)items.push(['Battlefield Support','If used, players may convert BV to BSP at 20 BV per 1 BSP, or use the applicable BFS force-building method.','pp. 157, 219']);if(c.options.includes('forced-withdrawal'))items.push(['Forced Withdrawal','Crippled units must retreat under the movement and surrender conditions; Forced Withdrawal also enables Crippled status.','p. 230']);if(c.options.includes('enhanced-probes'))items.push(['Enhanced Probes','A probe can detect hidden units while its unit moves.','p. 231']);if(c.options.includes('unit-vp-control'))items.push(['Unit Victory Point Control','This optional rule changes how ’Mechs contest Assets and non-’Mech units at objectives.','p. 232']);if(c.variant)items.push(['Variant Mission Setup','Use the published participant assignments and mission-specific setup sequence above.','p. 213']);if(state.conditions.length)items.push(['Battlefield Conditions','The resolved conditions apply throughout the mission. Use the individual condition rules and printed limitations with the table results above.','pp. 120–121, 227']);if(['Ambush','Steel Rain'].includes(m.name))items.push(['Combat Drop','Dropped ’Mechs follow the mission’s arrival and deployment instructions; Assets cannot Combat Drop.','p. 227']);$('#mission-sheet').insertAdjacentHTML('beforeend',`<article id="related-rules" class="sheet-card full"><h3>Related rules to have open</h3><div class="related-rules">${items.map(x=>`<div class="related-rule"><strong>${x[0]}</strong><p>${x[1]}</p><span>${x[2]}</span></div>`).join('')}</div></article>`)}
+function renderRelatedRules(){if(!state.mission||document.querySelector('#related-rules'))return;const c=state.config,m=state.mission,items=[['Force building & BV','Spend up to the Scale allotment per side, including skill upgrades and any selected BFS purchases. BV cannot be exceeded.','pp. 212, 218–219'],['Maps & home edges',c.variant?'Standard Missions assume two mapsheets. Use the published Attacker and Defender duties above.':'Standard Missions assume two mapsheets. The map selector chooses the map(s); the other side chooses a home edge unless the mission says otherwise.','pp. 212–213, 223–224'],['Movement onto the battlefield','Standard deployment uses Initiative, then forces move onto the field from home edges. Mission-specific deployment overrides it.','pp. 213, 223–224'],['Victory Points','After the last turn, total VPs. Objective VP and Unit VP are not normally combined except as a tiebreaker.','pp. 225–227'],['Scanning & probes','Default scanning range is 2 hexes with line of sight. Scanning is a sensor check with +3 TN. Review End Phase timing and eligibility under Scanning (p. 233). Active probes modify range and TN when unaffected by hostile ECM. Where applicable, see general active probes (p. 197), ECM (p. 200), the separate Fog of War probe procedure (p. 230), and minefield detection (p. 156 and v0.2 errata, PDF p. 4).','p. 233'],['Objectives','Control uses non-crippled units within the stated radius. Mobile, Fragile, and Potential variants have additional procedures.','pp. 231–233']];if(c.bfs)items.push(['Battlefield Support','If used, players may convert BV to BSP at 20 BV per 1 BSP, or use the applicable BFS force-building method.','pp. 157, 219']);if(c.options.includes('forced-withdrawal'))items.push(['Forced Withdrawal','Crippled units must retreat under the movement and surrender conditions; Forced Withdrawal also enables Crippled status.','p. 230']);if(c.options.includes('enhanced-probes'))items.push(['Enhanced Probes','A probe can detect hidden units while its unit moves.','p. 231']);if(c.options.includes('unit-vp-control'))items.push(['Unit Victory Point Control','This optional rule changes how ’Mechs contest Assets and non-’Mech units at objectives.','p. 232']);if(c.variant)items.push(['Variant Mission Setup','Use the published participant assignments and mission-specific setup sequence above.','p. 213']);if(state.conditions.length)items.push(['Battlefield Conditions','The resolved conditions apply throughout the mission. Use the individual condition rules and printed limitations with the table results above.','pp. 120–121, 227']);if(['Ambush','Steel Rain'].includes(m.name))items.push(['Combat Drop','Dropped ’Mechs follow the mission’s arrival and deployment instructions; Assets cannot Combat Drop.','p. 227']);$('#mission-sheet').insertAdjacentHTML('beforeend',`<article id="related-rules" class="sheet-card full"><h3>Related rules to have open</h3><div class="related-rules" aria-label="Core Rulebook references">${items.map(x=>`<div class="related-rule"><strong>${x[0]}</strong><p>${x[1]}</p><span>${x[2]}</span></div>`).join('')}</div></article>`)}

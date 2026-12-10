@@ -261,3 +261,354 @@ body.print-document .print-document-main{width:min(760px,calc(100vw - 56px));mar
   body { font: var(--type-body); background: var(--surface-canvas); color: var(--text-primary); }
   .hero h1 { font: var(--type-display); }
 }
+
+@media screen {
+  .foundry-header + .core-workflow {
+    padding-block: 32px 56px;
+  }
+
+  .core-workflow .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: min(100%, 720px);
+    margin: 0 0 24px;
+  }
+
+  .core-workflow .step {
+    display: block;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-functional);
+    border-radius: 6px;
+    background: var(--surface-panel);
+    color: var(--text-primary);
+    font: var(--type-control);
+    text-align: center;
+  }
+
+  .core-workflow .step[aria-current="step"] {
+    border-color: var(--state-selected-indicator);
+    box-shadow: inset 0 -3px var(--state-selected-indicator);
+    color: var(--text-primary);
+  }
+
+  .core-workflow .step:disabled {
+    border-color: var(--border-decorative);
+    color: var(--text-muted);
+    cursor: default;
+  }
+
+  #configure-heading {
+    margin: 0;
+    font: var(--type-display);
+  }
+
+  #variant-eligible[hidden] { display: none; }
+
+  .core-workflow .config-grid {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, calc((100% - 960px) / 3 + 320px), 400px);
+    align-items: start;
+    gap: 24px;
+  }
+
+  .configure-main,
+  .configure-options {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  #view-configure .panel {
+    min-width: 0;
+    padding: 16px;
+    background: var(--surface-panel);
+  }
+
+  #view-configure .panel-heading { margin-bottom: 16px; }
+  #view-configure .field-help { font: var(--type-compact); }
+
+  .scale-stepper {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 4px;
+    width: min(260px, 100%);
+  }
+
+  .scale-stepper button {
+    min-height: 48px;
+    border: 1px solid var(--border-functional);
+    border-radius: 6px;
+    background: var(--surface-panel);
+    color: var(--text-primary);
+    font: var(--type-section);
+  }
+
+  .scale-stepper button:disabled {
+    border-color: var(--border-decorative);
+    color: var(--text-muted);
+    cursor: default;
+  }
+
+  .scale-stepper #scale {
+    width: 100%;
+    min-width: 0;
+    appearance: textfield;
+    font: var(--type-control);
+    text-align: center;
+  }
+
+  .scale-stepper #scale::-webkit-inner-spin-button,
+  .scale-stepper #scale::-webkit-outer-spin-button { appearance: none; }
+
+  #view-configure :is(input[type="number"], input[type="text"], select) { height: 48px; }
+  #view-configure :is(.variant-check, .check-list label, .segmented span) { min-height: 44px; }
+  #view-configure .segmented { border-color: var(--border-functional); }
+
+  #view-configure .segmented span {
+    display: grid;
+    place-items: center;
+    font: var(--type-control);
+  }
+
+  #view-configure .segmented input:focus-visible + span {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -4px;
+  }
+
+  #view-configure :is(.variant-check, .check-list label) input {
+    accent-color: var(--brand-accent);
+  }
+
+  #view-configure .variant-workflow { min-inline-size: 0; }
+  #view-configure .variant-workflow fieldset { min-inline-size: 0; }
+  #view-configure .variant-workflow select { min-inline-size: 0; }
+
+  @media (max-width: 900px) {
+    .core-workflow .config-grid,
+    .core-workflow .configure-footer,
+    .core-workflow #variant-generate-help {
+      width: min(100%, 640px);
+      margin-inline: auto;
+    }
+
+    .core-workflow .config-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 500px) {
+    .core-workflow .steps { gap: 6px; }
+    .core-workflow .scale-row { align-items: flex-start; flex-direction: column; }
+    .core-workflow .configure-footer { align-items: stretch; }
+  }
+}
+
+@media screen {
+  #view-generate .section-heading { align-items: end; }
+  #view-generate .generate-caption {
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--type-compact);
+  }
+
+  #view-generate .generation-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 24px;
+    background: var(--border-decorative);
+    border-color: var(--border-decorative);
+  }
+
+  #view-generate .summary-cell {
+    padding: 12px 16px;
+    background: var(--surface-panel);
+    overflow-wrap: anywhere;
+  }
+
+  #view-generate .summary-cell dt {
+    color: var(--text-secondary);
+    font: var(--type-metadata);
+  }
+
+  #view-generate .summary-cell dd { margin: 4px 0 0; }
+  #view-generate .summary-cell strong {
+    margin: 0;
+    color: var(--text-primary);
+    font: var(--type-product-card);
+  }
+
+  #view-generate .generate-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(320px, calc(90% - 544px), 536px));
+    align-items: start;
+    gap: 24px;
+  }
+
+  #view-generate .generate-support { display: grid; gap: 16px; min-width: 0; }
+
+  #view-generate .generate-panel {
+    min-width: 0;
+    padding: 16px;
+    color: var(--text-primary);
+    background: var(--surface-panel);
+    overflow-wrap: anywhere;
+  }
+
+  #view-generate .generate-panel h3 { margin: 0 0 8px; }
+  #view-generate .generate-panel p + p { margin-top: 4px; }
+  #view-generate .generate-panel summary {
+    min-height: 44px;
+    padding-block: 10px;
+    cursor: pointer;
+    color: var(--text-primary);
+    font: var(--type-control);
+  }
+
+  #view-generate .roll-log { padding: 0; margin: 0; list-style: none; }
+  #view-generate .roll-card {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 12px 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--border-decorative);
+  }
+
+  #view-generate .roll-num {
+    width: auto;
+    height: auto;
+    border: 0;
+    color: var(--text-secondary);
+    font: var(--type-metadata);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #view-generate .roll-card h4,
+  #view-generate .roll-result { font: var(--type-control); }
+  #view-generate .roll-card p {
+    color: var(--text-secondary);
+    font: var(--type-compact);
+  }
+
+  #view-generate .roll-card .roll-result {
+    color: var(--text-primary);
+    font: var(--type-control);
+    text-align: start;
+  }
+
+  #view-generate #accepted-lookups .outcome { margin: 0; padding: 8px 0; }
+  #view-generate #accepted-lookups .outcome strong { font: var(--type-control); }
+  #view-generate #accepted-lookups .outcome p { margin-top: 4px; }
+
+  #view-generate .generate-actions { gap: 12px; }
+  #view-generate #back-config { min-width: 224px; }
+  #view-generate #open-sheet { min-width: 188px; }
+
+  @media (max-width: 900px) {
+    #view-generate .generate-grid {
+      grid-template-columns: minmax(0, 1fr);
+      width: min(100%, 640px);
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    #view-generate .section-heading { display: block; }
+    #view-generate .generate-caption { margin-top: 4px; }
+    #view-generate .generation-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #view-generate .generate-actions { flex-direction: column; align-items: stretch; }
+  }
+}
+
+@media screen {
+  body:not(.print-document) #view-sheet #mission-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(320px, calc(90% - 544px), 536px));
+    grid-template-areas:
+      "identity identity"
+      "victory results"
+      "setup support"
+      "decisions support"
+      "related related"
+      "source settings";
+    align-items: start;
+    gap: 16px 24px;
+    reading-flow: grid-rows;
+  }
+
+  #view-sheet .sheet-grid { display: contents; }
+  #view-sheet .mission-hero {
+    grid-area: identity;
+    margin: 0;
+    padding: 20px;
+    background: var(--surface-panel);
+  }
+  #view-sheet .mission-hero h2 { font: var(--type-display); }
+  #view-sheet .mission-meta { min-width: 0; flex-wrap: wrap; }
+  #view-sheet .meta-pill { font: var(--type-metadata); }
+  #view-sheet [data-sheet-region="victory"] { grid-area: victory; }
+  #view-sheet [data-sheet-region="results"] { grid-area: results; }
+  #view-sheet [data-sheet-region="setup"] { grid-area: setup; }
+  #view-sheet [data-sheet-region="decisions"] { grid-area: decisions; }
+  #view-sheet [data-sheet-region="support"] { grid-area: support; }
+  #view-sheet [data-sheet-region="source"] { grid-area: source; }
+  #view-sheet [data-sheet-region="settings"] { grid-area: settings; }
+
+  #view-sheet #related-rules { grid-area: related; margin: 0; }
+  #view-sheet .sheet-screen-card[hidden] { display: block; }
+  #view-sheet .sheet-screen-stack[hidden] { display: grid; gap: 16px; min-width: 0; }
+  #view-sheet .sheet-card,
+  #view-sheet .sheet-screen-card {
+    min-width: 0;
+    padding: 16px;
+    color: var(--text-primary);
+    background: var(--surface-panel);
+    border: 1px solid var(--border-decorative);
+    overflow-wrap: anywhere;
+  }
+
+  #view-sheet :is(.sheet-card, .sheet-screen-card) h3 {
+    margin: 0 0 12px;
+    color: var(--text-primary);
+    font: var(--type-section);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  #view-sheet :is(.sheet-card, .sheet-screen-card) p,
+  #view-sheet .sheet-card li { font: var(--type-body); }
+  #view-sheet :is(.sheet-card, .sheet-screen-card) .reference {
+    color: var(--text-secondary);
+    font: var(--type-compact);
+  }
+
+  #view-sheet .related-rules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  #view-sheet .related-rule { min-width: 0; overflow-wrap: anywhere; }
+  #view-sheet .related-rule strong { font: var(--type-control); }
+  #view-sheet .related-rule span { font: var(--type-metadata); }
+  #view-sheet .sheet-actions { gap: 12px; }
+  #view-sheet .sheet-actions button { min-width: 188px; }
+
+  @media (max-width: 900px) {
+    body:not(.print-document) #view-sheet #mission-sheet {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "identity" "victory" "setup" "decisions" "results" "support" "related" "source" "settings";
+    }
+
+    #view-sheet :is(.sheet-card, .sheet-screen-card, .sheet-screen-stack, .sheet-actions) {
+      width: min(100%, 640px);
+      justify-self: center;
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    #view-sheet .related-rules { grid-template-columns: minmax(0, 1fr); }
+    #view-sheet .sheet-actions { flex-direction: column; align-items: stretch; }
+  }
+}

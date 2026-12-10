@@ -274,15 +274,23 @@ for (const [id, mission, prior, head, used, slot, origin, reason, rejectedTotal,
     const generated = app.generated;
     app.form(mission);
     const dice = [...head,...repeated(21,...faces),6,6];
+    const publication = app.node('#variant-publication').textContent;
     assert.equal(app.generate(dice, prior ? '#reroll' : '#generate-btn'), used);
     assert.deepEqual(app.snap(), before);
     assert.deepEqual([app.sheet,app.generated], [sheet,generated]);
     assert.equal(app.view, prior ? 'sheet' : 'configure');
     assert.deepEqual([app.node('#manual-mission').value,app.node('#bfs').checked], [mission,false]);
-    assert.equal(app.alerts.length, 1);
-    assert.match(app.alerts[0], new RegExp(origin + ' Battlefield Conditions slot ' + slot + '.*21 attempts'));
-    assert.equal(app.alerts[0].includes('previous mission'), prior);
-    assert.match(app.alerts[0], /Please try again/);
+    assert.equal(app.alerts.length, 0);
+    const notice = app.node('#variant-action-error');
+    assert.equal(notice.hidden, false);
+    assert.equal(app.node('#variant-publication').textContent, publication);
+    const failureNotice = notice.textContent;
+    assert.ok(failureNotice.startsWith(prior
+      ? 'Replacement mission could not be generated. '
+      : 'Mission could not be generated. '));
+    assert.match(notice.textContent, new RegExp(origin + ' Battlefield Conditions slot ' + slot + '.*21 attempts'));
+    assert.equal(notice.textContent.includes('previous mission'), prior);
+    assert.match(notice.textContent, /Please try again/);
     app.click('generate');
     assert.equal(app.view, prior ? 'generate' : 'configure');
     app.click('sheet');
@@ -303,14 +311,16 @@ for (const [id, mission, prior, head, used, slot, origin, reason, rejectedTotal,
 
     const retry = mission === 'Annihilation' ? [2,2,4,3,4,2,2] : [3,4,1,5];
     assert.equal(app.generate(retry, prior ? '#reroll' : '#generate-btn'), retry.length);
-    assert.equal(app.alerts.length, 1);
+    assert.equal(notice.hidden, true);
+    assert.equal(notice.textContent, '');
+    assert.equal(app.alerts.length, 0);
     assert.equal(app.view, 'generate');
     const snap = app.snap();
     assert.equal(snap.mission.name, mission);
     assert.equal(snap.config.bfs, false);
     assert.deepEqual(snap.conditions.map(a => a.label), [mission === 'Annihilation' ? 'Wind' : 'Night']);
     assert.ok(snap.log.every(row => row.attempt?.disposition !== 'rejected'));
-    evidence[prefix + id] = {used, dice, disposition:'atomically aborted', alert:app.alerts[0],
+    evidence[prefix + id] = {used, dice, disposition:'atomically aborted', notice:failureNotice,
       failureLog:failure.result, retained:before, retainedView:prior ? 'sheet' : 'configure',
       retainedDraft:mission, retainedSheet:sheet, retainedGenerate:generated, retry:snap};
   });
