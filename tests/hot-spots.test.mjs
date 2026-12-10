@@ -1732,12 +1732,40 @@ assert.equal(MELCHER_TEMPORARY_HIRES.length, 2, "Melcher includes both named tem
 assert.match(app, /"melcher", "new-ivaarsen", "pascagoula", "protection", "sun-prairie", "tigress", "xhosa-vii", "act-of-piracy"\]\);/, "Melcher through Acts of Piracy use the shared interactive complication and simplified OpFor workflows");
 assert.match(app, /let maximum = objective\.maxCount \?\? Infinity/, "repeatable objectives honor source-defined maximum counts");
 assert.match(app, /combinedObjectiveProgress\(objective\)/, "repeatable objectives honor shared combined maximum counts");
-const hotSpotsHeader = html.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0] || "";
-const coreHeader = coreHtml.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0] || "";
-assert.match(hotSpotsHeader, /HOT SPOTS MISSION FOUNDRY[\s\S]*Mission tracker[\s\S]*v0\.1[\s\S]*href="\.\.\/">Core Mission Foundry →<\/a>/, "Hot Spots uses the approved branding and same-tab reciprocal link");
-assert.match(coreHeader, /CORE MISSION FOUNDRY[\s\S]*Mission generator[\s\S]*v0\.1[\s\S]*href="hot-spots\/">Hot Spots Mission Foundry →<\/a>/, "Core uses the approved branding and same-tab reciprocal link");
-assert.doesNotMatch(hotSpotsHeader + coreHeader, /status-dot/, "neither application header contains a colored status dot");
-assert.match(css + coreCss, /\.app-nav-link\{?[^}]*font-weight:\s*400[^}]*text-decoration:\s*underline/s, "both navigation links use the shared muted regular underlined treatment");
+for (const { page, current, destinations } of [
+  { page: html, current: "Hot Spots", destinations: { Core: "../", "Hot Spots": "./" } },
+  { page: coreHtml, current: "Core", destinations: { Core: "./", "Hot Spots": "hot-spots/" } },
+]) {
+  const header = page.match(/<header\b[^>]*\bdata-foundry-header\b[^>]*>([\s\S]*?)<\/header>/)?.[1];
+  assert.ok(header, `${current} has the shared application header`);
+  assert.match(header, /<strong>Mission Foundry<\/strong>/, `${current} uses the shared product brand`);
+  assert.match(header, /v0\.1/, `${current} exposes the application version`);
+  assert.doesNotMatch(header, /status-dot/, `${current} has no colored header status dot`);
+
+  const nav = header.match(/<nav\b[^>]*\bid="foundry-nav"[^>]*\baria-label="Application"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(nav, `${current} provides named application navigation`);
+  const links = [...nav.matchAll(/<a\b([^>]*)>([^<]+)<\/a>/g)].map(([, attributes, label]) => ({
+    label: label.trim(),
+    href: attributes.match(/\bhref="([^"]+)"/)?.[1],
+    target: attributes.match(/\btarget="([^"]+)"/)?.[1],
+    current: attributes.match(/\baria-current="([^"]+)"/)?.[1],
+  }));
+  assert.deepEqual(links, Object.entries(destinations).map(([label, href]) => ({
+    label, href, target: undefined, current: label === current ? "page" : undefined,
+  })), `${current} uses named relative same-tab links and marks only the current page`);
+  assert.match(header, /<button\b[^>]*\baria-expanded="false"[^>]*\baria-controls="foundry-nav foundry-appearance"[^>]*>[\s\S]*?<span class="foundry-visually-hidden">Menu<\/span>/, `${current} has a named compact disclosure`);
+  const appearance = header.match(/<fieldset\b[^>]*\bid="foundry-appearance"[^>]*>([\s\S]*?)<\/fieldset>/)?.[1];
+  assert.ok(appearance, `${current} groups appearance modes`);
+  assert.match(appearance, /<legend>Appearance<\/legend>/);
+  const modes = [...appearance.matchAll(/<label><input type="radio" name="foundry-appearance" value="(system|light|dark)"( checked)?><span>([^<]+)<\/span><\/label>/g)]
+    .map(([, value, checked, label]) => ({ value, checked: Boolean(checked), label }));
+  assert.deepEqual(modes, [
+    { value: "system", checked: true, label: "System" },
+    { value: "light", checked: false, label: "Light" },
+    { value: "dark", checked: false, label: "Dark" },
+  ], `${current} uses labeled native appearance radios with one default selection`);
+}
+assert.match(fs.readFileSync(new URL("../dist/shared/foundation.css", import.meta.url), "utf8"), /\.foundry-nav a\[aria-current="page"\]\s*\{[^}]*border-bottom-color:\s*var\(--state-selected-indicator\)/s, "current destination uses the approved visual indicator");
 assert.match(melcher.contractReference.summary.join(" "), /Melcher Food Corporation.*Surinami Processing.*Intensity 2/, "Melcher Contract Reference preserves the employers and contract intensity");
 assert.equal(melcher.tracks[0].variant.sourceRolls, undefined, "Melcher mapsheet tables are reference-only and hold no selection state");
 assert.doesNotMatch(melcher.tracks[0].variant.setupDetails.join(" "), /duplicate result|independently rolled/i, "Melcher battlefield rules omit redundant duplicate-result guidance");

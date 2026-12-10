@@ -5,16 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10151f">
   <title>Mission Foundry — Hot Spots: Draconis Reach</title>
-  <link rel="stylesheet" href="styles.css?v=game-worlds-implementation">
+  <script src="../shared/appearance.js"></script><link rel="stylesheet" href="styles.css?v=game-worlds-implementation"><link rel="stylesheet" href="../shared/foundation.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark">BT</span>
-      <div><strong>HOT SPOTS MISSION FOUNDRY</strong><small>HOT SPOTS / DRACONIS REACH</small></div>
+  <header class="topbar foundry-header" data-foundry-header>
+  <div class="foundry-header-inner">
+    <div class="foundry-brand">
+      <span class="foundry-brand-mark" aria-hidden="true">BT</span>
+      <div>
+        <strong>Mission Foundry</strong>
+        <small class="foundry-compact-context">Hot Spots · Draconis Reach · v0.1</small>
+      </div>
     </div>
-    <div class="topbar-meta">Mission tracker <span class="divider">•</span> v0.1 <span class="divider">•</span> <a class="app-nav-link" href="../">Core Mission Foundry →</a></div>
-  </header>
+    <button class="foundry-trigger foundry-menu-trigger" type="button" aria-expanded="false" aria-controls="foundry-nav foundry-appearance">
+      <span aria-hidden="true">☰</span><span class="foundry-visually-hidden">Menu</span>
+    </button>
+    <nav class="foundry-nav" id="foundry-nav" aria-label="Application">
+      <a class="app-nav-link" href="../">Core</a>
+      <a href="./" aria-current="page">Hot Spots</a>
+    </nav>
+    <span class="foundry-desktop-context">Hot Spots / Draconis Reach · v0.1</span>
+    <button class="foundry-trigger foundry-appearance-trigger" type="button" aria-expanded="false" aria-controls="foundry-appearance">Appearance</button>
+    <fieldset class="foundry-appearance" id="foundry-appearance">
+      <legend>Appearance</legend>
+      <div class="foundry-appearance-choices">
+        <label><input type="radio" name="foundry-appearance" value="system" checked><span>System</span></label>
+        <label><input type="radio" name="foundry-appearance" value="light"><span>Light</span></label>
+        <label><input type="radio" name="foundry-appearance" value="dark"><span>Dark</span></label>
+      </div>
+    </fieldset>
+  </div>
+</header>
 
   <main class="shell">
     <section class="hero">

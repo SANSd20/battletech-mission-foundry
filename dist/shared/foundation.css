@@ -1,0 +1,601 @@
+@font-face {
+  font-family: Inter;
+  src: url("fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-inter: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-display: 700 32px/40px var(--font-inter);
+  --type-metric: 700 30px/36px var(--font-inter);
+  --type-title: 700 24px/32px var(--font-inter);
+  --type-section: 700 20px/28px var(--font-inter);
+  --type-product-card: 700 18px/24px var(--font-inter);
+  --type-body: 400 16px/24px var(--font-inter);
+  --type-compact: 500 14px/20px var(--font-inter);
+  --type-metadata: 500 12px/16px var(--font-inter);
+  --type-control: 600 14px/20px var(--font-inter);
+}
+
+:root {
+  color-scheme: light;
+  --brand-accent: #F5A33B;
+  --surface-canvas: #F4F1EA;
+  --surface-panel: #FFFDFA;
+  --surface-inset: #EEE9DE;
+  --surface-inset-alt: #EAE5D9;
+  --surface-success: #E4F2E8;
+  --surface-warning: #FFF0CC;
+  --surface-provisional: #E8F1F6;
+  --surface-destructive: #8F1D2C;
+  --text-primary-on-light: #18212B;
+  --text-primary: var(--text-primary-on-light);
+  --text-secondary-on-light: #53606B;
+  --text-secondary: var(--text-secondary-on-light);
+  --text-muted: #6B747D;
+  --text-faction-label: #18212B;
+  --text-rules-reference: #53606B;
+  --border-decorative: #C6CED5;
+  --border-functional: #6B747D;
+  --action-primary-foreground: #18212B;
+  --action-primary-background: var(--brand-accent);
+  --action-secondary-foreground: #18212B;
+  --action-secondary-outline: #6B747D;
+  --state-selected-indicator: #18212B;
+  --state-selected-fill: var(--brand-accent);
+  --focus-ring: #18212B;
+  --state-checked-mark: #2B7652;
+  --control-unchecked-border: #6B747D;
+  --control-disabled-foreground: #9AA1A7;
+  --team-attacker: #8C3B44;
+  --team-defender: #245B8F;
+  --score-attacker: #8C3B44;
+  --score-defender: #245B8F;
+  --status-success-foreground: #2B7652;
+  --status-warning-foreground: #70410A;
+  --status-provisional-foreground: #315B74;
+  --status-error-foreground: #FFFFFF;
+  --action-destructive-foreground: #FFFFFF;
+  --action-destructive-background: #8F1D2C;
+  --surface-error: #8F1D2C;
+}
+
+:root[data-appearance="dark"] {
+  color-scheme: dark;
+  --brand-accent: #F5A33B;
+  --surface-canvas: #0C1016;
+  --surface-panel: #141A23;
+  --surface-inset: #18202B;
+  --surface-inset-alt: #18202B;
+  --surface-success: #1D3A2C;
+  --surface-warning: #3A2A12;
+  --surface-provisional: #1C2C3B;
+  --surface-destructive: #8F1D2C;
+  --text-primary: #EEF1F4;
+  --text-secondary: #A7B0BB;
+  --text-muted: #83909E;
+  --text-faction-label: #EEF1F4;
+  --text-rules-reference: #A7B0BB;
+  --border-decorative: #293341;
+  --border-functional: #83909E;
+  --action-primary-foreground: #0C1016;
+  --action-primary-background: var(--brand-accent);
+  --action-secondary-foreground: #EEF1F4;
+  --action-secondary-outline: #83909E;
+  --state-selected-indicator: var(--brand-accent);
+  --state-selected-fill: var(--brand-accent);
+  --focus-ring: var(--brand-accent);
+  --state-checked-mark: #65C98B;
+  --control-unchecked-border: #83909E;
+  --control-disabled-foreground: #69737E;
+  --team-attacker: #F0787F;
+  --team-defender: #6DBCE3;
+  --score-attacker: #F0787F;
+  --score-defender: #6DBCE3;
+  --status-success-foreground: #65C98B;
+  --status-warning-foreground: #F7DB95;
+  --status-provisional-foreground: #BBD8F1;
+  --status-error-foreground: #FFFFFF;
+  --action-destructive-foreground: #FFFFFF;
+  --action-destructive-background: #8F1D2C;
+  --surface-error: #8F1D2C;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance]) {
+    color-scheme: dark;
+    --brand-accent: #F5A33B;
+    --surface-canvas: #0C1016;
+    --surface-panel: #141A23;
+    --surface-inset: #18202B;
+    --surface-inset-alt: #18202B;
+    --surface-success: #1D3A2C;
+    --surface-warning: #3A2A12;
+    --surface-provisional: #1C2C3B;
+    --surface-destructive: #8F1D2C;
+    --text-primary: #EEF1F4;
+    --text-secondary: #A7B0BB;
+    --text-muted: #83909E;
+    --text-faction-label: #EEF1F4;
+    --text-rules-reference: #A7B0BB;
+    --border-decorative: #293341;
+    --border-functional: #83909E;
+    --action-primary-foreground: #0C1016;
+    --action-primary-background: var(--brand-accent);
+    --action-secondary-foreground: #EEF1F4;
+    --action-secondary-outline: #83909E;
+    --state-selected-indicator: var(--brand-accent);
+    --state-selected-fill: var(--brand-accent);
+    --focus-ring: var(--brand-accent);
+    --state-checked-mark: #65C98B;
+    --control-unchecked-border: #83909E;
+    --control-disabled-foreground: #69737E;
+    --team-attacker: #F0787F;
+    --team-defender: #6DBCE3;
+    --score-attacker: #F0787F;
+    --score-defender: #6DBCE3;
+    --status-success-foreground: #65C98B;
+    --status-warning-foreground: #F7DB95;
+    --status-provisional-foreground: #BBD8F1;
+    --status-error-foreground: #FFFFFF;
+    --action-destructive-foreground: #FFFFFF;
+    --action-destructive-background: #8F1D2C;
+    --surface-error: #8F1D2C;
+  }
+}
+
+@media screen {
+  body { font: var(--type-body); }
+  .hero h1 { font: var(--type-display); color: var(--text-primary); }
+  .hero p { color: var(--text-secondary); }
+  main h2 { font: var(--type-title); }
+  body:not(.print-document) main :is(.section-heading, .hotspot-panel, .mission-hero) h2 {
+    font: var(--type-title);
+  }
+  main h3 { font: var(--type-section); }
+  body:not(.print-document) main :is(.panel, .panel-heading) h3 { font: var(--type-section); }
+  main h4 { font: var(--type-product-card); }
+  body:not(.print-document) main .roll-card h4 { font: var(--type-product-card); }
+  .bv-readout strong { font: var(--type-metric); font-variant-numeric: tabular-nums; }
+  .score-summary strong {
+    font: var(--type-metric);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    background-color: var(--surface-panel);
+  }
+  .step, .step span, .step small { color: var(--text-secondary); }
+  .step.active, .step.active span { color: var(--state-selected-indicator); }
+  #variant-action-error,
+  .variant-error:not([hidden]) {
+    color: var(--status-error-foreground);
+    background-color: var(--surface-error);
+  }
+  .control-group label { color: var(--text-secondary); }
+  .field-help { font: var(--type-compact); }
+  .rule-chip, .panel-kicker, .eyebrow, .brand small { font: var(--type-metadata); }
+  button, input, select, .field-label, summary { font: var(--type-control); }
+  button.button { font: var(--type-control); }
+  main select {
+    line-height: 20px;
+    color: var(--text-primary);
+    background-color: var(--surface-panel);
+  }
+  button.button.primary {
+    color: var(--action-primary-foreground);
+    background: var(--action-primary-background);
+  }
+  button.button.primary:disabled { color: var(--control-disabled-foreground); }
+  .topbar {
+    color: var(--text-primary);
+    background: var(--surface-panel);
+  }
+  .topbar .brand small, .topbar .topbar-meta { color: var(--text-secondary); }
+  .topbar .app-nav-link:is(:hover, :focus-visible) { color: var(--text-primary); }
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  :root[data-appearance="light"] body:not(.print-document) :is(.panel, .mission-hero) {
+    background: var(--surface-panel);
+  }
+  :root[data-appearance="light"] body:not(.print-document) :is(.summary-cell strong, .roll-result) {
+    color: var(--text-primary);
+  }
+  :root[data-appearance="light"] body:not(.print-document) .roll-num {
+    color: var(--text-secondary);
+  }
+  :root[data-appearance="light"] body:not(.print-document) .meta-pill {
+    background-color: var(--surface-inset);
+  }
+  :root[data-appearance="light"] body:not(.print-document) :is(.panel-kicker, .eyebrow, .sheet-card h3) {
+    color: var(--text-secondary);
+  }
+  :root[data-appearance="light"] body:not(.print-document) :is(.bv-readout strong, .icon-badge, .hero h1 em, .outcome strong) {
+    color: var(--status-warning-foreground);
+  }
+  :root[data-appearance="light"] body:not(.print-document) :is(.sheet-card .reference, .related-rule span) {
+    color: var(--text-rules-reference) !important;
+  }
+  :root[data-appearance="light"] body:not(.print-document) .scale-note {
+    color: var(--status-warning-foreground);
+    background: var(--surface-warning);
+  }
+  .scale-row #scale:enabled {
+    border-color: var(--border-functional);
+  }
+  :root[data-appearance="light"] #scale {
+    color: var(--text-primary);
+    background: var(--surface-inset);
+  }
+  :root[data-appearance="dark"] .hotspot-panel .panel-kicker:not(.setup-configuration-card *) {
+    color: var(--text-faction-label);
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-appearance]) body:not(.print-document) :is(.panel, .mission-hero) {
+      background: var(--surface-panel);
+    }
+    :root:not([data-appearance]) body:not(.print-document) :is(.summary-cell strong, .roll-result) {
+      color: var(--text-primary);
+    }
+    :root:not([data-appearance]) body:not(.print-document) .roll-num {
+      color: var(--text-secondary);
+    }
+    :root:not([data-appearance]) body:not(.print-document) .meta-pill {
+      background-color: var(--surface-inset);
+    }
+    :root:not([data-appearance]) body:not(.print-document) :is(.panel-kicker, .eyebrow, .sheet-card h3) {
+      color: var(--text-secondary);
+    }
+    :root:not([data-appearance]) body:not(.print-document) :is(.bv-readout strong, .icon-badge, .hero h1 em, .outcome strong) {
+      color: var(--status-warning-foreground);
+    }
+    :root:not([data-appearance]) body:not(.print-document) :is(.sheet-card .reference, .related-rule span) {
+      color: var(--text-rules-reference) !important;
+    }
+    :root:not([data-appearance]) body:not(.print-document) .scale-note {
+      color: var(--status-warning-foreground);
+      background: var(--surface-warning);
+    }
+    :root:not([data-appearance]) #scale {
+      color: var(--text-primary);
+      background: var(--surface-inset);
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-appearance]) .hotspot-panel .panel-kicker:not(.setup-configuration-card *) {
+      color: var(--text-faction-label);
+    }
+  }
+  :root[data-appearance="light"] .setup-disclosure-label::before {
+    color: var(--text-secondary);
+  }
+  :root[data-appearance="light"] .scale-buttons .scale-button:not(:disabled):not(.active) {
+    border-color: var(--border-functional);
+  }
+  /* Force Scale retains its Light button and container surfaces in Dark appearance. */
+  :root[data-appearance="dark"] .scale-buttons .scale-button:not(:disabled):not(.active) {
+    border-color: #6b747d;
+  }
+  /* These Hot Spots controls and table cells retain Light surfaces in Dark. */
+  :root[data-appearance="dark"] .complication-selector-head p {
+    color: var(--text-secondary-on-light);
+  }
+  :root[data-appearance="dark"] .interactive-complications th[scope="row"] > strong,
+  :root[data-appearance="dark"] label.option-toggle[for="taking-one-for-team"]:has(> input:enabled) > span > strong,
+  :root[data-appearance="dark"] #battlefield-configuration .shared-rule-table tbody td {
+    color: var(--text-primary-on-light);
+  }
+  :root[data-appearance="dark"] .hotspot-setup-disclosure:not([open]) .setup-summary {
+    color: var(--text-secondary);
+  }
+  /* Faction-card names use Light-surface text while the border retains the faction color. */
+  .hot-spot-reference .brief-grid > div[style] strong {
+    color: var(--text-primary-on-light);
+  }
+
+  /* Retained Light metadata cards use the approved Light primary foreground. */
+  :root[data-appearance="dark"] .opfor-card-meta strong,
+  :root[data-appearance="dark"] .hot-spot-reference .brief-grid > div:not([style]) strong {
+    color: var(--text-primary-on-light);
+  }
+
+  :root[data-appearance="dark"] .mission-card > .reference-section:not(.scale-section) > .rule-list > li,
+  :root[data-appearance="dark"] .mission-card > .reference-section:not(.scale-section, .hot-spot-reference) > .panel-kicker,
+  :root[data-appearance="dark"] .mission-card .objective-reference-list p,
+  :root[data-appearance="dark"] .mission-card > .reference-citation,
+  :root[data-appearance="dark"] #rules-sources > .rule-list > li,
+  :root[data-appearance="dark"] #rules-sources > p:not(.provisional-rule),
+  :root[data-appearance="dark"] .source-panel > p {
+    color: var(--text-rules-reference);
+  }
+
+  /* The inline error remains the independent invalid-state cue. */
+  :root[data-appearance="dark"] .variant-workflow :is(#variant-bv-a, #variant-bv-b)[aria-invalid="true"]:enabled {
+    border-color: var(--border-functional);
+  }
+
+  /* Hot Spots setup cards keep their Light surface in both appearances. */
+  .hotspot-panel .setup-configuration-card .panel-kicker {
+    color: #53606b;
+  }
+  .hotspot-summary-copy strong,
+  .hotspot-panel .setup-configuration-summary,
+  .hotspot-panel .selected-battlefield strong,
+  .scale-buttons .scale-button:not(:disabled) {
+    color: #18212b;
+  }
+}
+
+@media screen {
+  .foundry-header {
+    --foundry-gutter: 32px;
+    display: block;
+    height: auto;
+    padding: 0;
+    border-bottom: 1px solid var(--border-decorative);
+  }
+
+  .foundry-header-inner,
+  .foundry-header + .shell {
+    box-sizing: border-box;
+    width: min(1200px, calc(100% - 2 * var(--foundry-gutter, 32px)));
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  .foundry-header-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+  }
+
+  .foundry-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .foundry-brand strong {
+    display: block;
+    color: var(--text-primary);
+    font: var(--type-section);
+    text-transform: uppercase;
+  }
+
+  .foundry-brand-mark {
+    display: grid;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    color: var(--text-primary-on-light);
+    background: var(--brand-accent);
+    font: var(--type-control);
+  }
+
+  .foundry-desktop-context,
+  .foundry-compact-context {
+    color: var(--text-secondary);
+    font: var(--type-metadata);
+  }
+
+  .foundry-desktop-context { text-align: right; }
+  .foundry-compact-context { display: none; }
+
+  .foundry-nav {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .foundry-nav a,
+  .foundry-trigger,
+  .foundry-appearance-choices label > span {
+    box-sizing: border-box;
+    display: grid;
+    align-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: 12px;
+    color: var(--text-primary);
+    font: var(--type-control);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .foundry-nav a {
+    position: relative;
+    border-bottom: 3px solid transparent;
+  }
+
+  .foundry-nav a[aria-current="page"] {
+    border-bottom-color: var(--state-selected-indicator);
+    font-weight: 700;
+  }
+
+  .foundry-nav a:hover { background: var(--surface-inset); }
+
+  .foundry-trigger {
+    justify-content: center;
+    border: 1px solid var(--border-functional);
+    background: var(--surface-panel);
+    cursor: pointer;
+  }
+
+  .foundry-trigger:hover,
+  .foundry-trigger[aria-expanded="true"] { background: var(--surface-inset); }
+  .foundry-appearance-trigger { min-width: 128px; }
+
+  .foundry-menu-trigger,
+  .foundry-header:not([data-ready]) .foundry-trigger,
+  .foundry-header:not([data-open="true"]) .foundry-appearance {
+    display: none;
+  }
+
+  .foundry-appearance {
+    position: absolute;
+    z-index: 2;
+    inset: calc(100% + 4px) 0 auto auto;
+    box-sizing: border-box;
+    width: min(440px, 100%);
+    min-width: 0;
+    margin: 0;
+    padding: 8px;
+    color: var(--text-primary);
+    background: var(--surface-panel);
+    border: 1px solid var(--border-functional);
+  }
+
+  .foundry-appearance legend {
+    padding-inline: 5px;
+    color: var(--text-primary);
+    background: var(--surface-panel);
+    font: var(--type-control);
+  }
+
+  .foundry-appearance-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .foundry-appearance-choices label {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+
+  .foundry-appearance-choices label > span {
+    justify-content: center;
+    border: 1px solid var(--border-functional);
+    background: var(--surface-panel);
+  }
+
+  .foundry-appearance-choices input:checked + span {
+    color: var(--action-primary-foreground);
+    background: var(--state-selected-fill);
+    border-color: var(--state-selected-indicator);
+  }
+
+  .foundry-visually-hidden,
+  .foundry-appearance-choices input,
+  .switch-row #bfs {
+    position: absolute;
+    display: block;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .foundry-appearance-choices input:focus-visible + span,
+  .switch-row #bfs:focus-visible + .switch,
+  #hotspot-setup .option-toggle input:focus-visible + .option-checkmark {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  .foundry-header :is(a, button):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .foundry-header + .shell #scale,
+  .foundry-header + .shell :is(#manual-mission, .variant-workflow select),
+  #hotspot-setup :is(#hot-spot-select, #hot-spot-track-select, #hot-spot-side-select) {
+    min-height: 48px;
+  }
+
+  /* Native WebKit menu lists need an explicit height to meet the control target. */
+  #hotspot-setup :is(#hot-spot-select, #hot-spot-track-select, #hot-spot-side-select) {
+    height: 48px;
+  }
+
+  .foundry-header + .shell :is(#manual-mission, .variant-workflow select),
+  #hotspot-setup :is(#hot-spot-select, #hot-spot-track-select, #hot-spot-side-select) {
+    font: var(--type-control);
+  }
+
+  .foundry-header + .shell :is(#manual-mission, .variant-workflow select):enabled:not([aria-invalid="true"]),
+  #hotspot-setup :is(#hot-spot-select, #hot-spot-track-select, #hot-spot-side-select):enabled {
+    border-color: var(--border-functional);
+  }
+
+  .foundry-header + .shell :is(.configure-footer, .generate-actions, .sheet-actions) button {
+    min-height: 44px;
+  }
+
+  .switch-row:has(> #bfs) {
+    position: relative;
+    min-height: 44px;
+  }
+
+  .switch-row #bfs + .switch {
+    border-color: var(--control-unchecked-border);
+    background: var(--surface-inset);
+  }
+
+  .switch-row #bfs + .switch::after { background: var(--control-unchecked-border); }
+
+  .switch-row #bfs:checked + .switch {
+    border-color: var(--border-functional);
+    background: var(--surface-panel);
+  }
+
+  .switch-row #bfs:checked + .switch::after { background: var(--state-checked-mark); }
+
+  /* The Hot Spots setup option indicator retains a white surface in both appearances. */
+  #hotspot-setup .option-toggle input:enabled + .option-checkmark { border-color: #6b747d; }
+  #hotspot-setup .option-toggle input:enabled:checked + .option-checkmark {
+    border-color: #2b7652;
+    background: #2b7652;
+    box-shadow: inset 0 0 0 4px #fff;
+  }
+  #hotspot-setup .option-toggle input:focus-visible + .option-checkmark { outline-color: var(--text-primary-on-light); }
+
+  @media (max-width: 768px) {
+    .foundry-header,
+    .foundry-header + .shell { --foundry-gutter: clamp(16px, calc(2.12vw + 7.72px), 24px); }
+
+    .foundry-header-inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 12px;
+      row-gap: 0;
+    }
+
+    .foundry-brand { min-height: 64px; }
+    .foundry-compact-context { display: block; }
+    .foundry-desktop-context,
+    .foundry-appearance-trigger { display: none; }
+    .foundry-header[data-ready] .foundry-menu-trigger { display: grid; }
+
+    .foundry-nav {
+      grid-column: 1 / -1;
+      flex-direction: column;
+      padding-block: 4px;
+    }
+
+    .foundry-header[data-ready][data-open="false"] .foundry-nav { display: none; }
+
+    .foundry-nav a[aria-current="page"] {
+      background: var(--surface-inset);
+      border-bottom-color: transparent;
+      border-inline-start: 3px solid var(--state-selected-indicator);
+      padding-inline-start: 9px;
+    }
+
+    .foundry-appearance {
+      position: static;
+      grid-column: 1 / -1;
+      width: 100%;
+      margin-block: 4px 12px;
+    }
+  }
+}

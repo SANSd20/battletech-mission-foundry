@@ -460,3 +460,16 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .active-complication-grid { grid-template-columns: 1fr; }
 }
 
+
+@media screen {
+  :root {
+    --ink: var(--text-primary);
+    --muted: var(--text-secondary);
+    --line: var(--border-decorative);
+    --panel: var(--surface-panel);
+    --paper: var(--surface-canvas);
+    --danger: var(--action-destructive-background);
+  }
+  body { font: var(--type-body); background: var(--surface-canvas); color: var(--text-primary); }
+  .hero h1 { font: var(--type-display); }
+}
