@@ -1,7 +1,7 @@
 import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=chaos-unleashed-3";
 
 import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-3";
-import { availableIn, bookDates, CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, contractEra, contractSetting, filterContracts, groupContracts, openingDate, terrainGroups } from "./contract-filter.mjs?v=opening-date";
+import { availableIn, CONTRACT_BOOKS, CONTRACT_DATES, CONTRACT_ERAS, contractBook, contractEra, contractSetting, filterContracts, groupContracts, openingDate, terrainGroups } from "./contract-filter.mjs?v=book-dates";
 import { renderInnerSphereMap, WORLD_POSITIONS } from "./inner-sphere-map.mjs?v=available";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
@@ -1312,6 +1312,7 @@ function renderContractCards() {
   const book = CONTRACT_BOOKS.find(item => item.id === contractFilter.book);
   const era = CONTRACT_ERAS.find(item => item.id === book.era);
   const regions = CONTRACT_BOOKS.filter(item => item.era === era.id);
+  const dates = CONTRACT_DATES.filter(date => date.book === book.id);
   const placeName = item => item.era === "jihad" ? "the Jihad" : item.name;
   const matches = filterContracts(VISIBLE_HOT_SPOTS, contractFilter);
   const anywhere = { terrain: contractFilter.terrain, name: contractFilter.name };
@@ -1320,8 +1321,9 @@ function renderContractCards() {
     ...CONTRACT_BOOKS.filter(item => item !== book).map(item => ["in " + placeName(item), filterContracts(VISIBLE_HOT_SPOTS, { ...anywhere, book: item.id }).length])
   ].filter(([place, count]) => place && count).map(([place, count]) => count + " " + place).join(", ") : "";
   $("#contract-list").innerHTML = groupContracts(matches).map(group => (group.name ? '<h3>' + esc(group.name) + '</h3>' : "") + '<ul class="contract-grid">' + group.contracts.map(contractCard).join("") + '</ul>').join("");
-  $("#contract-count").textContent = (matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No contracts match in " + placeName(book)) + (elsewhere ? ". " + elsewhere + "." : matches.length ? "" : ". Try another date, terrain, or name.");
-  $("#contract-dates").innerHTML = [{ id: "", name: "All dates" }, ...bookDates(VISIBLE_HOT_SPOTS, book.id)].map(date => '<button type="button" data-contract-date="' + date.id + '" aria-pressed="' + (date.id === contractFilter.date) + '">' + esc(date.name) + '</button>').join("");
+  $("#contract-count").textContent = (matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No contracts match in " + placeName(book)) + (elsewhere ? ". " + elsewhere + "." : matches.length ? "" : ". Try another " + (dates.length ? "date, " : "") + "terrain or name.");
+  $("#contract-dates").hidden = !dates.length;
+  $("#contract-dates").innerHTML = [{ id: "", name: "All dates" }, ...dates].map(date => '<button type="button" data-contract-date="' + date.id + '" aria-pressed="' + (date.id === contractFilter.date) + '">' + esc(date.name) + '</button>').join("");
   $("#contract-books").hidden = regions.length < 2;
   $("#contract-books").innerHTML = regions.map(region => '<button type="button" data-contract-book="' + region.id + '" aria-pressed="' + (region === book) + '">' + esc(region.name) + '</button>').join("");
   $$("[data-contract-era]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractEra === era.id)));
@@ -2426,7 +2428,7 @@ function resetTrack() {
 
 function openBook(book) {
   contractFilter.book = book;
-  contractFilter.date = openingDate(VISIBLE_HOT_SPOTS, book, currentHotSpot());
+  contractFilter.date = openingDate(book, currentHotSpot());
 }
 
 function showCurrentBook() {
@@ -2439,7 +2441,7 @@ function selectContract(id) {
   state.trackId = null;
   const hotSpot = currentHotSpot();
   if (contractFilter.date && !availableIn(hotSpot, contractFilter.date)) {
-    contractFilter.date = openingDate(VISIBLE_HOT_SPOTS, contractFilter.book, hotSpot);
+    contractFilter.date = openingDate(contractFilter.book, hotSpot);
   }
   if (!filterContracts([hotSpot], contractFilter).length) {
     contractFilter.terrain = $("#contract-terrain").value = "";
