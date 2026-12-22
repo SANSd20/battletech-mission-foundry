@@ -52,10 +52,16 @@ const TERMS = {
   planetaryGarrison: ["Garrison", "Planetary government", "Base Pay 90% (6) · Support Straight/70% (5) · Transportation 50% (7) · Salvage Exchange (3) · House Command (7)", "House"],
   subcontractGarrison: ["Garrison", "Mercenary subcontract", "Base Pay 80% (5) · Support Straight/60% (4) · Transportation 50% (7) · Salvage Exchange (3) · Liaison Command (8)", "Liaison"]
 };
-const RIGHTS_NOTE = {
-  House: "House Command: the opposing player picks one option for you. With no opposing player, roll for it at the table.",
-  Liaison: "Liaison Command: you pick one option."
-};
+// Draconis Reach p. 40 has the opposing player pick under House Command and gives no solo method, so these 1D6 ranges are project values.
+const SOLO_ROLLS = { 1: ["1–6"], 2: ["1–3", "4–6"], 3: ["1–2", "3–4", "5–6"] };
+const complicationOptions = (rights, options) => rights === "House"
+  ? options.map((item, index) => ({ ...item, roll: SOLO_ROLLS[options.length][index] }))
+  : options;
+const rightsNote = (rights, count) => (rights === "House"
+  ? "House Command: the opposing player picks one option for you. " + (count === 1
+    ? "There is only one here, so it always applies."
+    : "With no opposing player, roll 1D6 and use the ranges below (a project rule; the book gives no solo method).")
+  : "Liaison Command: you pick one option, so no roll is needed.") + " These options replace the usual complication roll.";
 
 const NO_SALVAGE = "Salvage: this scenario allows no salvage for either side.";
 const VP_NOTE = "Objective names and goals come from the scenario, but it prints no Victory Points for this track. The VP values are project values, set in line with the Draconis Reach tracks.";
@@ -112,9 +118,9 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
         referenceTables: [scenario.maps || []].flat(),
         commandComplications: {
           ref: "Jihad Hot Spots: 3070 " + scenario.pages + " · Command Rights Draconis Reach p. 40",
-          note: RIGHTS_NOTE[TERMS[scenario.terms][3]] + " These options replace the usual complication roll.",
+          note: rightsNote(TERMS[scenario.terms][3], scenario.options.length),
           sideIds: [COMMAND],
-          rows: [{ roll: "None", name: "No Complication", text: "No option applies." }, ...scenario.options]
+          rows: [{ roll: "None", name: "No Complication", text: "Leave this selected until an option is picked or rolled." }, ...complicationOptions(TERMS[scenario.terms][3], scenario.options)]
         },
         opposition: extra.force || scenario.force,
         provisionalRules: [...(extra.objectives ? [VP_NOTE] : []), ...(extra.provisional || []), ...(scenario.provisional || []), ...(base.provisionalRules || [])],

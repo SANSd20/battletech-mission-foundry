@@ -48,6 +48,10 @@ for (const scenario of scenarios) {
     assert.deepEqual(sideIds, ["command"], label + " applies options to the player only");
     assert.equal(rows[0].name, "No Complication", label + " can be played without an option");
     assert.ok(rows.length > 1 && rows.every(row => row.roll && row.name && row.text), label + " options are complete");
+    if (/^House Command/.test(variant.commandComplications.note)) {
+      const covered = rows.slice(1).flatMap(row => { const [low, high] = row.roll.split("–").map(Number); return Array.from({ length: high - low + 1 }, (_, index) => low + index); });
+      assert.deepEqual(covered, [1, 2, 3, 4, 5, 6], label + " solo roll covers every 1D6 result once");
+    } else assert.match(variant.commandComplications.note, /^Liaison Command: you pick/, label);
 
     assert.ok(Array.isArray(variant.referenceTables), label + " lists its mapsheet tables");
     for (const table of variant.referenceTables) assert.equal(table.rows.length, 6, label + " " + table.title);
