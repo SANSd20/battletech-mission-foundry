@@ -4081,6 +4081,7 @@ export const HOT_SPOTS = [
     id: "mallorys-world",
     name: "Mallory’s World",
     region: "Loneliness Island",
+    starts: "3152",
     terrain: "Savannah / Urban",
     source: "Draconis Reach pp. 132–142 · Official Loneliness Island Poster Map (2026)",
     trackSelectorLabel: "Strategic Hex Type",
