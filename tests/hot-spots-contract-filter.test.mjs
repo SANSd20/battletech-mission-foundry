@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { HOT_SPOTS, PLAYER_VISIBLE_HOT_SPOT_IDS } from "../dist/hot-spots/data.mjs";
-import { CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, filterContracts, terrainGroups } from "../dist/hot-spots/contract-filter.mjs";
+import { CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, contractSetting, filterContracts, groupContracts, terrainGroups } from "../dist/hot-spots/contract-filter.mjs";
 
 const visible = PLAYER_VISIBLE_HOT_SPOT_IDS.map(id => HOT_SPOTS.find(hotSpot => hotSpot.id === id));
 const ids = filter => filterContracts(visible, filter).map(hotSpot => hotSpot.id);
@@ -22,7 +22,26 @@ assert.deepEqual(ids({ terrain: "Woods" }), ["achernar", "lucerne", "tigress", "
 assert.deepEqual(ids({ terrain: "Desert", book: "hinterlands" }), ["apostica", "esteros", "krievci"]);
 assert.deepEqual(ids({ name: " mallory's " }), ["mallorys-world"], "a straight apostrophe matches the printed one");
 assert.deepEqual(ids({ name: "oberon" }), ["wotan"], "force names are searchable");
+assert.deepEqual(ids({ name: "sian" }), ["celestial-calamity"], "Jihad worlds are searchable");
+assert.deepEqual(ids({ name: "chaos march" }), ["grim-death"], "Jihad realms are searchable");
 assert.deepEqual(ids({ name: "zzz" }), []);
+
+const groups = (filter, era) => groupContracts(filterContracts(visible, { ...filter, era }), era);
+assert.deepEqual(groups({}, "ilclan").map(group => [group.name, group.contracts.length]), [["Draconis Reach", 15], ["Hinterlands", 15]], "ilClan contracts group by region");
+assert.deepEqual(groups({ book: "hinterlands" }, "ilclan").map(group => group.name), ["Hinterlands"], "empty groups are left out");
+assert.deepEqual(groups({}, "jihad").map(group => [group.name, group.contracts.map(hotSpot => hotSpot.id)]), [
+  ["Late 3068", ["one-for-the-money", "leading-edge", "graveyard-shift"]],
+  ["Early 3069", ["my-bonnie", "brew-ha-ha"]],
+  ["Late 3069", ["brute-force", "living-dead-men", "stirring-the-anthill"]],
+  ["Early 3070", ["click-click-boom", "panic-and-pain"]],
+  ["Late 3070", ["binge-purge-flush", "celestial-calamity", "grim-death"]]
+], "Jihad scenarios are in story order");
+const jihad = filterContracts(visible, { era: "jihad" });
+const order = hotSpot => contractSetting(hotSpot).order;
+for (const hotSpot of jihad) {
+  assert.ok(hotSpot.realm, hotSpot.name + " names who holds its world");
+  for (const id of hotSpot.contractReference.next || []) assert.ok(order(jihad.find(item => item.id === id)) >= order(hotSpot), hotSpot.name + " leads forward to " + id);
+}
 
 const app = fs.readFileSync(new URL("../dist/hot-spots/app.mjs", import.meta.url), "utf8");
 assert.match(app, /composedPath\(\)[^\n]*saveGame\(\)/, "button clicks save even when the button was re-rendered");
