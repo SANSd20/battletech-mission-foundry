@@ -616,7 +616,8 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .contract-map .map-realm-name { fill: var(--text-secondary); font-weight: 600; opacity: .85; stroke: none; }
   .map-realm { fill: var(--realm); fill-opacity: .24; stroke: var(--surface-panel); stroke-width: 1.5; }
   .map-lyran { --realm: #3f7fc4; } .map-combine { --realm: #cf3f3f; } .map-suns { --realm: #e0ab1f; } .map-capellan { --realm: #3f9a52; }
-  .map-league { --realm: #8a56b5; } .map-march { --realm: #8a929b; } .map-clan { --realm: #3b9a9a; }
+  .map-league { --realm: #8a56b5; } .map-blake { --realm: #59636e; } .map-falcon { --realm: #7fb23a; }
+  .map-wolf { --realm: #c98a4b; } .map-bear { --realm: #3b9a9a; } .map-rasalhague { --realm: #5fa8d3; }
   .map-terra { fill: none; stroke: var(--text-secondary); stroke-width: 1.5; }
   .map-line { fill: none; stroke: var(--text-primary); stroke-width: 2.5; }
   .map-arrow { fill: var(--text-primary); }

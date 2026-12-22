@@ -2,7 +2,7 @@ import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES,
 
 import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-3";
 import { CONTRACT_BOOKS, CONTRACT_ERAS, contractEra, contractSetting, filterContracts, groupContracts, terrainGroups } from "./contract-filter.mjs?v=4";
-import { renderInnerSphereMap } from "./inner-sphere-map.mjs?v=1";
+import { renderInnerSphereMap } from "./inner-sphere-map.mjs?v=3068";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
 const $ = selector => document.querySelector(selector);
@@ -1268,7 +1268,7 @@ function renderContractMap() {
   $("#contract-map").innerHTML = renderInnerSphereMap({
     places: VISIBLE_HOT_SPOTS.filter(item => contractEra(item) === "jihad").map(item => ({ id: item.id, name: item.name, world: contractSetting(item).world })),
     selectedId: hotSpot.id, nextIds: next.map(item => item.id), width
-  }) + '<p>Borders in 3067, approximate. Select a world to open its contract.</p>';
+  }) + '<p>Approximate borders at the start of the Jihad, 3068. Select a world to open its contract.</p>';
 }
 
 // The selected contract if it has a score, otherwise the last one scored, so

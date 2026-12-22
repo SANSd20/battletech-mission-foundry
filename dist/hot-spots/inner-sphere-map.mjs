@@ -1,6 +1,7 @@
+import { BORDERS, REALM_RINGS } from "./inner-sphere-borders.mjs?v=3068";
+
 // A map of the Inner Sphere for the Jihad scenarios. World positions are
-// light-years from Terra, from the system pages on Sarna. The borders are drawn
-// by hand around worlds with a known owner in 3067, so they are approximate.
+// light-years from Terra, from the Sarna Unified Cartography Kit.
 export const WORLD_POSITIONS = Object.freeze({
   Kittery: [82.2, -223.9], Gienah: [-183.1, -13], Benjamin: [124, 134.5], "Blue Hole": [-186.6, 348.7],
   Tohelet: [-292.9, -264], Caselton: [115.5, -32.7], Talitha: [-34.1, -34.7], Avon: [150.1, 250.8],
@@ -8,47 +9,21 @@ export const WORLD_POSITIONS = Object.freeze({
   Sheratan: [40.8, -21.5]
 });
 
-const BORDERS = {
-  lyranLeague: [[-20, 0], [-70, 6], [-115, 0], [-150, -32], [-205, -50], [-270, -80], [-350, -110]],
-  lyranRim: [[-350, -110], [-405, -60], [-430, 40], [-420, 150], [-380, 250], [-320, 330], [-255, 385], [-200, 400]],
-  lyranFalcon: [[-200, 400], [-168, 372], [-160, 320], [-130, 270], [-95, 235], [-50, 215]],
-  lyranWolf: [[-50, 215], [-15, 190]],
-  lyranCombine: [[-15, 190], [0, 125], [6, 65], [-2, 8]],
-  marchLyran: [[-20, 0], [-2, 8]],
-  marchCombine: [[-2, 8], [28, 0], [60, 3]],
-  marchSuns: [[60, 3], [82, -20], [88, -45], [100, -60]],
-  marchCapellan: [[100, -60], [40, -76], [0, -70], [-25, -75]],
-  marchLeague: [[-25, -75], [-21, -38], [-20, 0]],
-  combineSuns: [[60, 3], [100, 0], [150, 24], [205, 30], [270, 28], [340, 36], [430, 34], [530, 30]],
-  combineRim: [[125, 400], [205, 402], [300, 370], [385, 300], [440, 220], [500, 130], [530, 30]],
-  combineBear: [[15, 215], [85, 248], [110, 300], [125, 400]],
-  combineWolf: [[-15, 190], [15, 215]],
-  sunsRim: [[530, 30], [562, -60], [560, -180], [520, -270], [430, -350], [330, -390], [230, -385], [120, -350]],
-  sunsCapellan: [[100, -60], [125, -110], [150, -160], [146, -198], [124, -234], [101, -228], [97, -208], [72, -208], [62, -236], [82, -285], [120, -350]],
-  capellanRim: [[120, -350], [70, -376], [10, -370]],
-  capellanLeague: [[-25, -75], [-35, -130], [-60, -190], [-66, -245], [-18, -290], [2, -330], [10, -370]],
-  leagueRim: [[10, -370], [-40, -402], [-120, -412], [-220, -400], [-310, -350], [-370, -290], [-382, -200], [-350, -110]],
-  falconRim: [[-200, 400], [-185, 448], [-80, 480]],
-  falconWolf: [[-50, 215], [-46, 290], [-60, 370], [-80, 480]],
-  wolfRim: [[-80, 480], [-5, 486]],
-  wolfBear: [[15, 215], [12, 265], [10, 330], [2, 400], [-5, 486]],
-  bearRim: [[-5, 486], [65, 482], [130, 445], [125, 400]]
-};
-
-// A leading "-" follows the border backwards.
+// Where each realm's name goes.
 const REALMS = [
-  { id: "lyran", name: "Lyran Alliance", at: [-300, 90], edge: ["lyranLeague", "lyranRim", "lyranFalcon", "lyranWolf", "lyranCombine", "-marchLyran"] },
-  { id: "combine", name: "Draconis Combine", at: [330, 215], edge: ["combineSuns", "-combineRim", "-combineBear", "-combineWolf", "lyranCombine", "marchCombine"] },
-  { id: "suns", name: "Federated Suns", at: [345, -165], edge: ["combineSuns", "sunsRim", "-sunsCapellan", "-marchSuns"] },
-  { id: "capellan", name: "Capellan Confederation", at: [50, -320], edge: ["sunsCapellan", "capellanRim", "-capellanLeague", "-marchCapellan"] },
-  { id: "league", name: "Free Worlds League", at: [-200, -200], edge: ["capellanLeague", "leagueRim", "-lyranLeague", "-marchLeague"] },
-  { id: "march", name: "", edge: ["marchLyran", "marchCombine", "marchSuns", "marchCapellan", "marchLeague"] },
-  { id: "clan", name: "Clan Jade Falcon", at: [-112, 425], edge: ["falconRim", "-falconWolf", "-lyranFalcon"] },
-  { id: "clan", name: "", edge: ["wolfRim", "-wolfBear", "-combineWolf", "-lyranWolf", "falconWolf"] },
-  { id: "clan", name: "Ghost Bear Dominion", at: [68, 430], edge: ["bearRim", "-combineBear", "wolfBear"] }
+  { id: "lyran", name: "Lyran Alliance", at: [-300, 90] },
+  { id: "combine", name: "Draconis Combine", at: [330, 215] },
+  { id: "suns", name: "Federated Suns", at: [345, -165] },
+  { id: "capellan", name: "Capellan Confederation", at: [50, -320] },
+  { id: "league", name: "Free Worlds League", at: [-200, -200] },
+  { id: "blake", name: "Word of Blake", at: [8, 36] },
+  { id: "falcon", name: "Clan Jade Falcon", at: [-112, 425] },
+  { id: "wolf", name: "Clan Wolf", at: [-22, 330] },
+  { id: "bear", name: "Ghost Bear Dominion", at: [68, 430] },
+  { id: "rasalhague", name: "" }
 ];
 
-const BOUNDS = { left: -440, right: 572, top: 494, bottom: -420 };
+const BOUNDS = { left: -440, right: 572, top: 494, bottom: -440 };
 
 // Rounds the corners but keeps both ends, so neighbors still meet.
 function smooth(points, times = 2) {
@@ -63,20 +38,21 @@ function smooth(points, times = 2) {
   return points;
 }
 
-export function realmOutline(realm) {
-  return realm.edge.flatMap(name => {
-    const points = smooth(BORDERS[name.replace("-", "")]);
-    return name.startsWith("-") ? points.reverse() : points;
-  });
+function realmRings(id) {
+  return REALM_RINGS[id].map(ring => ring.flatMap(number => {
+    const points = smooth(BORDERS[Math.abs(number) - 1]);
+    return number < 0 ? points.reverse() : points;
+  }));
 }
 
 export function realmAt([x, y]) {
-  return REALMS.find(realm => {
-    const points = realmOutline(realm);
+  return REALMS.find(({ id }) => {
     let inside = false;
-    for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
-      const [[xi, yi], [xj, yj]] = [points[i], points[j]];
-      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    for (const points of realmRings(id)) {
+      for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
+        const [[xi, yi], [xj, yj]] = [points[i], points[j]];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+      }
     }
     return inside;
   })?.id;
@@ -192,6 +168,6 @@ export function renderInnerSphereMap({ places, selectedId, nextIds, width }) {
   const [terraX, terraY] = project([0, 0]).map(number);
 
   return '<svg width="' + width + '" height="' + height + '" role="img" aria-label="' + escape("Map of the Inner Sphere. " + selected.name + " on " + selected.world + (next.length ? " can lead to " + next.map(spot => spot.name + " on " + spot.world).join("; ") : " is the end of the series") + ".") + '">'
-    + REALMS.map(realm => '<path class="map-realm map-' + realm.id + '" d="M' + realmOutline(realm).map(point => project(point).map(number).join(" ")).join("L") + 'Z"/>').join("")
+    + REALMS.map(realm => '<path class="map-realm map-' + realm.id + '" fill-rule="evenodd" d="' + realmRings(realm.id).map(points => "M" + points.map(point => project(point).map(number).join(" ")).join("L") + "Z").join("") + '"/>').join("")
     + realmNames + '<path class="map-terra" d="M' + terraX + " " + terraY + 'm-4 0h8m-4 -4v8"><title>Terra</title></path>' + lines + drawn.reverse().join("") + "</svg>";
 }
