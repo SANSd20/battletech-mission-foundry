@@ -40,6 +40,8 @@ These have no official ruling. Those marked "shown" appear in amber in the brows
 | Options | JHS, DR p. 40 | They become command options picked by Command Rights. Options that only help the player are left out. |
 | Rolling for an option (shown) | DR p. 40 | Under House Command the opposing player picks, and the book gives no method for solo play. With no opposing player, roll 1D6 and add the usual +2 for House Command, following the usual complication tables: 1–3 is no complication. Three options use 4, 5, 6+; two use 4–5 and 6+; a single option uses 4+. |
 | Vehicles in borrowed lists (shown) | FMU pp. 206, 220, 223 | DR p. 40 replaces only 'Mechs. Where a faction borrows another list (Word of Blake, Nova Cat, Canopus), combat vehicles are replaced from the FMU tables too. FMU has no Canopian vehicle table, so Canopus uses the Capellan one. FMU has no tables for infantry or battle armor, so those stay as listed. |
+| Named mercenary commands | JHS pp. 59–60, 79–80, 122–123 | Reed's Brew, the Third Dismal Disinherited, Burton's Brigade, and the Grim Determination get a source reference, not a profile. Mercenaries Supplemental II is cited without pages because they have not been checked. |
+| Third Dismal Disinherited | JHS pp. 79–80 | "Twice per lance" is read as up to two 'Mechs in each lance, each using either Federated Suns or Lyran Alliance column C. |
 | Allied forces (shown) | JHS | Allies in One for the Money, Graveyard Shift, Brew-Ha-Ha, and Celestial Calamity are left off the table. |
 | Player force percentage | JHS | "Up to 25 percent of your force" and similar limits are replaced by the DR Scale limits. |
 | Target buildings (shown) | JHS, DR p. 175 | Damage values for the Brew-Ha-Ha target, the Talitha HPG, and the underwater base are project values. |
@@ -54,7 +56,7 @@ These have no official ruling. Those marked "shown" appear in amber in the brows
 
 ## Corrected misprints
 
-Plain misprints in FMU model codes are corrected, such as CDR for CRD (Crusader), LGV for LGB (Longbow), zero for the letter O in OmniMech codes, and Harrasser for Harasser. Weights are left out.
+Plain misprints in FMU model codes are corrected, such as CDR for CRD (Crusader), LGV for LGB (Longbow), zero for the letter O in OmniMech codes, HCR for HCT (Hatchetman), and Harrasser for Harasser. Weights are left out.
 
 ## Not included
 

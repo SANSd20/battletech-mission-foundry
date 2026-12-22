@@ -102,4 +102,11 @@ const listScale = (scale, scaleShift, sideId) => makeScale(
   () => ({ variant: { opposition: { sideId: "opposition", scaleShift } } }), () => ({ side: { id: sideId } }), { scale });
 assert.deepEqual([listScale(1, 1, "opposition"), listScale(3, 1, "opposition"), listScale(2, -1, "opposition"), listScale(1, -1, "opposition")], [2, 3, 1, 1]);
 assert.equal(listScale(2, 1, "command"), 2, "a generated player force keeps the track Scale");
+const sourceText = id => JSON.stringify(HOT_SPOTS.find(hotSpot => hotSpot.id === id));
+for (const [id, command] of [["brew-ha-ha", "Reed’s Brew"], ["living-dead-men", "Third Dismal Disinherited"], ["living-dead-men", "Burton’s Brigade"], ["grim-death", "Grim Determination"]]) {
+  assert.ok(sourceText(id).includes('"' + command + ": "), command + " has a source reference");
+}
+assert.match(sourceText("living-dead-men"), /up to two ’Mechs may roll on Federated Suns column C or Lyran Alliance column C/);
+assert.match(sourceText("living-dead-men"), /Lyran Alliance, column C/);
+
 console.log("Jihad Hot Spots: 3070 tests passed.");

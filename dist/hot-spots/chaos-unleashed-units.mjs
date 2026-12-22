@@ -36,6 +36,19 @@ export const CHAOS_UNLEASHED_UNIT_TABLES = Object.freeze({
     ["BZK-F3 Hollander", "SHD-5D Shadow Hawk", "JM6-D3 JagerMech III", "DVS-2 Devastator"],
     ["SCB-9A Scarabus", "TBT-7K Trebuchet", "CTS-6Y Cestus", "NSR-9J Nightstar"]
   ]),
+  "lyran-c": column("Lyran Alliance, column C", 227, [
+    ["NTK-2Q Night Hawk", "PXH-3M Phoenix Hawk", "WHM-7S Warhammer", "GOL-4S Goliath"],
+    ["WLF-2 Wolfhound", "ENF-5D Enforcer", "CRD-5S Crusader", "PPR-5T Salamander"],
+    ["BZK-F3 Hollander", "STH-1D Stealth", "GHR-5J Grasshopper", "HGN-732 Highlander"],
+    ["SDR-5V Spider", "CLNT-2-3U Clint", "PTR-6S Penetrator", "VTR-9K Victor"],
+    ["FS9-S Firestarter", "VL-5S Vulcan", "CES-3R Caesar", "STK-5S Stalker"],
+    ["COM-5S Commando", "HCT-5S Hatchetman", "AXM-1N Axman", "ZEU-9S Zeus"],
+    ["JR7-D Jenner", "NGS-4S Nightsky", "MAD-5S Marauder", "BNC-5S Banshee"],
+    ["JVN-10P Javelin", "CN9-D Centurion", "WR-DG-02FC War Dog", "AS7-S Atlas"],
+    ["LCT-3S Locust", "BSW-S2 Bushwacker", "ARC-6S Archer", "AWS-8Q Awesome"],
+    ["COM-2D Commando", "GRF-6S Griffin", "FLC-8R Falconer", "BZR-B3 Berserker"],
+    ["TLN-5W Talon", "SCP-12S Scorpion", "MTR-5K Maelstrom", "CP-11A Cyclops"]
+  ]),
   "lyran-f": column("Lyran Alliance, column F", 227, [
     ["WLF-1 Wolfhound", "ASN-21 Assassin", "CRD-5S Crusader", "HGN-732 Highlander"],
     ["SDR-5V Spider", "CLNT-2-3T Clint", "CTF-3D Cataphract", "STK-3F Stalker"],
