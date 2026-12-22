@@ -1,8 +1,8 @@
 import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=chaos-unleashed-3";
 
 import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-3";
-import { availableIn, bookDates, CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, contractEra, contractSetting, filterContracts, groupContracts, terrainGroups } from "./contract-filter.mjs?v=regions";
-import { renderInnerSphereMap, WORLD_POSITIONS } from "./inner-sphere-map.mjs?v=regions";
+import { availableIn, bookDates, CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, contractEra, contractSetting, filterContracts, groupContracts, openingDate, terrainGroups } from "./contract-filter.mjs?v=opening-date";
+import { renderInnerSphereMap, WORLD_POSITIONS } from "./inner-sphere-map.mjs?v=available";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
 const $ = selector => document.querySelector(selector);
@@ -1268,7 +1268,7 @@ function renderContractMap() {
   const hotSpot = currentHotSpot();
   $("#contract-map").innerHTML = renderInnerSphereMap({
     view: book,
-    places: inView.filter(mapPlace).map(item => ({ ...mapPlace(item), quiet: !matches.includes(item) })),
+    places: inView.filter(mapPlace).map(item => ({ ...mapPlace(item), quiet: !matches.includes(item), available: Boolean(contractFilter.date) && matches.includes(item) })),
     selectedId: hotSpot.id, nextIds: inView.includes(hotSpot) ? nextContracts(hotSpot).map(item => item.id) : [], width
   }) + '<p>' + (book === "chaos-unleashed" ? "Approximate borders at the start of the Jihad, 3068" : "Approximate borders in 3152" + (book === "hinterlands" ? ". Blank space is independent or empty" : "")) + '.</p>';
 }
@@ -2424,13 +2424,22 @@ function resetTrack() {
   renderAll();
 }
 
+function openBook(book) {
+  contractFilter.book = book;
+  contractFilter.date = openingDate(VISIBLE_HOT_SPOTS, book, currentHotSpot());
+}
+
+function showCurrentBook() {
+  openBook(contractBook(currentHotSpot()));
+}
+
 // Shows a contract on Choose, and drops any filter that would hide it.
 function selectContract(id) {
   state.hotSpotId = id;
   state.trackId = null;
   const hotSpot = currentHotSpot();
   if (contractFilter.date && !availableIn(hotSpot, contractFilter.date)) {
-    contractFilter.date = contractEra(hotSpot) === "jihad" ? contractSetting(hotSpot).date.split(" ")[1] : "";
+    contractFilter.date = openingDate(VISIBLE_HOT_SPOTS, contractFilter.book, hotSpot);
   }
   if (!filterContracts([hotSpot], contractFilter).length) {
     contractFilter.terrain = $("#contract-terrain").value = "";
@@ -2454,8 +2463,7 @@ document.addEventListener("click", event => {
   if (!next) return;
   state.hotSpotId = next.dataset.nextScenario;
   state.trackId = null;
-  contractFilter.date = "";
-  contractFilter.book = contractBook(currentHotSpot());
+  showCurrentBook();
   renderAll();
   showView("setup");
 });
@@ -2473,8 +2481,7 @@ $("#continue-button").addEventListener("click", () => {
   if (inProgress && inProgress.id !== state.hotSpotId) {
     state.hotSpotId = inProgress.id;
     state.trackId = null;
-    contractFilter.date = "";
-    contractFilter.book = contractBook(inProgress);
+    showCurrentBook();
     renderAll();
   }
   showView("play");
@@ -2484,9 +2491,8 @@ $("#contract-eras").addEventListener("click", event => {
   const button = event.target.closest("[data-contract-era]");
   if (!button) return;
   const era = button.dataset.contractEra;
-  const hotSpot = currentHotSpot();
-  contractFilter.book = contractEra(hotSpot) === era ? contractBook(hotSpot) : CONTRACT_BOOKS.find(book => book.era === era).id;
-  contractFilter.date = "";
+  if (contractEra(currentHotSpot()) === era) showCurrentBook();
+  else openBook(CONTRACT_BOOKS.find(book => book.era === era).id);
   renderContractCards();
 });
 
@@ -2501,8 +2507,7 @@ $("#contract-dates").addEventListener("click", event => {
 $("#contract-books").addEventListener("click", event => {
   const button = event.target.closest("[data-contract-book]");
   if (!button) return;
-  contractFilter.book = button.dataset.contractBook;
-  if (!bookDates(VISIBLE_HOT_SPOTS, contractFilter.book).some(date => date.id === contractFilter.date)) contractFilter.date = "";
+  openBook(button.dataset.contractBook);
   renderContractCards();
   $('[data-contract-book="' + contractFilter.book + '"]').focus();
 });
@@ -3025,8 +3030,7 @@ $$("[data-play-panel]").forEach(button => button.addEventListener("click", () =>
 $("#clear-saved-button").addEventListener("click", () => {
   if (!window.confirm("Clear every saved Hot Spots game on this device? Scores, setup choices, and track results for all contracts will be removed.")) return;
   Object.assign(state, structuredClone(defaultState));
-  contractFilter.date = "";
-  contractFilter.book = contractBook(currentHotSpot());
+  showCurrentBook();
   renderAll();
 });
 
@@ -3058,6 +3062,6 @@ try {
   ui.view = "choose";
   renderAll();
 }
-contractFilter.book = contractBook(currentHotSpot());
+showCurrentBook();
 renderView();
 saveGame();

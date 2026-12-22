@@ -67,8 +67,9 @@ export function realmAt([x, y], year = 3068) {
 
 const escape = value => String(value).replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
 
-// places: [{ id, name, world, quiet }]. A quiet place is only a dot unless it
-// is selected or next. Lines run from the selected place, if any, to nextIds.
+// places: [{ id, name, world, quiet, available }]. A quiet place is only a dot
+// unless it is selected or next. An available one, which can be taken in the
+// picked dates, is drawn in its own color. Lines run from the selected place, if any, to nextIds.
 export function renderInnerSphereMap({ view, places, selectedId, nextIds = [], width }) {
   const { map: year, bounds: BOUNDS, names } = VIEWS[view];
   const map = BORDER_MAPS[year];
@@ -183,7 +184,7 @@ export function renderInnerSphereMap({ view, places, selectedId, nextIds = [], w
   };
   const drawn = [selected, ...next, ...spots.filter(spot => spot.role === "other")].filter(Boolean).map(spot => {
     const [x, y] = spot.at.map(number);
-    return '<g class="map-spot is-' + spot.role + '" data-map-contract="' + escape(spot.id) + '"><title>' + escape(spot.world === spot.name ? spot.name : spot.name + ", " + spot.world) + '</title><circle class="map-hit" cx="' + x + '" cy="' + y + '" r="16"/><circle class="map-dot" cx="' + x + '" cy="' + y + '" r="' + ({ selected: 8, next: 6, other: 3.5 })[spot.role] + '"/>' + (spot.role === "other" && spot.quiet ? "" : label(spot)) + "</g>";
+    return '<g class="map-spot is-' + spot.role + (spot.available ? " is-available" : "") + '" data-map-contract="' + escape(spot.id) + '"><title>' + escape(spot.world === spot.name ? spot.name : spot.name + ", " + spot.world) + '</title><circle class="map-hit" cx="' + x + '" cy="' + y + '" r="16"/><circle class="map-dot" cx="' + x + '" cy="' + y + '" r="' + ({ selected: 8, next: 6, other: spot.available ? 5.5 : 3.5 })[spot.role] + '"/>' + (spot.role === "other" && spot.quiet ? "" : label(spot)) + "</g>";
   });
 
   const realmNames = names.map(([name, ...at]) => {

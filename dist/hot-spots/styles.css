@@ -610,7 +610,7 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .contract-map > p { margin: 0; padding: 6px 12px 8px; color: var(--text-secondary); font: 400 13px/18px var(--font-inter); }
   .contract-map text { fill: var(--text-primary); font: 700 13px/16px var(--font-inter); paint-order: stroke; stroke: var(--surface-panel); stroke-width: 3px; stroke-linejoin: round; }
   .contract-map .map-world { font-weight: 400; }
-  .contract-map .map-spot.is-other:hover .map-dot { fill: var(--text-primary); }
+  .contract-map .map-spot.is-other:not(.is-available):hover .map-dot { fill: var(--text-primary); }
   .contract-map .is-other text { fill: var(--text-secondary); font-weight: 400; }
   .contract-map .map-realm-name { fill: var(--text-secondary); font-weight: 600; opacity: .85; stroke: none; }
   .map-realm { fill: var(--realm); fill-opacity: .24; stroke: var(--surface-panel); stroke-width: 1.5; }
@@ -627,6 +627,9 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .map-hit { fill: transparent; }
   .map-dot { fill: var(--text-secondary); }
   .is-next .map-dot { fill: var(--surface-panel); stroke: var(--text-primary); stroke-width: 2.5; }
+  .is-available:not(.is-selected) .map-dot { fill: #0a55c4; fill: light-dark(#0a55c4, #63c7ff); }
+  .is-other.is-available .map-dot { stroke: var(--surface-panel); stroke-width: 1.5; }
+  .contract-map .is-other.is-available text { fill: #0a55c4; fill: light-dark(#0a55c4, #63c7ff); font-weight: 600; }
   .is-selected .map-dot { fill: var(--brand-accent); stroke: var(--text-primary); stroke-width: 2.5; }
   #contract-list li.is-selected { border: 1px solid var(--state-selected-indicator); background: var(--surface-panel); box-shadow: inset 4px 0 var(--brand-accent); }
   #contract-list li.is-selected .contract-card { height: auto; border: 0; background: none; box-shadow: none; }
