@@ -18,19 +18,15 @@ export const WORLD_POSITIONS = Object.freeze({
 // Each view is a map year, the area it shows, and where realm names go.
 const WHOLE = { left: -440, right: 572, top: 494, bottom: -440 };
 const VIEWS = {
-  jihad: { map: 3068, bounds: WHOLE, names: [
+  "chaos-unleashed": { map: 3068, bounds: WHOLE, names: [
     ["Lyran Alliance", -300, 90], ["Draconis Combine", 330, 215], ["Federated Suns", 345, -165], ["Capellan Confederation", 50, -320],
     ["Free Worlds League", -200, -200], ["Word of Blake", 8, 36], ["Clan Jade Falcon", -112, 425], ["Clan Wolf", -22, 330], ["Ghost Bear Dominion", 68, 430]
   ] },
-  ilclan: { map: 3152, bounds: WHOLE, names: [
-    ["Lyran Commonwealth", -320, 120], ["Draconis Combine", 330, 215], ["Federated Suns", 345, -165], ["Capellan Confederation", 60, -230],
-    ["Free Worlds League", -220, -200], ["Wolf Empire", -165, -35], ["Rasalhague Dominion", 25, 230], ["Raven Alliance", 490, 180], ["Clan Hell’s Horses", -60, 440]
+  "draconis-reach": { map: 3152, bounds: { left: 48, right: 535, top: 170, bottom: -130 }, names: [
+    ["Draconis Combine", 250, 115], ["Federated Suns", 320, -75], ["Capellan Confederation", 84, -88], ["Raven Alliance", 478, 130]
   ] },
-  "draconis-reach": { map: 3152, bounds: { left: 40, right: 560, top: 250, bottom: -190 }, names: [
-    ["Draconis Combine", 250, 170], ["Federated Suns", 320, -110], ["Capellan Confederation", 78, -120], ["Raven Alliance", 490, 160]
-  ] },
-  hinterlands: { map: 3152, bounds: { left: -350, right: 10, top: 462, bottom: 130 }, names: [
-    ["Lyran Commonwealth", -270, 180], ["Clan Hell’s Horses", -60, 400], ["Rasalhague Dominion", -25, 235], ["Tamar Pact", -68, 195],
+  hinterlands: { map: 3152, bounds: { left: -315, right: -15, top: 450, bottom: 137 }, names: [
+    ["Lyran Commonwealth", -245, 185], ["Clan Hell’s Horses", -60, 400], ["Rasalhague Dominion", -25, 235], ["Tamar Pact", -68, 195],
     ["Vesper Marches", -240, 352], ["Alyina Mercantile League", -145, 360], ["Clan Jade Falcon", -88, 295], ["Arc-Royal Liberty Coalition", -190, 250]
   ] }
 };
@@ -192,11 +188,11 @@ export function renderInnerSphereMap({ view, places, selectedId, nextIds = [], w
 
   const realmNames = names.map(([name, ...at]) => {
     const [x, y] = project(at);
-    const words = width < 560 ? name.split(" ") : [name];
-    const half = Math.max(...words.map(word => word.length)) * 3.4;
-    const box = [x - half, y - 12, x + half, y + 4 + (words.length - 1) * 14];
-    if (!free(box)) return "";
-    taken.push(box);
+    const half = words => Math.max(...words.map(word => word.length)) * 3.4;
+    const box = words => [x - half(words), y - 12, x + half(words), y + 4 + (words.length - 1) * 14];
+    const words = (width < 560 ? [name.split(" ")] : [[name], name.split(" ")]).find(option => free(box(option)));
+    if (!words) return "";
+    taken.push(box(words));
     return '<text class="map-realm-name" text-anchor="middle" y="' + number(y) + '">' + words.map((word, index) => '<tspan x="' + number(x) + '"' + (index ? ' dy="14"' : "") + ">" + word + "</tspan>").join("") + "</text>";
   }).join("");
   const [terraX, terraY] = project([0, 0]).map(number);

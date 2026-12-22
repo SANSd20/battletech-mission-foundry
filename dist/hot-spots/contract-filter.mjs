@@ -1,7 +1,7 @@
 // Groups and filters for the Hot Spots contract cards.
 export const CONTRACT_BOOKS = Object.freeze([
-  { id: "draconis-reach", name: "Draconis Reach", era: "ilclan", where: "The border between the Federated Suns, the Draconis Combine and the Capellan Confederation" },
-  { id: "hinterlands", name: "Hinterlands", era: "ilclan", where: "Space left behind by Clan Jade Falcon, on the far side of the Lyran Commonwealth" },
+  { id: "draconis-reach", name: "Draconis Reach", era: "ilclan" },
+  { id: "hinterlands", name: "Hinterlands", era: "ilclan" },
   { id: "chaos-unleashed", name: "Jihad Hot Spots: 3070", era: "jihad" }
 ]);
 
@@ -53,6 +53,11 @@ export function contractBook(hotSpot) {
   return hotSpot.book || "draconis-reach";
 }
 
+// The dates that have contracts in a book.
+export function bookDates(hotSpots, book) {
+  return CONTRACT_DATES.filter(date => filterContracts(hotSpots, { book, date: date.id }).length);
+}
+
 export function contractEra(hotSpot) {
   return CONTRACT_BOOKS.find(book => book.id === contractBook(hotSpot))?.era;
 }
@@ -72,14 +77,10 @@ export function contractSetting(hotSpot) {
   return { world, date, order: Number(year) * 12 + index, part: (index < 6 ? "Early " : "Late ") + year };
 }
 
-// The ilClan books each cover a region. The Jihad scenarios are on scattered
-// worlds, so they are grouped by half-year in story order.
-export function groupContracts(hotSpots, era) {
-  if (era !== "jihad") {
-    return CONTRACT_BOOKS.filter(book => book.era === era)
-      .map(book => ({ name: book.name, where: book.where, contracts: hotSpots.filter(hotSpot => contractBook(hotSpot) === book.id) }))
-      .filter(group => group.contracts.length);
-  }
+// The Jihad scenarios are on scattered worlds, so they are grouped by half-year
+// in story order. An ilClan region is one group.
+export function groupContracts(hotSpots) {
+  if (hotSpots.some(hotSpot => contractEra(hotSpot) !== "jihad")) return [{ contracts: hotSpots }];
   const groups = new Map();
   for (const hotSpot of [...hotSpots].sort((a, b) => contractSetting(a).order - contractSetting(b).order)) {
     const { part } = contractSetting(hotSpot);
@@ -88,11 +89,11 @@ export function groupContracts(hotSpots, era) {
   return [...groups].map(([name, contracts]) => ({ name, contracts }));
 }
 
-export function filterContracts(hotSpots, { book = "all", era = "", date = "", terrain = "", name = "" } = {}) {
+export function filterContracts(hotSpots, { book = "", era = "", date = "", terrain = "", name = "" } = {}) {
   const plain = value => value.toLowerCase().replaceAll("’", "'");
   const query = plain(name.trim());
   return hotSpots.filter(hotSpot =>
-    (book === "all" || contractBook(hotSpot) === book)
+    (!book || contractBook(hotSpot) === book)
     && (!era || contractEra(hotSpot) === era)
     && (!date || availableIn(hotSpot, date))
     && (!terrain || terrainGroups(hotSpot).includes(terrain))

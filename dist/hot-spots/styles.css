@@ -649,15 +649,12 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .contract-eras strong { flex: 1 0 100%; font: 700 20px/26px var(--font-inter); }
   .contract-eras span { font: 500 14px/20px var(--font-inter); }
   .contract-eras { margin-bottom: 12px; }
-  .contract-books { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
-  .contract-books button { flex: 1 1 auto; }
-  .contract-dates { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .contract-books, .contract-dates { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .contract-books[hidden] { display: none; }
   .contract-books button, .contract-dates button, .contract-filters :is(select, input) { min-height: 44px; padding: 6px 12px; border: 1px solid var(--border-functional); border-radius: 2px; background: var(--surface-panel); color: var(--text-primary); font: var(--type-control); }
   .contract-filters :is(select, input) { width: 100%; font-size: 16px; }
   :is(.contract-books, .contract-dates, .contract-eras) button[aria-pressed="true"] { border-color: var(--state-selected-indicator); background: var(--state-selected-fill); color: var(--text-primary-on-light); }
-  .contract-count { margin: 12px 0 0; color: var(--text-secondary); font: 500 13px/18px var(--font-inter); }
-  .contract-where { margin: -6px 0 12px; color: var(--text-secondary); font: 400 14px/20px var(--font-inter); }
+  .contract-count { margin: 12px 0 10px; color: var(--text-secondary); font: 500 13px/18px var(--font-inter); }
   #contract-list h3 { margin: 20px 0 10px; color: var(--text-primary); font: 700 16px/24px var(--font-inter); }
   .contract-grid { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .contract-card { display: flex; flex-direction: column; gap: 4px; width: 100%; height: 100%; padding: 14px 16px; border: 1px solid var(--border-decorative); background: var(--surface-panel); color: var(--text-primary); text-align: left; }
@@ -712,6 +709,6 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .contract-dates { display: grid; grid-template-columns: repeat(2, 1fr); }
   .contract-dates button { padding-inline: 4px; }
   .contract-dates button:first-child { grid-column: 1 / -1; }
-  .contract-books:not([hidden]) { display: grid; grid-template-columns: auto 1fr 1fr; width: 100%; }
+  .contract-books:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; }
   .contract-books button { padding-inline: 8px; }
 }

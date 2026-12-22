@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { HOT_SPOTS, PLAYER_VISIBLE_HOT_SPOT_IDS } from "../dist/hot-spots/data.mjs";
-import { CONTRACT_BOOKS, CONTRACT_DATES, CONTRACT_ERAS, contractBook, contractSetting, filterContracts, groupContracts, terrainGroups } from "../dist/hot-spots/contract-filter.mjs";
+import { bookDates, CONTRACT_BOOKS, CONTRACT_DATES, CONTRACT_ERAS, contractBook, contractSetting, filterContracts, groupContracts, terrainGroups } from "../dist/hot-spots/contract-filter.mjs";
 
 const visible = PLAYER_VISIBLE_HOT_SPOT_IDS.map(id => HOT_SPOTS.find(hotSpot => hotSpot.id === id));
 const ids = filter => filterContracts(visible, filter).map(hotSpot => hotSpot.id);
@@ -32,10 +32,11 @@ assert.deepEqual(ids({ name: "sian" }), ["celestial-calamity"], "Jihad worlds ar
 assert.deepEqual(ids({ name: "chaos march" }), ["grim-death"], "Jihad realms are searchable");
 assert.deepEqual(ids({ name: "zzz" }), []);
 
-const groups = (filter, era) => groupContracts(filterContracts(visible, { ...filter, era }), era);
-assert.deepEqual(groups({}, "ilclan").map(group => [group.name, group.contracts.length]), [["Draconis Reach", 15], ["Hinterlands", 15]], "ilClan contracts group by region");
-assert.deepEqual(groups({ book: "hinterlands" }, "ilclan").map(group => group.name), ["Hinterlands"], "empty groups are left out");
-assert.deepEqual(groups({}, "jihad").map(group => [group.name, group.contracts.map(hotSpot => hotSpot.id)]), [
+const groups = filter => groupContracts(filterContracts(visible, filter));
+assert.deepEqual(groups({ book: "hinterlands" }).map(group => [group.name, group.contracts.length]), [[undefined, 15]], "a region is one group");
+assert.equal(bookDates(visible, "draconis-reach").length, 6);
+assert.equal(bookDates(visible, "hinterlands").at(-1).id, "3152-2", "dates with no contracts are left out");
+assert.deepEqual(groups({ era: "jihad" }).map(group => [group.name, group.contracts.map(hotSpot => hotSpot.id)]), [
   ["Late 3068", ["one-for-the-money", "leading-edge", "graveyard-shift"]],
   ["Early 3069", ["my-bonnie", "brew-ha-ha"]],
   ["Late 3069", ["brute-force", "living-dead-men", "stirring-the-anthill"]],

@@ -25,7 +25,7 @@ for (const [name, position, realm] of [
 for (const width of [280, 330, 640]) {
   for (const hotSpot of jihad) {
     const next = hotSpot.contractReference.next || [];
-    const svg = renderInnerSphereMap({ view: "jihad", places, selectedId: hotSpot.id, nextIds: next, width });
+    const svg = renderInnerSphereMap({ view: "chaos-unleashed", places, selectedId: hotSpot.id, nextIds: next, width });
     assert.equal(svg.match(/class="map-line"/g)?.length || 0, next.length, hotSpot.name + " has a line to each next scenario");
     assert.equal(svg.match(/is-selected/g).length, 1);
     assert.equal(svg.match(/map-spot/g).length, 13);
@@ -42,8 +42,8 @@ for (const [name, position, realm] of [
 
 const ilclan = HOT_SPOTS.filter(hotSpot => contractEra(hotSpot) === "ilclan");
 assert.deepEqual(ilclan.filter(hotSpot => !WORLD_POSITIONS[hotSpot.name]).map(hotSpot => hotSpot.id).sort(), ["act-of-piracy", "game-worlds", "hinterlands-act-of-piracy"], "only contracts on several worlds are left off the map");
-for (const view of ["ilclan", "draconis-reach", "hinterlands"]) {
-  const shown = ilclan.filter(hotSpot => WORLD_POSITIONS[hotSpot.name] && (view === "ilclan" || contractBook(hotSpot) === view)).map(({ id, name }) => ({ id, name, world: name }));
+for (const view of ["draconis-reach", "hinterlands"]) {
+  const shown = ilclan.filter(hotSpot => WORLD_POSITIONS[hotSpot.name] && contractBook(hotSpot) === view).map(({ id, name }) => ({ id, name, world: name }));
   for (const width of [280, 640]) {
     const svg = renderInnerSphereMap({ view, places: shown, selectedId: shown[0].id, width });
     assert.equal(svg.match(/map-spot/g).length, shown.length);
@@ -52,5 +52,5 @@ for (const view of ["ilclan", "draconis-reach", "hinterlands"]) {
     for (const [, x, y] of svg.matchAll(/class="map-dot" cx="([\d.-]+)" cy="([\d.-]+)"/g)) assert.ok(x > 0 && x < w && y > 0 && y < h, "every world is inside the " + view + " view");
   }
 }
-assert.doesNotMatch(renderInnerSphereMap({ view: "jihad", places, width: 640 }), /is-selected|map-line|undefined/, "nothing is highlighted until a contract is picked");
+assert.doesNotMatch(renderInnerSphereMap({ view: "chaos-unleashed", places, width: 640 }), /is-selected|map-line|undefined/, "nothing is highlighted until a contract is picked");
 console.log("Hot Spots map tests passed.");
