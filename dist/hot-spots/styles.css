@@ -610,7 +610,6 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .contract-eras strong { flex: 1 0 100%; font: 700 20px/26px var(--font-inter); }
   .contract-eras span { font: 500 14px/20px var(--font-inter); }
   .contract-eras { margin-bottom: 12px; }
-  .era-note { margin: 0 0 16px; color: var(--text-secondary); font: 400 15px/22px var(--font-inter); }
   .contract-books { display: flex; flex-wrap: wrap; gap: 6px; }
   .contract-books[hidden] { display: none; }
   .contract-books button, .contract-filters :is(select, input) { min-height: 44px; padding: 6px 12px; border: 1px solid var(--border-functional); border-radius: 2px; background: var(--surface-panel); color: var(--text-primary); font: var(--type-control); }

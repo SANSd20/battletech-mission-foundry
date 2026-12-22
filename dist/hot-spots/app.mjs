@@ -1272,8 +1272,6 @@ function renderContractCards() {
   const elsewhere = narrowed ? filterContracts(VISIBLE_HOT_SPOTS, { ...contractFilter, era: other.id, book: "all" }).length : 0;
   $("#contract-list").innerHTML = groupContracts(matches, era.id).map(group => '<h3>' + esc(group.name) + '</h3>' + (group.where ? '<p class="contract-where">' + esc(group.where) + '</p>' : "") + '<ul class="contract-grid">' + group.contracts.map(contractCard).join("") + '</ul>').join("");
   $("#contract-count").textContent = (matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No " + era.name + " contracts match") + (elsewhere ? ". " + elsewhere + " in " + other.name + "." : matches.length ? "" : ". Try another terrain or name.");
-  $("#era-note").textContent = era.note || "";
-  $("#era-note").hidden = !era.note;
   $("#contract-books").hidden = CONTRACT_BOOKS.filter(book => book.era === era.id).length < 2;
   $$("[data-contract-era]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractEra === era.id)));
   $$("[data-contract-book]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractBook === contractFilter.book)));

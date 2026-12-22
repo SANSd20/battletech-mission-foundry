@@ -8,7 +8,7 @@ export const CONTRACT_BOOKS = Object.freeze([
 // In story order. Every contract in a book shares the book's era.
 export const CONTRACT_ERAS = Object.freeze([
   { id: "jihad", name: "Jihad", years: "3068–3070" },
-  { id: "ilclan", name: "ilClan", years: "3151–3152", note: "Two regions fought over at the same time." }
+  { id: "ilclan", name: "ilClan", years: "3151–3152" }
 ]);
 
 // Printed terrain labels vary by contract, so similar ones share a filter.
