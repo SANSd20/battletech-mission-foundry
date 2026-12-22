@@ -630,11 +630,12 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .is-selected .map-dot { fill: var(--brand-accent); stroke: var(--text-primary); stroke-width: 2.5; }
   #contract-list li.is-selected { border: 1px solid var(--state-selected-indicator); background: var(--surface-panel); box-shadow: inset 4px 0 var(--brand-accent); }
   #contract-list li.is-selected .contract-card { height: auto; border: 0; background: none; box-shadow: none; }
-  .contract-open { display: grid; gap: 6px; padding: 0 16px 16px; }
-  .contract-open p { margin: 8px 0 0; color: var(--text-secondary); font: 600 13px/18px var(--font-inter); }
+  .contract-open { display: grid; gap: 2px; padding: 0 16px 16px; }
+  .contract-open p { margin: 8px 0 -4px; color: var(--text-secondary); font: 600 13px/18px var(--font-inter); }
   .contract-open .button { min-height: 44px; border: 1px solid var(--action-primary-background); background: var(--action-primary-background); color: var(--action-primary-foreground); font: var(--type-control); }
-  .map-next { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-functional); border-radius: 2px; background: var(--surface-panel); color: var(--text-primary); text-align: left; }
-  .map-next strong { font: 700 14px/20px var(--font-inter); }
+  .map-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-height: 32px; padding: 6px 0; border: 0; background: none; color: var(--text-primary); text-align: left; }
+  .map-next strong { font: 600 14px/20px var(--font-inter); text-decoration: underline; text-underline-offset: 3px; }
+  .map-next:hover strong { text-decoration-thickness: 2px; }
   .map-next span { color: var(--text-secondary); font: 400 13px/20px var(--font-inter); }
   .continue-game { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 20px; padding: 10px 10px 10px 16px; border: 1px solid var(--border-decorative); border-left: 4px solid var(--brand-accent); background: var(--surface-panel); }
   .continue-game[hidden] { display: none; }
