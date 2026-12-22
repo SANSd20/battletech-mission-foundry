@@ -1,4 +1,4 @@
-# Mission Foundry — BattleTech Core Rulebook v0.2
+# Mission Foundry — BattleTech Core Rulebook v0.3
 
 Responsive public web application for generating two-sided Standard Missions from the BattleTech Core Rulebook, with an adjacent mission browser for Hot Spots: Draconis Reach, Hot Spots: Hinterlands, Windsor from Shrapnel #22, and the ground scenarios of Jihad Hot Spots: 3070 at `dist/hot-spots/`. This repository contains the page-reference build only; the separate rules-included build is kept local and is not published here.
 
