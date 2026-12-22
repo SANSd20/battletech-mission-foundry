@@ -347,7 +347,6 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .controls > .danger { grid-column: 2; grid-row: 1; }
   .app-grid { grid-template-columns: 1fr; }
   .mission-card { position: static; max-height: none; }
-  .tracker-column { order: 2; }
 }
 @media (max-width: 660px) {
   .topbar { align-items: flex-start; flex-direction: column; gap: 8px; }
@@ -355,7 +354,7 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .shell { width: min(100% - 20px, 1500px); padding-top: 25px; }
   .controls { grid-template-columns: 1fr; gap: 13px; }
   .hotspot-panel { padding-left: 16px; padding-right: 16px; }
-  .hotspot-panel .panel-heading { display: block; }
+
   .setup-boundary { display: inline-block; margin-top: 12px; }
   .hotspot-grid { grid-template-columns: 1fr; gap: 13px; }
   .hotspot-grid .control-group:last-child { grid-column: auto; }
@@ -560,8 +559,7 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .objective-table .counter-control output { font-size: 20px; }
 
   .hotspot-workflow .mission-card-head { padding: 16px; }
-  .hotspot-workflow .mission-card-head { --text-faction-label: #dbe1e6; }
-  .hotspot-workflow .mission-card-head .eyebrow { font-size: 13px; letter-spacing: .04em; }
+  :root .hotspot-workflow .mission-card-head .eyebrow { color: #dbe1e6 !important; font-size: 13px; letter-spacing: .04em; }
   .hotspot-workflow .mission-card-head h2 { font: var(--type-section); letter-spacing: 0; }
   .hotspot-workflow .reference-section { padding: 14px 16px; }
   .hotspot-workflow .contract-reference { padding-block: 0; }
