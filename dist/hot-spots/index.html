@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10151f">
   <title>Mission Foundry — Hot Spots</title>
-  <script src="../shared/appearance.js"></script><link rel="stylesheet" href="styles.css?v=game-worlds-implementation-dark-20261222-v0.3-map-quarters"><link rel="stylesheet" href="../shared/foundation.css">
+  <script src="../shared/appearance.js"></script><link rel="stylesheet" href="styles.css?v=game-worlds-implementation-dark-20261222-v0.3-map-dates"><link rel="stylesheet" href="../shared/foundation.css">
 </head>
 <body>
   <header class="topbar foundry-header" data-foundry-header>
@@ -53,19 +53,20 @@
           <button type="button" id="continue-button" class="button">Continue playing <span aria-hidden="true">→</span></button>
         </div>
         <h2 id="choose-heading" tabindex="-1">Choose a contract</h2>
-        <div id="contract-years" class="contract-years" role="group" aria-label="Year"></div>
-        <div id="contract-quarters" class="contract-quarters" role="group" aria-label="Start date"></div>
-        <div id="contract-explorer" class="contract-explorer" hidden>
+        <div id="contract-eras" class="contract-eras" role="group" aria-label="Era"></div>
+        <div id="contract-dates" class="contract-dates" role="group" aria-label="Date"></div>
+        <div class="contract-explorer">
           <div id="contract-map" class="contract-map"></div>
-          <div id="map-contract" class="map-contract" role="group" aria-label="Contract picked on the map" tabindex="-1"></div>
+          <div class="contract-column">
+            <div id="contract-filters" class="contract-filters">
+              <div id="contract-books" class="contract-books" role="group" aria-label="Region"></div>
+              <label><span class="sr-only">Terrain</span><select id="contract-terrain"></select></label>
+              <label><span class="sr-only">Search by contract, world, or force name</span><input id="contract-search" type="search" placeholder="Search" autocomplete="off"></label>
+            </div>
+            <p id="contract-count" class="contract-count" role="status"></p>
+            <div id="contract-list"></div>
+          </div>
         </div>
-        <div id="contract-filters" class="contract-filters">
-          <div id="contract-books" class="contract-books" role="group" aria-label="Region"></div>
-          <label><span class="sr-only">Terrain</span><select id="contract-terrain"></select></label>
-          <label><span class="sr-only">Search by contract, world, or force name</span><input id="contract-search" type="search" placeholder="Search contract, world, or force" autocomplete="off"></label>
-        </div>
-        <p id="contract-count" class="contract-count" role="status"></p>
-        <div id="contract-list"></div>
         <div class="view-actions">
           <button type="button" id="clear-saved-button" class="button danger">Clear all saved games</button>
         </div>
@@ -188,7 +189,7 @@
 
   <footer class="footer"><span>MISSION FOUNDRY</span><span>Hot Spots: Draconis Reach + Hinterlands + Jihad Hot Spots: 3070 · Local rules reference</span><span>LOCAL v0.3</span></footer>
   <noscript>This browser requires JavaScript for mission selection and objective scoring.</noscript>
-  <script type="module" src="app.mjs?v=fi-003-d2-r1-xhosa-errata-hinterlands-v0.3-map-quarters"></script>
+  <script type="module" src="app.mjs?v=fi-003-d2-r1-xhosa-errata-hinterlands-v0.3-map-dates"></script>
 </body>
 </html>
 

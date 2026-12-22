@@ -1,8 +1,8 @@
 import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=chaos-unleashed-3";
 
 import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-3";
-import { CONTRACT_BOOKS, CONTRACT_ERAS, contractEra, contractSetting, filterContracts, groupContracts, terrainGroups, CONTRACT_QUARTERS, CONTRACT_YEARS, contractYear } from "./contract-filter.mjs?v=quarters";
-import { renderInnerSphereMap } from "./inner-sphere-map.mjs?v=years";
+import { availableIn, CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, contractEra, contractSetting, filterContracts, groupContracts, terrainGroups, CONTRACT_DATES } from "./contract-filter.mjs?v=dates";
+import { renderInnerSphereMap, WORLD_POSITIONS } from "./inner-sphere-map.mjs?v=dates";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
 const $ = selector => document.querySelector(selector);
@@ -1242,7 +1242,7 @@ function renderOpFor() {
     '<div class="reference-citation">Source: ' + esc(table.source || SOURCES.opposingForces) + ' · ' + esc(NAMED_PILOT_HANDICAP_RULE.ref) + '</div></article>';
 }
 
-const contractFilter = { book: "all", year: "ilclan", quarter: "", terrain: "", name: "" };
+const contractFilter = { era: "ilclan", date: "", book: "all", terrain: "", name: "" };
 
 function hasSavedScore(hotSpot) {
   return Object.entries(state.progress).some(([key, value]) => key.startsWith(hotSpot.id + "::") && Boolean(value));
@@ -1252,27 +1252,25 @@ function nextContracts(hotSpot) {
   return (hotSpot.contractReference.next || []).map(id => VISIBLE_HOT_SPOTS.find(item => item.id === id)).filter(Boolean);
 }
 
-// Only the Jihad scenarios link to each other, so only they have a map. It
-// starts on the first scenario of the year until one of them is selected.
+// The Jihad scenarios print their world. The ilClan contracts are named after
+// theirs, except the ones that can be played on several.
+function mapPlace(hotSpot) {
+  const world = contractEra(hotSpot) === "jihad" ? contractSetting(hotSpot).world : hotSpot.name;
+  return WORLD_POSITIONS[world] ? { id: hotSpot.id, name: hotSpot.name, world } : null;
+}
+
 function renderContractMap() {
-  const jihad = VISIBLE_HOT_SPOTS.filter(item => contractEra(item) === "jihad");
-  const inYear = jihad.filter(item => contractYear(item) === contractFilter.year);
-  $("#contract-explorer").hidden = !inYear.length;
-  if (!inYear.length) return;
-  const hotSpot = inYear.includes(currentHotSpot()) ? currentHotSpot() : groupContracts(inYear, "jihad")[0].contracts[0];
-  const setting = contractSetting(hotSpot);
-  const next = nextContracts(hotSpot);
-  $("#map-contract").innerHTML = '<h3>' + esc(hotSpot.name) + '</h3><p>' + esc(setting.world + ", " + hotSpot.realm) + '<br>' + esc(setting.date + " · " + hotSpot.terrain) + '<br>' + esc("Against " + hotSpot.sides[1].name) + '</p>'
-    + '<button type="button" class="button primary" data-contract="' + esc(hotSpot.id) + '">Set up this contract <span aria-hidden="true">→</span></button>'
-    + (next.length
-      ? '<p class="map-next-label">Can lead to</p>' + next.map(item => '<button type="button" class="map-next" data-map-contract="' + esc(item.id) + '"><strong>' + esc(item.name) + '</strong><span>' + esc(item.region) + '</span></button>').join("")
-      : '<p class="map-next-label">The end of the series</p>');
   const width = $("#contract-map").clientWidth;
   if (!width) return;
+  const { era, book } = contractFilter;
+  const matches = filterContracts(VISIBLE_HOT_SPOTS, contractFilter);
+  const inView = VISIBLE_HOT_SPOTS.filter(item => contractEra(item) === era && (book === "all" || contractBook(item) === book));
+  const hotSpot = currentHotSpot();
   $("#contract-map").innerHTML = renderInnerSphereMap({
-    places: jihad.map(item => ({ id: item.id, name: item.name, world: contractSetting(item).world, quiet: !inYear.includes(item) })),
-    selectedId: hotSpot.id, nextIds: next.map(item => item.id), width
-  }) + '<p>Approximate borders at the start of the Jihad, 3068. Select a world to see where it leads.</p>';
+    view: book === "all" ? era : book,
+    places: inView.filter(mapPlace).map(item => ({ ...mapPlace(item), quiet: !matches.includes(item) })),
+    selectedId: hotSpot.id, nextIds: inView.includes(hotSpot) ? nextContracts(hotSpot).map(item => item.id) : [], width
+  }) + '<p>' + (era === "jihad" ? "Approximate borders at the start of the Jihad, 3068" : "Approximate borders in 3152. Blank space is independent or empty") + '.</p>';
 }
 
 // The selected contract if it has a score, otherwise the last one scored, so
@@ -1295,9 +1293,13 @@ function contractCard(hotSpot) {
     const next = nextContracts(hotSpot).map(item => item.name);
     details = line(setting.world + ", " + hotSpot.realm, "contract-place") + line(setting.date + " · " + battlefield)
       + line("Against " + hotSpot.sides[1].name, "contract-sides")
-      + line(next.length ? "Can lead to " + next.join("; ") : "The end of the series", "contract-next");
+      + (next.length && hotSpot.id === currentHotSpot().id ? "" : line(next.length ? "Can lead to " + next.join("; ") : "The end of the series", "contract-next"));
   }
-  return '<li><button type="button" class="contract-card" data-contract="' + esc(hotSpot.id) + '" aria-pressed="' + (hotSpot.id === currentHotSpot().id) + '"><strong>' + esc(hotSpot.name) + '</strong>' + details + (hasSavedScore(hotSpot) ? '<span class="contract-saved">Score saved</span>' : "") + '</button></li>';
+  const selected = hotSpot.id === currentHotSpot().id;
+  const next = nextContracts(hotSpot);
+  return '<li' + (selected ? ' class="is-selected"' : "") + '><button type="button" class="contract-card" data-contract="' + esc(hotSpot.id) + '" aria-pressed="' + selected + '"><strong>' + esc(hotSpot.name) + '</strong>' + details + (hasSavedScore(hotSpot) ? '<span class="contract-saved">Score saved</span>' : "") + '</button>'
+    + (selected ? '<div class="contract-open"><button type="button" class="button primary" data-setup-contract>Set up this contract <span aria-hidden="true">→</span></button>'
+      + (next.length ? '<p>Can lead to</p>' + next.map(item => '<button type="button" class="map-next" data-contract="' + esc(item.id) + '"><strong>' + esc(item.name) + '</strong><span>' + esc(item.region) + '</span></button>').join("") : "") + '</div>' : "") + '</li>';
 }
 
 function renderContractCards() {
@@ -1307,25 +1309,25 @@ function renderContractCards() {
     const step = inProgress.tracks.find(track => Number(track.sequence) === Number(state.trackSequence[inProgress.id]));
     $("#continue-label").textContent = [inProgress.name, step?.label].filter(Boolean).join(" · ");
   }
-  const year = CONTRACT_YEARS.find(item => item.id === contractFilter.year);
+  const era = CONTRACT_ERAS.find(item => item.id === contractFilter.era);
+  const other = CONTRACT_ERAS.find(item => item.id !== era.id);
   const matches = filterContracts(VISIBLE_HOT_SPOTS, contractFilter);
-  const narrowed = contractFilter.terrain || contractFilter.name.trim();
-  const elsewhere = narrowed ? CONTRACT_YEARS.filter(item => item !== year)
-    .map(item => [filterContracts(VISIBLE_HOT_SPOTS, { ...contractFilter, year: item.id, quarter: "", book: "all" }).length, item.name])
-    .filter(([count]) => count).map(([count, name]) => count + " in " + name).join(", ") : "";
-  $("#contract-list").innerHTML = groupContracts(matches, year.era).map(group => '<h3>' + esc(group.name) + '</h3>' + (group.where ? '<p class="contract-where">' + esc(group.where) + '</p>' : "") + '<ul class="contract-grid">' + group.contracts.map(contractCard).join("") + '</ul>').join("");
-  $("#contract-count").textContent = (matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No contracts match in " + year.name) + (elsewhere ? ". " + elsewhere + "." : matches.length ? "" : ". Try another date, region, terrain, or name.");
-  $("#contract-quarters").hidden = year.era !== "ilclan";
-  $$("[data-contract-quarter]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractQuarter === contractFilter.quarter)));
-  $("#contract-books").hidden = CONTRACT_BOOKS.filter(book => book.era === year.era).length < 2;
-  $$("[data-contract-year]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractYear === year.id)));
+  const anywhere = { terrain: contractFilter.terrain, name: contractFilter.name };
+  const elsewhere = contractFilter.terrain || contractFilter.name.trim() ? [
+    [contractFilter.date ? "on other dates" : "", filterContracts(VISIBLE_HOT_SPOTS, { ...anywhere, era: era.id }).length - matches.length],
+    ["in " + other.name, filterContracts(VISIBLE_HOT_SPOTS, { ...anywhere, era: other.id }).length]
+  ].filter(([place, count]) => place && count).map(([place, count]) => count + " " + place).join(", ") : "";
+  $("#contract-list").innerHTML = groupContracts(matches, era.id).map(group => '<h3>' + esc(group.name) + '</h3>' + (group.where ? '<p class="contract-where">' + esc(group.where) + '</p>' : "") + '<ul class="contract-grid">' + group.contracts.map(contractCard).join("") + '</ul>').join("");
+  $("#contract-count").textContent = (matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No " + era.name + " contracts match") + (elsewhere ? ". " + elsewhere + "." : matches.length ? "" : ". Try another date, region, terrain, or name.");
+  $("#contract-dates").innerHTML = [{ id: "", name: "All dates" }, ...CONTRACT_DATES.filter(date => date.era === era.id)].map(date => '<button type="button" data-contract-date="' + date.id + '" aria-pressed="' + (date.id === contractFilter.date) + '">' + esc(date.name) + '</button>').join("");
+  $("#contract-books").hidden = CONTRACT_BOOKS.filter(book => book.era === era.id).length < 2;
+  $$("[data-contract-era]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractEra === era.id)));
   $$("[data-contract-book]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractBook === contractFilter.book)));
   renderContractMap();
 }
 
 function initializeContractFilters() {
-  $("#contract-years").innerHTML = CONTRACT_YEARS.map(year => '<button type="button" data-contract-year="' + year.id + '" aria-pressed="false"><strong>' + esc(year.name) + '</strong><span>' + esc(CONTRACT_ERAS.find(era => era.id === year.era).name) + '</span><span>' + filterContracts(VISIBLE_HOT_SPOTS, { year: year.id }).length + ' contracts</span></button>').join("");
-  $("#contract-quarters").innerHTML = [{ id: "", name: "All dates" }, ...CONTRACT_QUARTERS].map(quarter => '<button type="button" data-contract-quarter="' + quarter.id + '" aria-pressed="false">' + esc(quarter.name) + '</button>').join("");
+  $("#contract-eras").innerHTML = CONTRACT_ERAS.map(era => '<button type="button" data-contract-era="' + era.id + '" aria-pressed="false"><strong>' + esc(era.name) + '</strong><span>' + esc(era.years) + '</span><span>' + filterContracts(VISIBLE_HOT_SPOTS, { era: era.id }).length + ' contracts</span></button>').join("");
   const regions = [{ id: "all", name: "Both regions" }, ...CONTRACT_BOOKS.filter(book => book.era === "ilclan")];
   $("#contract-books").innerHTML = regions.map(region => '<button type="button" data-contract-book="' + region.id + '" aria-pressed="false">' + esc(region.name) + '</button>').join("");
   const terrains = [...new Set(VISIBLE_HOT_SPOTS.flatMap(terrainGroups))].sort();
@@ -2422,13 +2424,29 @@ function resetTrack() {
   renderAll();
 }
 
-$("#view-choose").addEventListener("click", event => {
-  const card = event.target.closest("[data-contract]");
-  if (!card) return;
-  state.hotSpotId = card.dataset.contract;
+// Shows a contract on Choose, and drops any filter that would hide it.
+function selectContract(id) {
+  state.hotSpotId = id;
   state.trackId = null;
+  const hotSpot = currentHotSpot();
+  if (contractFilter.date && !availableIn(hotSpot, contractFilter.date)) {
+    contractFilter.date = contractEra(hotSpot) === "jihad" ? contractSetting(hotSpot).date.split(" ")[1] : "";
+  }
+  if (!filterContracts([hotSpot], contractFilter).length) {
+    contractFilter.terrain = $("#contract-terrain").value = "";
+    contractFilter.name = $("#contract-search").value = "";
+  }
   renderAll();
-  showView("setup");
+  const card = $('#contract-list .contract-card[data-contract="' + id + '"]');
+  card.focus({ preventScroll: true });
+  card.parentElement.scrollIntoView({ block: "nearest" });
+  saveGame();
+}
+
+$("#view-choose").addEventListener("click", event => {
+  if (event.target.closest("[data-setup-contract]")) return showView("setup");
+  const target = event.target.closest("[data-contract], [data-map-contract]");
+  if (target) selectContract(target.dataset.contract || target.dataset.mapContract);
 });
 
 document.addEventListener("click", event => {
@@ -2436,20 +2454,10 @@ document.addEventListener("click", event => {
   if (!next) return;
   state.hotSpotId = next.dataset.nextScenario;
   state.trackId = null;
-  contractFilter.year = contractYear(currentHotSpot());
+  contractFilter.date = "";
+  contractFilter.era = contractEra(currentHotSpot());
   renderAll();
   showView("setup");
-});
-
-$("#contract-explorer").addEventListener("click", event => {
-  const target = event.target.closest("[data-map-contract]");
-  if (!target) return;
-  state.hotSpotId = target.dataset.mapContract;
-  state.trackId = null;
-  contractFilter.year = contractYear(currentHotSpot());
-  renderAll();
-  $("#map-contract").focus({ preventScroll: true });
-  saveGame();
 });
 
 // Draws the map when it first appears and whenever its width changes.
@@ -2465,26 +2473,28 @@ $("#continue-button").addEventListener("click", () => {
   if (inProgress && inProgress.id !== state.hotSpotId) {
     state.hotSpotId = inProgress.id;
     state.trackId = null;
-    contractFilter.year = contractYear(inProgress);
+    contractFilter.date = "";
+    contractFilter.era = contractEra(inProgress);
     renderAll();
   }
   showView("play");
 });
 
-$("#contract-years").addEventListener("click", event => {
-  const button = event.target.closest("[data-contract-year]");
+$("#contract-eras").addEventListener("click", event => {
+  const button = event.target.closest("[data-contract-era]");
   if (!button) return;
-  contractFilter.year = button.dataset.contractYear;
-  contractFilter.quarter = "";
+  contractFilter.era = button.dataset.contractEra;
+  contractFilter.date = "";
   contractFilter.book = "all";
   renderContractCards();
 });
 
-$("#contract-quarters").addEventListener("click", event => {
-  const button = event.target.closest("[data-contract-quarter]");
+$("#contract-dates").addEventListener("click", event => {
+  const button = event.target.closest("[data-contract-date]");
   if (!button) return;
-  contractFilter.quarter = button.dataset.contractQuarter;
+  contractFilter.date = button.dataset.contractDate;
   renderContractCards();
+  $('[data-contract-date="' + contractFilter.date + '"]').focus();
 });
 
 $("#contract-filters").addEventListener("click", event => {
@@ -3043,6 +3053,6 @@ try {
   ui.view = "choose";
   renderAll();
 }
-contractFilter.year = contractYear(currentHotSpot());
+contractFilter.era = contractEra(currentHotSpot());
 renderView();
 saveGame();

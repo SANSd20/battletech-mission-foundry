@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { HOT_SPOTS } from "../dist/hot-spots/data.mjs";
-import { contractEra, contractSetting } from "../dist/hot-spots/contract-filter.mjs";
+import { contractBook, contractEra, contractSetting } from "../dist/hot-spots/contract-filter.mjs";
 import { realmAt, renderInnerSphereMap, WORLD_POSITIONS } from "../dist/hot-spots/inner-sphere-map.mjs";
 
 const jihad = HOT_SPOTS.filter(hotSpot => contractEra(hotSpot) === "jihad");
@@ -25,7 +25,7 @@ for (const [name, position, realm] of [
 for (const width of [280, 330, 640]) {
   for (const hotSpot of jihad) {
     const next = hotSpot.contractReference.next || [];
-    const svg = renderInnerSphereMap({ places, selectedId: hotSpot.id, nextIds: next, width });
+    const svg = renderInnerSphereMap({ view: "jihad", places, selectedId: hotSpot.id, nextIds: next, width });
     assert.equal(svg.match(/class="map-line"/g)?.length || 0, next.length, hotSpot.name + " has a line to each next scenario");
     assert.equal(svg.match(/is-selected/g).length, 1);
     assert.equal(svg.match(/map-spot/g).length, 13);
@@ -33,4 +33,24 @@ for (const width of [280, 330, 640]) {
     assert.doesNotMatch(svg, /NaN|undefined/);
   }
 }
+for (const [name, position, realm] of [
+  ["Tharkad", [-213, 152], "lyran"], ["Luthien", [168, 250], "combine"], ["New Avalon", [266, -111], "suns"], ["Sian", [7, -230], "capellan"],
+  ["Atreus", [-191, -164], "league"], ["Terra", [0, 0], "starleague"],
+  ["Achernar", WORLD_POSITIONS.Achernar, "capellan"], ["Pascagoula", WORLD_POSITIONS.Pascagoula, "combine"], ["Le Blanc", WORLD_POSITIONS["Le Blanc"], "suns"],
+  ["Alyina", WORLD_POSITIONS.Alyina, "alyina"], ["Wotan", WORLD_POSITIONS.Wotan, "horses"], ["Windsor", WORLD_POSITIONS.Windsor, "lyran"]
+]) assert.equal(realmAt(position, 3152), realm, name + " is drawn inside its 3152 realm");
+
+const ilclan = HOT_SPOTS.filter(hotSpot => contractEra(hotSpot) === "ilclan");
+assert.deepEqual(ilclan.filter(hotSpot => !WORLD_POSITIONS[hotSpot.name]).map(hotSpot => hotSpot.id).sort(), ["act-of-piracy", "game-worlds", "hinterlands-act-of-piracy"], "only contracts on several worlds are left off the map");
+for (const view of ["ilclan", "draconis-reach", "hinterlands"]) {
+  const shown = ilclan.filter(hotSpot => WORLD_POSITIONS[hotSpot.name] && (view === "ilclan" || contractBook(hotSpot) === view)).map(({ id, name }) => ({ id, name, world: name }));
+  for (const width of [280, 640]) {
+    const svg = renderInnerSphereMap({ view, places: shown, selectedId: shown[0].id, width });
+    assert.equal(svg.match(/map-spot/g).length, shown.length);
+    assert.doesNotMatch(svg, /NaN|undefined/);
+    const [, w, h] = svg.match(/width="(\d+)" height="(\d+)"/).map(Number);
+    for (const [, x, y] of svg.matchAll(/class="map-dot" cx="([\d.-]+)" cy="([\d.-]+)"/g)) assert.ok(x > 0 && x < w && y > 0 && y < h, "every world is inside the " + view + " view");
+  }
+}
+assert.doesNotMatch(renderInnerSphereMap({ view: "jihad", places, width: 640 }), /is-selected|map-line|undefined/, "nothing is highlighted until a contract is picked");
 console.log("Hot Spots map tests passed.");
