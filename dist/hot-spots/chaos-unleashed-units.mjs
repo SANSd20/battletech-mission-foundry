@@ -1,4 +1,4 @@
-// ’Mech assignment tables for the Chaos Unleashed opposition, from Field Manual: Updates.
+// ’Mech and vehicle assignment tables for the Chaos Unleashed opposition, from Field Manual: Updates.
 // Draconis Reach p. 40 uses a setting’s own tables to replace the ’Mechs in an opposing force.
 // Each row is one 2D6 result (2 to 12) across Light, Medium, Heavy, and Assault. Weights are left out,
 // and plain misprints in model codes are corrected (see docs/rules/chaos-unleashed-interpretations.md).
@@ -9,7 +9,7 @@ const column = (label, page, rows) => ({
   rows: rows.map((row, index) => [String(index + 2), ...row])
 });
 
-export const CHAOS_UNLEASHED_MECH_TABLES = Object.freeze({
+export const CHAOS_UNLEASHED_UNIT_TABLES = Object.freeze({
   "federated-suns-a": column("Federated Suns, column A", 225, [
     ["VLK-QD1 Valkyrie", "FS9-OF Firestarter", "TDR-9NAIS Thunderbolt", "TLR1-0 Templar"],
     ["NTK-2Q Night Hawk", "CN10-B Centurion", "CTS-6Y Cestus", "TLR1-0 Templar"],
@@ -191,5 +191,44 @@ export const CHAOS_UNLEASHED_MECH_TABLES = Object.freeze({
     ["MCY-98 Mercury", "VND-4L Vindicator", "ARC-7L Archer", "Y-H10G Yu Huang"],
     ["WSP-3L Wasp", "PXH-4L Phoenix Hawk", "TSG-9J Ti Ts’ang", "CP-11-A Cyclops"],
     ["WSP-3L Wasp", "PXH-4L Phoenix Hawk", "MAD-5L Marauder", "PLG-4Z Pillager"]
+  ]),
+  "blake-vehicles": column("Word of Blake vehicles", 220, [
+    ["Hawk Moth", "Chaparral", "Zhukov", "Ontos (3058)"],
+    ["Karnov (3058)", "Thor", "Marksman", "Behemoth"],
+    ["Pinto", "Vedette (3058)", "Von Luckner", "SturmFeur"],
+    ["Blizzard", "Hetzer", "Po", "Puma"],
+    ["Cyrano", "Zephyr", "Manticore", "Demolisher"],
+    ["Beagle", "Maxim", "Demon", "Fury"],
+    ["Chevalier", "Condor", "Burke", "Schrek"],
+    ["Galleon (3058)", "Regulator", "Brutus", "Ontos"],
+    ["Main Gauche", "Myrmidon", "Bulldog", "Rhino"],
+    ["Lightning", "Stygian", "Pike", "Partisan"],
+    ["Mantis", "Chaparral", "Padilla", "Alacorn"]
+  ]),
+  "nova-cat-vehicles": column("Clan Nova Cat vehicles", 223, [
+    ["Galleon", "Hetzer", "Athena", "Partisan (3058)"],
+    ["Lightning", "Hachiman", "LRM Carrier", "Puma"],
+    ["Saracen", "Maxim (Clan)", "Demon", "Rhino"],
+    ["Donar", "Bandit (Clan)", "Burke", "SturmFeur"],
+    ["Striker", "Bandit (Clan 2)", "Shoden (Streak)", "Ontos (3058)"],
+    ["Odin", "Hachiman", "Shoden", "Behemoth"],
+    ["Chevalier", "Chaparral", "Ishtar", "Alacorn"],
+    ["Svantovit", "Tyr", "Pike (Clan)", "Heimdall"],
+    ["Asshur", "Zephyr", "Shoden (Streak)", "Schrek"],
+    ["Svantovit (Streak)", "Maxim (Clan)", "Shoden", "Huitzilopochtli"],
+    ["Shamash", "Epona", "Tokugawa", "Demolisher (Clan)"]
+  ]),
+  "capellan-vehicles": column("Capellan Confederation vehicles", 206, [
+    ["Cavalry", "Drillson", "Zhukov", "Hvy LRM Carrier"],
+    ["Galleon", "Lt SRM Carrier", "Zhukov", "Schiltron"],
+    ["Skulker", "Maxim", "LRM Carrier", "Demolisher"],
+    ["Saracen", "Hetzer", "Manticore", "Ontos"],
+    ["Scorpion", "Vedette", "Bulldog", "Schrek"],
+    ["Pegasus", "Vedette", "SRM Carrier", "Ontos"],
+    ["Pegasus", "Hetzer", "Po", "Partisan"],
+    ["Harasser", "Regulator", "Po", "Partisan"],
+    ["Minion", "Regulator", "Morningstar", "Hvy LRM Carrier"],
+    ["Striker", "Condor", "Brutus", "Demolisher"],
+    ["Hawk Moth", "Gladius", "Brutus", "Schiltron"]
   ])
 });

@@ -6,7 +6,7 @@
 // The space scenario, Seed of Discontent, is left out.
 
 import { mapTable, TERRAIN } from "./hinterlands.mjs?v=hinterlands-4";
-import { CHAOS_UNLEASHED_MECH_TABLES as MECHS } from "./chaos-unleashed-units.mjs?v=1";
+import { CHAOS_UNLEASHED_UNIT_TABLES as UNITS } from "./chaos-unleashed-units.mjs?v=1";
 
 const A = "attacker";
 const D = "defender";
@@ -67,7 +67,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
   const baseTrack = id => TRACKS.find(track => track.id === id);
   // Reuses a printed Draconis Reach objective, keeping its name and VP unless changed.
   const keep = (trackId, id, side, changes = {}) => ({ ...baseTrack(trackId).objectives.find(item => item.id === id), side, ...changes });
-  const force = (percent, type, tables, { elite = false, extra = [], note } = {}) => {
+  const force = (percent, type, tables, { elite = false, extra = [], note, vehicles } = {}) => {
     const change = FORCE_CHANGES[percent];
     return {
       sideId: OPPOSITION,
@@ -82,9 +82,10 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
       provisional: [
         ...(change.scaleShift === 1 ? ["At Scale 3 there is no higher list, so use the Scale 3 result plus a second roll on the Scale 1 list."] : []),
         ...([75, 125].includes(percent) ? ["Changes to assets need the Support Force. If you use the all-’Mech Alternate Force, leave it unchanged."] : []),
-        ...(note ? [note] : [])
+        ...(note ? [note] : []),
+        ...(vehicles ? ["Vehicles: after any change to assets, replace each listed combat vehicle with a 2D6 roll on the period vehicle table below, in the column for its weight class. Keep its skill rating. If you have no Battlefield Support card for the result, roll again. APCs, infantry, battle armor, emplacements, artillery, and air support stay as listed."] : [])
       ],
-      tables: tables.map(id => MECHS[id])
+      tables: [...tables, ...(vehicles ? [vehicles] : [])].map(id => UNITS[id])
     };
   };
 
@@ -384,7 +385,8 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
     force: force(150, "Veteran Standard", ["nova-cat"], {
       elite: true,
       extra: ["Replace at least one light ’Mech, and no more than three, with an Ocelot (Jihad Hot Spots: 3070 p. 138). If there is no light ’Mech, replace the lightest one."],
-      note: "Draconis Reach and Hinterlands have no Nova Cat list. The Clan Jade Falcon list from Hinterlands stands in for it, and the period table then supplies Nova Cat ’Mechs."
+      note: "Draconis Reach and Hinterlands have no Nova Cat list. The Clan Jade Falcon list from Hinterlands stands in for it, and the period tables then supply Nova Cat ’Mechs and vehicles.",
+      vehicles: "nova-cat-vehicles"
     }),
     options: [
       option(1, "Polar Mission", "Use Snowfall and Extreme Cold, Level 1 (Core Rulebook pp. 120–121). Treat clear hexes as ice (Core Rulebook p. 124)."),
@@ -436,7 +438,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
     note: "Bring a damaged vehicle full of important passengers home while a Word of Blake hunter force closes in.",
     force: force(100, "Veteran Standard", ["blake-a"], {
       extra: ["One in every six units is Elite, and always at least one: improve its Gunnery by 1 (AS: Skill by 1). Tell your opponent, or note, which units are Elite."],
-      note: "Draconis Reach has no Word of Blake list. The Mercenary list stands in for it, and the period table then supplies Word of Blake ’Mechs."
+      note: "Draconis Reach has no Word of Blake list. The Mercenary list stands in for it, and the period tables then supply Word of Blake ’Mechs and vehicles.", vehicles: "blake-vehicles"
     }),
     options: [
       option(1, "Brutality", "One in every four Word of Blake units is Elite in place of one in six. With Taking One for the Team, add one Elite ’Mech per Scale."),
@@ -516,7 +518,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
     mapRule: "choose Wooded or Hills, then roll on that table for each mapsheet needed.",
     opposition: "Word of Blake Militia, Third Division", faction: "Word of Blake", employer: "Mr. Askai", terms: "corporateRaid", next: ["celestial-calamity", "grim-death"],
     note: "Find and take three hidden targets in a Word of Blake garrison that fights harder as it loses.",
-    force: force(125, "Regular Garrison", ["blake-b"], { note: "Draconis Reach has no Word of Blake list. The Mercenary list stands in for it, and the period table then supplies Word of Blake ’Mechs." }),
+    force: force(125, "Regular Garrison", ["blake-b"], { note: "Draconis Reach has no Word of Blake list. The Mercenary list stands in for it, and the period tables then supply Word of Blake ’Mechs and vehicles.", vehicles: "blake-vehicles" }),
     contractProvisional: ["The scenario option that shows you the commander’s position is left out."],
     options: [
       option(1, "Shorthanded", "Reduce your BV/PV and BSP limits for this track by 25 percent."),
@@ -553,7 +555,8 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
     force: force(200, "Veteran Garrison", ["canopus-a", "capellan-a"], {
       elite: true,
       extra: ["Roll one in every four ’Mechs, rounding down, on the Capellan table as a Death Commando. Roll the rest on the Magistracy of Canopus table."],
-      note: "Draconis Reach has no Canopian list. The Capellan list stands in for it, and the period tables then supply the ’Mechs."
+      note: "Draconis Reach has no Canopian list. The Capellan list stands in for it, and the period tables then supply the ’Mechs. The book has no Canopian vehicle table, so vehicles use the Capellan one.",
+      vehicles: "capellan-vehicles"
     }),
     provisional: [ALLIES("the Dragon’s Breath battalion")],
     contractProvisional: ["The scenario’s gift of equipment for a total victory is left out."],

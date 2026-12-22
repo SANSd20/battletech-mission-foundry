@@ -7,7 +7,7 @@ How the Hot Spots browser converts the Chaos Unleashed scenarios in *Jihad Hot S
 1. *Jihad Hot Spots: 3070* (2008), for the scenarios: sides, terrain, force sizes, options, goals, and special rules.
 2. *Hot Spots: Draconis Reach*, First Printing, for the standard tracks, contract rules, and p. 40, which says how to use older Chaos Campaign tracks.
 3. *BattleTech Core Rulebook*, for weather, minefields, underwater combat, combat drops, and hidden units. Older rule names are matched to the closest current rule.
-4. *Field Manual: Updates* pp. 206–229, for the period 'Mech tables.
+4. *Field Manual: Updates* pp. 206–229, for the period 'Mech and vehicle tables.
 5. A scenario's own rule applies over the general track.
 
 JHS is Jihad Hot Spots: 3070, DR is Draconis Reach, CR is the Core Rulebook, and FMU is Field Manual: Updates.
@@ -38,6 +38,7 @@ These have no official ruling. Those marked "shown" appear in amber in the brows
 | Missing faction lists (shown) | DR pp. 187–201, Hinterlands pp. 137–149 | Word of Blake uses the Mercenary list, Clan Nova Cat the Jade Falcon list, and Canopus the Capellan list. The period table then replaces the 'Mechs. |
 | Table columns (shown) | FMU | Where a scenario names no equipment rating, one is chosen to fit the text: A for named elite regiments, C for a Regular garrison, F for poor militia. |
 | Options | JHS, DR p. 40 | They become command options picked by Command Rights. Options that only help the player are left out. |
+| Vehicles in borrowed lists (shown) | FMU pp. 206, 220, 223 | DR p. 40 replaces only 'Mechs. Where a faction borrows another list (Word of Blake, Nova Cat, Canopus), combat vehicles are replaced from the FMU tables too. FMU has no Canopian vehicle table, so Canopus uses the Capellan one. FMU has no tables for infantry or battle armor, so those stay as listed. |
 | Allied forces (shown) | JHS | Allies in One for the Money, Graveyard Shift, Brew-Ha-Ha, and Celestial Calamity are left off the table. |
 | Player force percentage | JHS | "Up to 25 percent of your force" and similar limits are replaced by the DR Scale limits. |
 | Target buildings (shown) | JHS, DR p. 175 | Damage values for the Brew-Ha-Ha target, the Talitha HPG, and the underwater base are project values. |
@@ -52,7 +53,7 @@ These have no official ruling. Those marked "shown" appear in amber in the brows
 
 ## Corrected misprints
 
-Plain misprints in FMU model codes are corrected, such as CDR for CRD (Crusader), LGV for LGB (Longbow), and zero for the letter O in OmniMech codes. Weights are left out.
+Plain misprints in FMU model codes are corrected, such as CDR for CRD (Crusader), LGV for LGB (Longbow), zero for the letter O in OmniMech codes, and Harrasser for Harasser. Weights are left out.
 
 ## Not included
 

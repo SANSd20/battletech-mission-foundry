@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { FACTION_COLORS, HOT_SPOTS, OPPOSING_FORCE_TABLES, PLAYER_VISIBLE_HOT_SPOT_IDS, TRACKS } from "../dist/hot-spots/data.mjs";
-import { CHAOS_UNLEASHED_MECH_TABLES } from "../dist/hot-spots/chaos-unleashed-units.mjs";
+import { CHAOS_UNLEASHED_UNIT_TABLES } from "../dist/hot-spots/chaos-unleashed-units.mjs";
 
 const scenarios = HOT_SPOTS.filter(hotSpot => hotSpot.book === "chaos-unleashed");
 const byId = id => scenarios.find(hotSpot => hotSpot.id === id);
@@ -12,7 +12,7 @@ const opforTableByFaction = new Function("return " + app.slice(tableStart, app.i
 assert.equal(scenarios.length, 13, "all thirteen ground scenarios are present");
 assert.ok(!scenarios.some(scenario => /discontent/i.test(scenario.name)), "the space scenario is left out");
 
-for (const table of Object.values(CHAOS_UNLEASHED_MECH_TABLES)) {
+for (const table of Object.values(CHAOS_UNLEASHED_UNIT_TABLES)) {
   assert.deepEqual(table.rows.map(row => row[0]), ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], table.title + " covers every 2D6 result");
   for (const row of table.rows) assert.ok(row.length === 5 && row.every(cell => cell && !cell.includes("[") && !cell.includes("]")), table.title + " row " + row[0] + " is complete");
 }
@@ -56,6 +56,8 @@ for (const scenario of scenarios) {
     const { opposition } = variant;
     assert.ok([-1, 0, 1].includes(opposition.scaleShift), label);
     assert.ok(opposition.tables.length && opposition.tables.every(Boolean), label + " has a period ’Mech table");
+    const borrowsList = ["Word of Blake", "Clan Nova Cat", "Magistracy of Canopus"].some(name => opposition.tables[0].title.includes(name.replace("Clan ", "")));
+    assert.equal(opposition.tables.some(table => /vehicles/.test(table.title)), borrowsList, label + " replaces vehicles only when it borrows a list");
     const texts = [...merged.setup, ...merged.setupDetails, ...variant.special, ...opposition.rules, ...opposition.provisional, ...variant.battlefieldRules.map(rule => rule.text), ...rows.map(row => row.text)];
     for (const text of texts) assert.doesNotMatch(text, /undefined|object Object/, label);
     if (step.trackId !== "pushback") {
