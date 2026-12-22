@@ -60,7 +60,8 @@ export function realmAt([x, y]) {
 
 const escape = value => String(value).replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
 
-// places: [{ id, name, world }]. Lines run from the selected place to nextIds.
+// places: [{ id, name, world, quiet }]. A quiet place is only a dot unless it
+// is selected or next. Lines run from the selected place to nextIds.
 export function renderInnerSphereMap({ places, selectedId, nextIds, width }) {
   const scale = width / (BOUNDS.right - BOUNDS.left);
   const height = Math.round((BOUNDS.top - BOUNDS.bottom) * scale);
@@ -153,7 +154,7 @@ export function renderInnerSphereMap({ places, selectedId, nextIds, width }) {
   };
   const drawn = [selected, ...next, ...spots.filter(spot => spot.role === "other")].map(spot => {
     const [x, y] = spot.at.map(number);
-    return '<g class="map-spot is-' + spot.role + '" data-map-contract="' + escape(spot.id) + '"><title>' + escape(spot.name + ", " + spot.world) + '</title><circle class="map-hit" cx="' + x + '" cy="' + y + '" r="16"/><circle class="map-dot" cx="' + x + '" cy="' + y + '" r="' + ({ selected: 8, next: 6, other: 3.5 })[spot.role] + '"/>' + (spot.role === "other" && width < 480 ? "" : label(spot)) + "</g>";
+    return '<g class="map-spot is-' + spot.role + '" data-map-contract="' + escape(spot.id) + '"><title>' + escape(spot.name + ", " + spot.world) + '</title><circle class="map-hit" cx="' + x + '" cy="' + y + '" r="16"/><circle class="map-dot" cx="' + x + '" cy="' + y + '" r="' + ({ selected: 8, next: 6, other: 3.5 })[spot.role] + '"/>' + (spot.role === "other" && spot.quiet ? "" : label(spot)) + "</g>";
   });
 
   const realmNames = REALMS.filter(realm => realm.name).map(realm => {

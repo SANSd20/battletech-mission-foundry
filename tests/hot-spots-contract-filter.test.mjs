@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { HOT_SPOTS, PLAYER_VISIBLE_HOT_SPOT_IDS } from "../dist/hot-spots/data.mjs";
-import { CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, contractSetting, filterContracts, groupContracts, terrainGroups } from "../dist/hot-spots/contract-filter.mjs";
+import { CONTRACT_BOOKS, CONTRACT_ERAS, CONTRACT_QUARTERS, CONTRACT_YEARS, contractBook, contractSetting, filterContracts, groupContracts, terrainGroups } from "../dist/hot-spots/contract-filter.mjs";
 
 const visible = PLAYER_VISIBLE_HOT_SPOT_IDS.map(id => HOT_SPOTS.find(hotSpot => hotSpot.id === id));
 const ids = filter => filterContracts(visible, filter).map(hotSpot => hotSpot.id);
@@ -13,6 +13,11 @@ assert.equal(ids({ book: "chaos-unleashed" }).length, 13);
 assert.deepEqual(ids({ era: "jihad" }), ids({ book: "chaos-unleashed" }), "Jihad Hot Spots: 3070 is the Jihad era");
 assert.equal(ids({ era: "ilclan" }).length, 30, "Draconis Reach, Hinterlands, and Windsor are the ilClan era");
 assert.deepEqual(ids({ era: "jihad", book: "hinterlands" }), [], "era and book filters combine");
+assert.deepEqual(CONTRACT_YEARS.map(year => [year.id, ids({ year: year.id }).length]), [["3068", 3], ["3069", 5], ["3070", 5], ["ilclan", 30]], "every contract has one year choice");
+assert.deepEqual(CONTRACT_QUARTERS.map(quarter => [quarter.id, ids({ quarter: quarter.id, book: "draconis-reach" }).length, ids({ quarter: quarter.id, book: "hinterlands" }).length]),
+  [["3151-2", 14, 4], ["3151-3", 14, 7], ["3151-4", 14, 10], ["3152-1", 14, 9], ["3152-2", 15, 7], ["3152-3", 1, 0]], "quarters match the printed timelines");
+for (const id of CONTRACT_QUARTERS.flatMap(quarter => quarter.hinterlands)) assert.ok(PLAYER_VISIBLE_HOT_SPOT_IDS.includes(id), id + " is a contract");
+assert.deepEqual(ids({ book: "hinterlands" }).filter(id => !CONTRACT_QUARTERS.some(quarter => quarter.hinterlands.includes(id))), ["windsor"], "only Windsor has no printed date");
 for (const book of CONTRACT_BOOKS) assert.ok(CONTRACT_ERAS.some(era => era.id === book.era), book.name + " has a listed era");
 for (const hotSpot of visible) {
   assert.ok(CONTRACT_BOOKS.some(book => book.id === contractBook(hotSpot)), hotSpot.name + " belongs to a listed book");
