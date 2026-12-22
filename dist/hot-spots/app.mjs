@@ -2809,7 +2809,8 @@ $("#clear-saved-button").addEventListener("click", () => {
 // These listeners sit on the document so they run after the control's own handler.
 document.addEventListener("change", saveGame);
 document.addEventListener("click", event => {
-  if (event.target.closest("main button")) saveGame();
+  // A control's own handler may already have replaced it, so use the original path.
+  if (event.composedPath().some(node => node.localName === "button")) saveGame();
 });
 
 $("#shared-rules").innerHTML = GENERAL_RULES.map(renderSharedRule).join("");
