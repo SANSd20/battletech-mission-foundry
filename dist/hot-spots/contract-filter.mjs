@@ -2,7 +2,7 @@
 export const CONTRACT_BOOKS = Object.freeze([
   { id: "draconis-reach", name: "Draconis Reach", era: "ilclan" },
   { id: "hinterlands", name: "Hinterlands", era: "ilclan" },
-  { id: "chaos-unleashed", name: "Chaos Unleashed", era: "jihad" }
+  { id: "chaos-unleashed", name: "Jihad Hot Spots: 3070", era: "jihad" }
 ]);
 
 // In story order. Every contract in a book shares the book's era.

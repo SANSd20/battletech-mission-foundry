@@ -1,6 +1,6 @@
 # Mission Foundry — BattleTech Core Rulebook v0.2
 
-Responsive public web application for generating two-sided Standard Missions from the BattleTech Core Rulebook, with an adjacent mission browser for Hot Spots: Draconis Reach, Hot Spots: Hinterlands, Windsor from Shrapnel #22, and the ground scenarios of Chaos Unleashed (Jihad Hot Spots: 3070) at `dist/hot-spots/`. This repository contains the page-reference build only; the separate rules-included build is kept local and is not published here.
+Responsive public web application for generating two-sided Standard Missions from the BattleTech Core Rulebook, with an adjacent mission browser for Hot Spots: Draconis Reach, Hot Spots: Hinterlands, Windsor from Shrapnel #22, and the ground scenarios of Jihad Hot Spots: 3070 at `dist/hot-spots/`. This repository contains the page-reference build only; the separate rules-included build is kept local and is not published here.
 
 ## Preview
 
@@ -18,7 +18,7 @@ Hot Spots has three steps: Choose (contract, track, side), Set up (Scale, battle
 
 [Hinterlands interpretation register](docs/rules/hinterlands-interpretations.md)
 
-[Chaos Unleashed interpretation register](docs/rules/chaos-unleashed-interpretations.md)
+[Jihad Hot Spots: 3070 interpretation register](docs/rules/chaos-unleashed-interpretations.md)
 
-Run `node tests/mission-data.test.mjs` for the Core Rulebook data smoke test and `node tests/hot-spots.test.mjs` for the Hot Spots browser data and interaction-structure smoke test. Run `node tests/hinterlands.test.mjs` for the Hinterlands contracts and `node tests/chaos-unleashed.test.mjs` for the Chaos Unleashed scenarios. The apps intentionally do not build forces, select physical maps, place counters on a real board, or resolve player choices left to the rulebooks.
+Run `node tests/mission-data.test.mjs` for the Core Rulebook data smoke test and `node tests/hot-spots.test.mjs` for the Hot Spots browser data and interaction-structure smoke test. Run `node tests/hinterlands.test.mjs` for the Hinterlands contracts and `node tests/chaos-unleashed.test.mjs` for the Jihad Hot Spots: 3070 scenarios. The apps intentionally do not build forces, select physical maps, place counters on a real board, or resolve player choices left to the rulebooks.
 

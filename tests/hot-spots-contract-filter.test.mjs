@@ -10,7 +10,7 @@ assert.deepEqual(ids({}), PLAYER_VISIBLE_HOT_SPOT_IDS, "no filter keeps every co
 assert.equal(ids({ book: "draconis-reach" }).length, 15);
 assert.equal(ids({ book: "hinterlands" }).length, 15);
 assert.equal(ids({ book: "chaos-unleashed" }).length, 13);
-assert.deepEqual(ids({ era: "jihad" }), ids({ book: "chaos-unleashed" }), "Chaos Unleashed is the Jihad era");
+assert.deepEqual(ids({ era: "jihad" }), ids({ book: "chaos-unleashed" }), "Jihad Hot Spots: 3070 is the Jihad era");
 assert.equal(ids({ era: "ilclan" }).length, 30, "Draconis Reach, Hinterlands, and Windsor are the ilClan era");
 assert.deepEqual(ids({ era: "jihad", book: "hinterlands" }), [], "era and book filters combine");
 for (const book of CONTRACT_BOOKS) assert.ok(CONTRACT_ERAS.some(era => era.id === book.era), book.name + " has a listed era");

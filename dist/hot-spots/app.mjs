@@ -20,7 +20,7 @@ const opforTableByFaction = {
   "Lyran Alliance": "lyran",
   "Clan Jade Falcon": "jade-falcon",
   "Clan Hell’s Horses": "hells-horses",
-  // Chaos Unleashed factions with no list of their own use the closest one.
+  // Jihad Hot Spots: 3070 factions with no list of their own use the closest one.
   "Clan Nova Cat": "jade-falcon",
   "Magistracy of Canopus": "capellan",
   "Word of Blake": "mercenary-pirate"
@@ -322,7 +322,7 @@ function currentMissionOpForOverride() {
   return MISSION_OPFOR_OVERRIDES[hotSpot.id]?.[selectedSideId] || null;
 }
 
-// Chaos Unleashed scenarios size the opposition as a percentage of the player's force.
+// Jihad Hot Spots: 3070 scenarios size the opposition as a percentage of the player's force.
 function currentOppositionRules() {
   const opposition = resolvedHotSpotStep()?.variant?.opposition;
   return opposition && generatedOpForConfiguration().side?.id === opposition.sideId ? opposition : null;

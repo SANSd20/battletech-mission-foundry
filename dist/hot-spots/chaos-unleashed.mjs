@@ -1,4 +1,4 @@
-// Chaos Unleashed: the thirteen ground scenarios from Jihad Hot Spots: 3070 (2008),
+// Jihad Hot Spots: 3070 (2008): the thirteen ground scenarios of its Chaos Unleashed campaign,
 // converted to Draconis Reach with the procedure on Draconis Reach p. 40.
 // The book gives forces, terrain, options, and objectives, but no contract terms and
 // no Victory Points in the current sense. Those are project decisions and are shown

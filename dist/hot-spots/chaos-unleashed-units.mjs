@@ -1,4 +1,4 @@
-// ’Mech and vehicle assignment tables for the Chaos Unleashed opposition, from Field Manual: Updates.
+// ’Mech and vehicle assignment tables for the Jihad Hot Spots: 3070 opposition, from Field Manual: Updates.
 // Draconis Reach p. 40 uses a setting’s own tables to replace the ’Mechs in an opposing force.
 // Each row is one 2D6 result (2 to 12) across Light, Medium, Heavy, and Assault. Weights are left out,
 // and plain misprints in model codes are corrected (see docs/rules/chaos-unleashed-interpretations.md).

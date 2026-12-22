@@ -102,4 +102,4 @@ const listScale = (scale, scaleShift, sideId) => makeScale(
   () => ({ variant: { opposition: { sideId: "opposition", scaleShift } } }), () => ({ side: { id: sideId } }), { scale });
 assert.deepEqual([listScale(1, 1, "opposition"), listScale(3, 1, "opposition"), listScale(2, -1, "opposition"), listScale(1, -1, "opposition")], [2, 3, 1, 1]);
 assert.equal(listScale(2, 1, "command"), 2, "a generated player force keeps the track Scale");
-console.log("Chaos Unleashed tests passed.");
+console.log("Jihad Hot Spots: 3070 tests passed.");
