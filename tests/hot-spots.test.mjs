@@ -1671,6 +1671,9 @@ for (const [view, control] of [["choose", "contract-list"], ["setup", "winner-co
   assert.match(html, new RegExp('<section id="view-' + view + '"[\\s\\S]*?id="' + control + '"'), view + " step contains " + control);
 }
 assert.match(html, /<div id="hotspot-setup">\s*<section id="view-choose"[\s\S]*<section id="view-setup"[\s\S]*id="complication-configuration"[\s\S]*<\/div>\s*<section id="view-play"/, "Choose and Set up share the delegated setup container; Play sits outside it");
+assert.match(html, /<section id="view-setup"[^>]*aria-labelledby="selected-contract"[\s\S]*?id="hot-spot-track-select"[\s\S]*?id="hot-spot-side-select"[\s\S]*?id="winner-controls"/, "Set up starts with the selected contract, its track and its side");
+assert.match(html, /<section id="view-choose"[\s\S]*?id="continue-game"[^>]*hidden[\s\S]*?id="continue-button"[\s\S]*?id="choose-heading"/, "Choose offers a way back to a game in progress");
+assert.match(app, /state\.hotSpotId = card\.dataset\.contract;[\s\S]{0,60}showView\("setup"\)/, "choosing a contract opens Set up");
 assert.match(html, /id="hotspot-setup-summary"/, "collapsed Hot Spot Setup has a persistent summary target");
 assert.match(html, /id="battlefield-configuration"/, "Hot Spot Setup contains the shared battlefield configuration region");
 assert.match(html, /id="complication-configuration"/, "Hot Spot Setup contains the shared complication configuration region");

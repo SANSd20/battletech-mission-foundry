@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10151f">
   <title>Mission Foundry — Hot Spots</title>
-  <script src="../shared/appearance.js"></script><link rel="stylesheet" href="styles.css?v=game-worlds-implementation-dark-20261222-v0.3-choose-era-3"><link rel="stylesheet" href="../shared/foundation.css">
+  <script src="../shared/appearance.js"></script><link rel="stylesheet" href="styles.css?v=game-worlds-implementation-dark-20261222-v0.3-setup-contract"><link rel="stylesheet" href="../shared/foundation.css">
 </head>
 <body>
   <header class="topbar foundry-header" data-foundry-header>
@@ -48,25 +48,11 @@
 
     <div id="hotspot-setup">
       <section id="view-choose" class="hotspot-view" aria-labelledby="choose-heading">
-        <div class="panel hotspot-panel">
-          <p class="selected-label">Selected contract</p>
-          <h2 id="selected-contract" tabindex="-1"></h2>
-          <div id="hotspot-summary" class="hotspot-summary" aria-live="polite"></div>
-          <div class="hotspot-grid">
-            <div class="control-group">
-              <label id="hot-spot-track-label" for="hot-spot-track-select">Track sequence</label>
-              <select id="hot-spot-track-select"></select>
-            </div>
-            <div class="control-group">
-              <label for="hot-spot-side-select">Military side</label>
-              <select id="hot-spot-side-select"></select>
-            </div>
-          </div>
-          <div class="view-actions">
-            <button type="button" class="button primary" data-view="setup">Set up this track <span aria-hidden="true">→</span></button>
-          </div>
+        <div id="continue-game" class="continue-game" hidden>
+          <p><strong>Game in progress</strong><span id="continue-label"></span></p>
+          <button type="button" id="continue-button" class="button">Continue playing <span aria-hidden="true">→</span></button>
         </div>
-        <h2 id="choose-heading">Choose a contract</h2>
+        <h2 id="choose-heading" tabindex="-1">Choose a contract</h2>
         <div id="contract-eras" class="contract-eras" role="group" aria-label="Era"></div>
         <div id="contract-filters" class="contract-filters">
           <div id="contract-books" class="contract-books" role="group" aria-label="Region"></div>
@@ -80,8 +66,22 @@
         </div>
       </section>
 
-      <section id="view-setup" class="hotspot-view panel hotspot-panel" aria-labelledby="setup-heading" hidden>
-        <h2 id="setup-heading" tabindex="-1">Set up the track</h2>
+      <section id="view-setup" class="hotspot-view panel hotspot-panel" aria-labelledby="selected-contract" hidden>
+        <div class="contract-head">
+          <p class="selected-label">Selected contract</p>
+          <h2 id="selected-contract" tabindex="-1"></h2>
+          <div id="hotspot-summary" class="hotspot-summary" aria-live="polite"></div>
+          <div class="hotspot-grid">
+            <div class="control-group">
+              <label id="hot-spot-track-label" for="hot-spot-track-select">Track sequence</label>
+              <select id="hot-spot-track-select"></select>
+            </div>
+            <div class="control-group">
+              <label for="hot-spot-side-select">Military side</label>
+              <select id="hot-spot-side-select"></select>
+            </div>
+          </div>
+        </div>
         <div id="winner-controls" class="winner-controls"></div>
         <div id="hotspot-campaign-state"></div>
         <div id="scale-choice" class="scale-choice" aria-label="Force Scale selection">
@@ -183,7 +183,7 @@
 
   <footer class="footer"><span>MISSION FOUNDRY</span><span>Hot Spots: Draconis Reach + Hinterlands + Jihad Hot Spots: 3070 · Local rules reference</span><span>LOCAL v0.3</span></footer>
   <noscript>This browser requires JavaScript for mission selection and objective scoring.</noscript>
-  <script type="module" src="app.mjs?v=fi-003-d2-r1-xhosa-errata-hinterlands-v0.3-choose-era-3"></script>
+  <script type="module" src="app.mjs?v=fi-003-d2-r1-xhosa-errata-hinterlands-v0.3-setup-contract"></script>
 </body>
 </html>
 

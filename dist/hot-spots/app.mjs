@@ -1247,6 +1247,14 @@ function hasSavedScore(hotSpot) {
   return Object.entries(state.progress).some(([key, value]) => key.startsWith(hotSpot.id + "::") && Boolean(value));
 }
 
+// The selected contract if it has a score, otherwise the last one scored, so
+// looking at another contract does not hide the way back.
+function gameInProgress() {
+  if (hasSavedScore(currentHotSpot())) return currentHotSpot();
+  const lastKey = Object.keys(state.progress).filter(key => state.progress[key]).at(-1);
+  return lastKey && VISIBLE_HOT_SPOTS.find(hotSpot => lastKey.startsWith(hotSpot.id + "::"));
+}
+
 function contractCard(hotSpot) {
   const line = (text, className = "") => '<span' + (className ? ' class="' + className + '"' : "") + '>' + esc(text) + '</span>';
   // Table-result and hex-type lists are options rather than a track count.
@@ -1265,6 +1273,12 @@ function contractCard(hotSpot) {
 }
 
 function renderContractCards() {
+  const inProgress = gameInProgress();
+  $("#continue-game").hidden = !inProgress;
+  if (inProgress) {
+    const step = inProgress.tracks.find(track => Number(track.sequence) === Number(state.trackSequence[inProgress.id]));
+    $("#continue-label").textContent = [inProgress.name, step?.label].filter(Boolean).join(" · ");
+  }
   const era = CONTRACT_ERAS.find(item => item.id === contractFilter.era);
   const other = CONTRACT_ERAS.find(item => item.id !== era.id);
   const matches = filterContracts(VISIBLE_HOT_SPOTS, contractFilter);
@@ -2381,8 +2395,7 @@ $("#contract-list").addEventListener("click", event => {
   state.hotSpotId = card.dataset.contract;
   state.trackId = null;
   renderAll();
-  $("#selected-contract").focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  showView("setup");
 });
 
 document.addEventListener("click", event => {
@@ -2390,8 +2403,20 @@ document.addEventListener("click", event => {
   if (!next) return;
   state.hotSpotId = next.dataset.nextScenario;
   state.trackId = null;
+  contractFilter.era = contractEra(currentHotSpot());
   renderAll();
-  showView("choose");
+  showView("setup");
+});
+
+$("#continue-button").addEventListener("click", () => {
+  const inProgress = gameInProgress();
+  if (inProgress && inProgress.id !== state.hotSpotId) {
+    state.hotSpotId = inProgress.id;
+    state.trackId = null;
+    contractFilter.era = contractEra(inProgress);
+    renderAll();
+  }
+  showView("play");
 });
 
 $("#contract-eras").addEventListener("click", event => {
@@ -2896,19 +2921,23 @@ function renderView() {
     if (step.dataset.view === ui.view) step.setAttribute("aria-current", "step");
     else step.removeAttribute("aria-current");
   });
-  $("#hotspot-setup-summary").hidden = ui.view === "choose";
+  $("#hotspot-setup-summary").hidden = ui.view !== "play";
   if (ui.view === "choose") renderContractCards();
   $("#view-play").dataset.panel = ui.panel;
   $$("[data-play-panel]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.playPanel === ui.panel)));
 }
 
+// Going back to the list returns to the same place in it.
+let chooseScroll = 0;
+
 function showView(view) {
+  if (ui.view === "choose") chooseScroll = window.scrollY;
   ui.view = view;
   renderView();
-  const heading = $({ choose: "#selected-contract", setup: "#setup-heading", play: "#derived-track-title" }[ui.view]);
+  const heading = $({ choose: "#choose-heading", setup: "#selected-contract", play: "#derived-track-title" }[ui.view]);
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  window.scrollTo(0, view === "choose" ? chooseScroll : 0);
 }
 
 $$("button[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
