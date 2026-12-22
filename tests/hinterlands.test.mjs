@@ -75,6 +75,11 @@ for (const hotSpot of HOT_SPOTS) for (const step of hotSpot.tracks) for (const s
   const configuration = configurationFor(hotSpot, step, side.id);
   const table = tableMap[configuration.faction];
   if (hotSpot.book === "hinterlands") assert.ok(table, hotSpot.name + " has an opposing force list");
+  if (hotSpot.book === "chaos-unleashed") {
+    // These scenarios name the opposing faction and borrow the closest list for it.
+    assert.equal(configuration.faction, hotSpot.sides.find(other => other.id !== side.id).faction, hotSpot.name + " keeps its printed opposing faction");
+    continue;
+  }
   if (table) assert.equal(hinterlandsTables.includes(table), hotSpot.book === "hinterlands", hotSpot.name + " uses its own book’s opposing force list");
 }
 const alyinaConfiguration = configurationFor(byId("alyina"), byId("alyina").tracks[0], "lone-wolves");

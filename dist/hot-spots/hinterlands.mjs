@@ -20,13 +20,13 @@ const AGOAC = "A Game of Armored Combat";
 const CI = "Clan Invasion";
 const BEGINNER = "BattleTech: Beginner Box";
 
-const mapTable = (title, rows, roll = "1D6") => ({
+export const mapTable = (title, rows, roll = "1D6") => ({
   title: title + " · Mapsheets (" + roll + ")",
   headers: ["Roll", "Mapsheet", "Source"],
   rows: rows.map((row, index) => row.length === 3 ? row : [String(index + 1), ...row])
 });
 
-const TERRAIN = {
+export const TERRAIN = {
   desert: mapTable("Desert", [["Badlands #1", MP_DESERT], ["Badlands #2", MP_DESERT], ["Desert #2", AGOAC], ["Sand Drifts #1", MP_DESERT], ["Barren Lands #1", CI], ["Barren Lands #2", CI]]),
   wooded: mapTable("Wooded", [["Woodland", MP_GRASS], ["Scattered Woods", "Mercenaries"], ["Grassland #3", AGOAC], ["Rolling Hills #2", CI], ["Desert #3", AGOAC], ["Rolling Hills #1", MP_GRASS]]),
   urban: mapTable("Urban", [["Corporate Campus", MP_CITY], ["Family Quarters", MP_CITY], ["HPG Heliport", MP_CITY], ["Business District", MP_CITY], ["Shopping District", MP_CITY], ["HPG Offices", MP_CITY]]),

@@ -1,7 +1,7 @@
-import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=hinterlands-3";
+import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=chaos-unleashed-1";
 
-import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=hinterlands-3";
-import { CONTRACT_BOOKS, contractBook, filterContracts, terrainGroups } from "./contract-filter.mjs?v=1";
+import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-1";
+import { CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, filterContracts, terrainGroups } from "./contract-filter.mjs?v=2";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
 const $ = selector => document.querySelector(selector);
@@ -17,8 +17,13 @@ const opforTableByFaction = {
   "Clan Sea Fox": "raven-alliance",
   "Mercenary (Hinterlands)": "hinterlands-mercenary-pirate",
   "Lyran Commonwealth": "lyran",
+  "Lyran Alliance": "lyran",
   "Clan Jade Falcon": "jade-falcon",
-  "Clan Hell’s Horses": "hells-horses"
+  "Clan Hell’s Horses": "hells-horses",
+  // Jihad Hot Spots: 3070 factions with no list of their own use the closest one.
+  "Clan Nova Cat": "jade-falcon",
+  "Magistracy of Canopus": "capellan",
+  "Word of Blake": "mercenary-pirate"
 };
 
 const state = {
@@ -141,12 +146,16 @@ function isHinterlands(hotSpot) {
   return hotSpot?.book === "hinterlands";
 }
 
+function isChaosUnleashed(hotSpot) {
+  return hotSpot?.book === "chaos-unleashed";
+}
+
 function usesInteractiveComplications(hotSpot) {
-  return isHinterlands(hotSpot) || interactiveComplicationContracts.has(hotSpot.id);
+  return isHinterlands(hotSpot) || isChaosUnleashed(hotSpot) || interactiveComplicationContracts.has(hotSpot.id);
 }
 
 function usesSimplifiedSetup(hotSpot) {
-  return isHinterlands(hotSpot) || simplifiedContracts.has(hotSpot.id);
+  return isHinterlands(hotSpot) || isChaosUnleashed(hotSpot) || simplifiedContracts.has(hotSpot.id);
 }
 
 function complicationRowKey(row, index) {
@@ -276,6 +285,9 @@ function generatedOpForConfiguration() {
     faction = choice?.faction || opposing?.faction;
     // Each book uses its own opposing force lists.
     if (faction === "Mercenary") faction = "Mercenary (Hinterlands)";
+  } else if (hotSpot.book === "chaos-unleashed") {
+    // The scenario names the opposing faction, so it is never replaced.
+    faction = opposing?.faction;
   } else if (["le-blanc", "xhosa-vii"].includes(hotSpot.id)) {
     choices = [{ value: "house", label: "House Military" }, { value: "mercenary", label: "Mercenary" }];
     const type = state.opforForceTypes[hotSpot.id + "::" + opposing?.id] || "house";
@@ -310,10 +322,20 @@ function currentMissionOpForOverride() {
   return MISSION_OPFOR_OVERRIDES[hotSpot.id]?.[selectedSideId] || null;
 }
 
+// Jihad Hot Spots: 3070 scenarios size the opposition as a percentage of the player's force.
+function currentOppositionRules() {
+  const opposition = resolvedHotSpotStep()?.variant?.opposition;
+  return opposition && generatedOpForConfiguration().side?.id === opposition.sideId ? opposition : null;
+}
+
+function opForListScale() {
+  return Math.min(3, Math.max(1, state.scale + (currentOppositionRules()?.scaleShift || 0)));
+}
+
 function currentOpForScale() {
   const override = currentMissionOpForOverride();
   const source = override || currentOpForTable();
-  return source?.scales[String(Math.min(3, Math.max(1, state.scale)))] || null;
+  return source?.scales[String(opForListScale())] || null;
 }
 
 function currentOpForRow() {
@@ -1139,6 +1161,13 @@ function renderGameWorldTeamGenerator(generator) {
   return '<article class="opfor-card"><div class="opfor-card-head"><div><span class="panel-kicker">TAKING ONE FOR THE TEAM · TEAM DUEL</span><h3>Generated opposing team</h3><p>Standard opposing-force composition · Scale ' + esc(String(state.scale)) + '</p></div></div>' + renderGeneratorTable("Gladiator Faction", generator.factions) + '<p class="campaign-state-note"><strong>Team clarification:</strong> Republic of the Sphere (2–4) is reroll-only. NCKestrel clarified on Discord: “Reroll Republic. There’s no rules for how to use the RATs to make a team.” The clarification is reported in forum post #40 and is not published master errata.</p>' + selector + factionReference + '<p class="opfor-rule">The generated team uses the standard Scale and BV/PV limits, risks no Support Points, receives half combat pay rounded down, and may use the printed successful-track purchase option.</p><div class="reference-citation">Source: Draconis Reach pp. 39, 129, 131, 186–201 · Forum post #40 reports the accepted Discord clarification</div></article>';
 }
 
+function renderOppositionRules() {
+  const opposition = currentOppositionRules();
+  if (!opposition) return "";
+  return '<div class="opposition-rules"><strong>Fit this force to the scenario</strong><ul class="rule-list">' + opposition.rules.map(rule => '<li>' + esc(rule) + '</li>').join("") + '</ul>' +
+    renderProvisionalRules(opposition.provisional) + opposition.tables.map(table => renderGeneratorTable(table.title, table)).join("") + '</div>';
+}
+
 function renderOpFor() {
   const container = $("#opfor-display");
   if (!container) return;
@@ -1203,16 +1232,16 @@ function renderOpFor() {
   const generatedTitle = hotSpot.id === "act-of-piracy" ? "Generated scenario force" : "Generated opposing force";
   const generatedLabel = hotSpot.id === "act-of-piracy" ? "Law-controlled force" : "Generated opponent";
   container.innerHTML =
-    '<article class="opfor-card"><div class="opfor-card-head"><div><span class="panel-kicker">TAKING ONE FOR THE TEAM</span><h3>' + generatedTitle + '</h3><p>' + esc(selected.name) + ' · ' + esc(table.label) + ' · Scale ' + esc(String(state.scale)) + ' · Result ' + esc(row?.roll || "—") + '</p></div><label class="opfor-roll-control" for="opfor-roll"><span>Your 1D6 roll</span><select id="opfor-roll" aria-label="Your 1D6 roll">' + opforRollOptions() + '</select></label></div>' +
+    '<article class="opfor-card"><div class="opfor-card-head"><div><span class="panel-kicker">TAKING ONE FOR THE TEAM</span><h3>' + generatedTitle + '</h3><p>' + esc(selected.name) + ' · ' + esc(table.label) + ' · Scale ' + esc(String(opForListScale())) + ' · Result ' + esc(row?.roll || "—") + '</p></div><label class="opfor-roll-control" for="opfor-roll"><span>Your 1D6 roll</span><select id="opfor-roll" aria-label="Your 1D6 roll">' + opforRollOptions() + '</select></label></div>' +
     forceTypeControl + '<div class="opfor-card-meta"><span>' + generatedLabel + ': <strong>' + esc(selected.name) + '</strong></span><span>Faction table: <strong>' + esc(table.label) + '</strong></span><span>Source p. ' + esc(String(scale?.sourcePage || "—")) + '</span></div>' +
     '<div class="opfor-result"><div class="opfor-result-label">1D6 result</div><output>' + esc(String(state.opforRoll)) + '</output><span>Choose the result you rolled at the table.</span></div>' +
-    piracyNote + clanNote + forceBody +
+    piracyNote + clanNote + forceBody + renderOppositionRules() +
     '<p class="opfor-note"><strong>' + esc(NAMED_PILOT_HANDICAP_RULE.title) + ':</strong> ' + esc(NAMED_PILOT_HANDICAP_RULE.text) + '</p>' +
     '<p class="opfor-rule">Use the Primary Force. Add the Support Force when the required Battlefield Support rules are available; otherwise use the Alternate Force for an all-’Mech force.</p>' +
     '<div class="reference-citation">Source: ' + esc(table.source || SOURCES.opposingForces) + ' · ' + esc(NAMED_PILOT_HANDICAP_RULE.ref) + '</div></article>';
 }
 
-const contractFilter = { book: "all", terrain: "", name: "" };
+const contractFilter = { book: "all", era: "", terrain: "", name: "" };
 
 function hasSavedScore(hotSpot) {
   return Object.entries(state.progress).some(([key, value]) => key.startsWith(hotSpot.id + "::") && Boolean(value));
@@ -1230,13 +1259,14 @@ function renderContractCards() {
     const contracts = matches.filter(hotSpot => contractBook(hotSpot) === book.id);
     return contracts.length ? '<h3>' + esc(book.name) + '</h3><ul class="contract-grid">' + contracts.map(card).join("") + '</ul>' : "";
   }).join("");
-  $("#contract-count").textContent = matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No contracts match. Try another terrain or name.";
+  $("#contract-count").textContent = matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No contracts match. Try another book, era, terrain, or name.";
   $$("[data-contract-book]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractBook === contractFilter.book)));
 }
 
 function initializeContractFilters() {
   const books = [{ id: "all", name: "All" }, ...CONTRACT_BOOKS];
   $("#contract-books").innerHTML = books.map(book => '<button type="button" data-contract-book="' + book.id + '" aria-pressed="false">' + esc(book.name) + " " + VISIBLE_HOT_SPOTS.filter(hotSpot => book.id === "all" || contractBook(hotSpot) === book.id).length + '</button>').join("");
+  $("#contract-era").innerHTML = '<option value="">Any era</option>' + CONTRACT_ERAS.map(era => '<option value="' + esc(era.id) + '">' + esc(era.name) + '</option>').join("");
   const terrains = [...new Set(VISIBLE_HOT_SPOTS.flatMap(terrainGroups))].sort();
   $("#contract-terrain").innerHTML = '<option value="">Any terrain</option>' + terrains.map(terrain => '<option value="' + esc(terrain) + '">' + esc(terrain) + '</option>').join("");
 }
@@ -2086,12 +2116,19 @@ function renderCurrentTrackInputs() {
   return "";
 }
 
+function renderNextScenarios(ids) {
+  if (!ids) return "";
+  const buttons = ids.map(id => VISIBLE_HOT_SPOTS.find(hotSpot => hotSpot.id === id)).filter(Boolean)
+    .map(hotSpot => '<button type="button" class="button" data-next-scenario="' + esc(hotSpot.id) + '">' + esc(hotSpot.name) + '</button>').join("");
+  return '<div class="next-scenarios"><strong>Next scenario</strong>' + (buttons ? '<p>The book suggests one of these.</p><div class="view-actions">' + buttons + '</div>' : '<p>This is the last scenario in the series.</p>') + '</div>';
+}
+
 function renderContractReference() {
   const reference = currentHotSpot().contractReference;
   if (!reference) return "";
   const section = (title, items) => items?.length ? '<div><strong>' + esc(title) + '</strong><ul class="rule-list">' + items.map(item => '<li>' + esc(item) + '</li>').join("") + '</ul></div>' : "";
   const tables = (reference.tables || []).map(table => '<div><strong>' + esc(table.title) + '</strong>' + renderGeneratorTable("", table) + '</div>').join("");
-  return '<details class="reference-section contract-reference"><summary>Contract Reference<span>Campaign progression and victory</span></summary>' + section("Contracts", reference.summary) + section("Progression", reference.progression) + tables + section("Victory", reference.victory) + section("Purchase Options", reference.purchaseOptions) + (reference.provisional?.length ? '<div><strong>Provisional interpretations</strong>' + renderProvisionalRules(reference.provisional) + '</div>' : "") + '</details>';
+  return '<details class="reference-section contract-reference"><summary>Contract Reference<span>Campaign progression and victory</span></summary>' + section("Contracts", reference.summary) + section("Progression", reference.progression) + tables + section("Victory", reference.victory) + section("Purchase Options", reference.purchaseOptions) + (reference.provisional?.length ? '<div><strong>Provisional interpretations</strong>' + renderProvisionalRules(reference.provisional) + '</div>' : "") + renderNextScenarios(reference.next) + '</details>';
 }
 
 function renderReference() {
@@ -2334,6 +2371,15 @@ $("#contract-list").addEventListener("click", event => {
   window.scrollTo(0, 0);
 });
 
+document.addEventListener("click", event => {
+  const next = event.target.closest("[data-next-scenario]");
+  if (!next) return;
+  state.hotSpotId = next.dataset.nextScenario;
+  state.trackId = null;
+  renderAll();
+  showView("choose");
+});
+
 $("#contract-filters").addEventListener("click", event => {
   const button = event.target.closest("[data-contract-book]");
   if (!button) return;
@@ -2342,6 +2388,7 @@ $("#contract-filters").addEventListener("click", event => {
 });
 
 $("#contract-filters").addEventListener("input", () => {
+  contractFilter.era = $("#contract-era").value;
   contractFilter.terrain = $("#contract-terrain").value;
   contractFilter.name = $("#contract-search").value;
   renderContractCards();
@@ -2834,14 +2881,16 @@ function renderView() {
   $$("[data-play-panel]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.playPanel === ui.panel)));
 }
 
-$$("button[data-view]").forEach(button => button.addEventListener("click", () => {
-  ui.view = button.dataset.view;
+function showView(view) {
+  ui.view = view;
   renderView();
   const heading = $({ choose: "#selected-contract", setup: "#setup-heading", play: "#derived-track-title" }[ui.view]);
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
   window.scrollTo(0, 0);
-}));
+}
+
+$$("button[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
 
 $$("[data-play-panel]").forEach(button => button.addEventListener("click", () => {
   ui.panel = button.dataset.playPanel;

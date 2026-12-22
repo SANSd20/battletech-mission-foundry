@@ -153,6 +153,12 @@ button, select { cursor: pointer; }
 .opfor-instruction small { margin-top: 5px; color: #5d6b74; font-size: 11px; }
 .opfor-note, .opfor-rule { margin: 0; padding: 0 13px 12px; color: #53636b; font-size: 11px; }
 .opfor-rule { padding-top: 2px; }
+.opposition-rules { margin: 0 13px 12px; padding: 12px 0; border-top: 1px solid #d3dfda; }
+.opposition-rules > strong, .next-scenarios > strong { color: var(--ink); font-size: 14px; }
+.opposition-rules > .rule-list { margin-bottom: 12px; }
+.opposition-rules .shared-rule-table { min-width: 520px; }
+.opposition-rules .shared-rule-table th, .opposition-rules .shared-rule-table td { width: 22%; padding: 6px 7px; }
+.opposition-rules .shared-rule-table th:first-child, .opposition-rules .shared-rule-table td:first-child { width: 12%; }
 .opfor-unavailable { padding: 15px; }
 .opfor-unavailable h3 { margin: 5px 0 6px; color: var(--ink); font-size: 18px; }
 .opfor-unavailable p { margin: 6px 0 0; color: #53636b; font-size: 12px; }

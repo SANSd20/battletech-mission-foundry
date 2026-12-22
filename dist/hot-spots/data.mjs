@@ -1,4 +1,5 @@
-import { createHinterlandsHotSpots, FLASHPOINT_TRACK } from "./hinterlands.mjs?v=hinterlands-3";
+import { createHinterlandsHotSpots, FLASHPOINT_TRACK } from "./hinterlands.mjs?v=hinterlands-4";
+import { createChaosUnleashedHotSpots } from "./chaos-unleashed.mjs?v=1";
 import { HINTERLANDS_OPPOSING_FORCE_TABLES } from "./hinterlands-opfor.mjs?v=hinterlands-1";
 
 export const SOURCES = {
@@ -1720,6 +1721,11 @@ export const FACTION_COLORS = {
   "Clan Sea Fox": "#2A9FBE",
   "Raven Alliance": "#2A9FBE",
   "Clan Hell’s Horses": "#C98A3A",
+  "Clan Jade Falcon": "#4FA35A",
+  "Clan Nova Cat": "#7C8FD6",
+  "Lyran Alliance": "#4B8FD0",
+  "Magistracy of Canopus": "#3FA796",
+  "Word of Blake": "#8E9BA8",
   "Mercenary": "#B6783D",
   "Corporate": "#DE7C22",
   "Local": "#7B95A5",
@@ -3683,6 +3689,7 @@ const newIvaarsenAssaultVariant = newIvaarsenOverlay("assault", {
 });
 
 const HINTERLANDS_HOT_SPOTS = createHinterlandsHotSpots({ TRACKS, factionSide });
+const CHAOS_UNLEASHED_HOT_SPOTS = createChaosUnleashedHotSpots({ TRACKS, factionSide });
 
 export const HOT_SPOTS = [
   {
@@ -4126,9 +4133,10 @@ export const HOT_SPOTS = [
       })
     ]
   },
-  ...HINTERLANDS_HOT_SPOTS
+  ...HINTERLANDS_HOT_SPOTS,
+  ...CHAOS_UNLEASHED_HOT_SPOTS
 ];
 
-export const PLAYER_VISIBLE_HOT_SPOT_IDS = Object.freeze(["achernar", "alta-vista", "dahar-iv", "le-blanc", "lucerne", "melcher", "new-ivaarsen", "pascagoula", "protection", "sun-prairie", "tigress", "xhosa-vii", "act-of-piracy", "game-worlds", "mallorys-world", ...HINTERLANDS_HOT_SPOTS.map(hotSpot => hotSpot.id)]);
+export const PLAYER_VISIBLE_HOT_SPOT_IDS = Object.freeze(["achernar", "alta-vista", "dahar-iv", "le-blanc", "lucerne", "melcher", "new-ivaarsen", "pascagoula", "protection", "sun-prairie", "tigress", "xhosa-vii", "act-of-piracy", "game-worlds", "mallorys-world", ...HINTERLANDS_HOT_SPOTS.map(hotSpot => hotSpot.id), ...CHAOS_UNLEASHED_HOT_SPOTS.map(hotSpot => hotSpot.id)]);
 
 
