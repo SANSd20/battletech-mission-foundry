@@ -7,6 +7,7 @@ How the Hot Spots browser combines *Hot Spots: Hinterlands* contracts with *Hot 
 1. *Hot Spots: Hinterlands*, Second Printing, with official errata v2.41 (25 August 2025), for contracts, complications, hires, and opposing force tables.
 2. *Hot Spots: Draconis Reach*, First Printing, with its current master errata, for the standard tracks and shared campaign rules. It supersedes the Hinterlands track pages, so errata for those pages (pp. 23–28) are not applied.
 3. A contract's own rule applies over the general track.
+4. Taking One for the Team uses the opposing force lists from the contract's own book: Hinterlands pp. 137–149 for Hinterlands contracts and Draconis Reach pp. 186–201 for Draconis Reach contracts (project decision, 22 December 2026).
 
 Contracts are in `dist/hot-spots/hinterlands.mjs` and opposing forces in `dist/hot-spots/hinterlands-opfor.mjs`.
 
@@ -30,7 +31,6 @@ These have no official ruling. Those marked "shown" appear in amber in the brows
 | Roll Twice (shown) | DR p. 30 | The same Command Rights modifier applies to both secondary rolls, with no more than two effects. |
 | Turn-limit complications | Benfled, Toland | The reduction applies to the Draconis Reach turn limit. |
 | Battlefield size | DR track and terrain rules | One mapsheet at Scale 1 and two at Scales 2–3, unless the track or contract sets its own. |
-| Generated mercenaries | HH pp. 137–139, DR pp. 186–201 | Both mercenary tables are offered. Draconis Reach is the default. |
 
 ## Not included
 
