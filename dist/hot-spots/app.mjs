@@ -2424,13 +2424,23 @@ function resetTrack() {
   renderAll();
 }
 
+function jihadYear(hotSpot) {
+  return contractEra(hotSpot) === "jihad" ? contractSetting(hotSpot).date.split(" ")[1] : "";
+}
+
+// Turns Choose to the current contract's book. The Jihad opens on its year.
+function showCurrentBook() {
+  contractFilter.book = contractBook(currentHotSpot());
+  contractFilter.date = jihadYear(currentHotSpot());
+}
+
 // Shows a contract on Choose, and drops any filter that would hide it.
 function selectContract(id) {
   state.hotSpotId = id;
   state.trackId = null;
   const hotSpot = currentHotSpot();
   if (contractFilter.date && !availableIn(hotSpot, contractFilter.date)) {
-    contractFilter.date = contractEra(hotSpot) === "jihad" ? contractSetting(hotSpot).date.split(" ")[1] : "";
+    contractFilter.date = jihadYear(hotSpot);
   }
   if (!filterContracts([hotSpot], contractFilter).length) {
     contractFilter.terrain = $("#contract-terrain").value = "";
@@ -2454,8 +2464,7 @@ document.addEventListener("click", event => {
   if (!next) return;
   state.hotSpotId = next.dataset.nextScenario;
   state.trackId = null;
-  contractFilter.date = "";
-  contractFilter.book = contractBook(currentHotSpot());
+  showCurrentBook();
   renderAll();
   showView("setup");
 });
@@ -2473,8 +2482,7 @@ $("#continue-button").addEventListener("click", () => {
   if (inProgress && inProgress.id !== state.hotSpotId) {
     state.hotSpotId = inProgress.id;
     state.trackId = null;
-    contractFilter.date = "";
-    contractFilter.book = contractBook(inProgress);
+    showCurrentBook();
     renderAll();
   }
   showView("play");
@@ -2484,9 +2492,11 @@ $("#contract-eras").addEventListener("click", event => {
   const button = event.target.closest("[data-contract-era]");
   if (!button) return;
   const era = button.dataset.contractEra;
-  const hotSpot = currentHotSpot();
-  contractFilter.book = contractEra(hotSpot) === era ? contractBook(hotSpot) : CONTRACT_BOOKS.find(book => book.era === era).id;
-  contractFilter.date = "";
+  if (contractEra(currentHotSpot()) === era) showCurrentBook();
+  else {
+    contractFilter.book = CONTRACT_BOOKS.find(book => book.era === era).id;
+    contractFilter.date = era === "jihad" ? "3068" : "";
+  }
   renderContractCards();
 });
 
@@ -3025,8 +3035,7 @@ $$("[data-play-panel]").forEach(button => button.addEventListener("click", () =>
 $("#clear-saved-button").addEventListener("click", () => {
   if (!window.confirm("Clear every saved Hot Spots game on this device? Scores, setup choices, and track results for all contracts will be removed.")) return;
   Object.assign(state, structuredClone(defaultState));
-  contractFilter.date = "";
-  contractFilter.book = contractBook(currentHotSpot());
+  showCurrentBook();
   renderAll();
 });
 
@@ -3058,6 +3067,6 @@ try {
   ui.view = "choose";
   renderAll();
 }
-contractFilter.book = contractBook(currentHotSpot());
+showCurrentBook();
 renderView();
 saveGame();
