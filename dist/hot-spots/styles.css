@@ -593,16 +593,21 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   #hotspot-setup .complication-roll { width: auto; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; font-size: 13px; }
 }
 
-/* Contract cards on the Choose step. */
+/* Selected contract on Set up, and contract cards on Choose. */
 @media screen {
-  #view-choose .hotspot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #view-choose .hotspot-grid .control-group:last-child { grid-column: auto; }
-  #view-choose .hotspot-summary { display: block; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--text-secondary); }
-  #view-choose .hotspot-summary :is(span, div, strong) { color: var(--text-secondary); font: 400 14px/20px var(--font-inter); }
-  #view-choose .hotspot-summary-note { margin-top: 6px; }
-  #view-choose .hotspot-panel .view-actions { justify-content: flex-end; }
+  #view-setup .hotspot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-setup .hotspot-grid .control-group:last-child { grid-column: auto; }
+  #view-setup .hotspot-summary { display: block; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--text-secondary); }
+  #view-setup .hotspot-summary :is(span, div, strong) { color: var(--text-secondary); font: 400 14px/20px var(--font-inter); }
+  #view-setup .hotspot-summary-note { margin-top: 6px; }
   .selected-label { margin: 0 0 2px; color: var(--text-secondary); font: 600 13px/18px var(--font-inter); }
-  #choose-heading { margin: 28px 0 12px; color: var(--text-primary); font: var(--type-title); }
+  .contract-head { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-decorative); }
+  .contract-head h2 { margin: 0; color: var(--text-primary); font: var(--type-title); }
+  .continue-game { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 20px; padding: 10px 10px 10px 16px; border: 1px solid var(--border-decorative); border-left: 4px solid var(--brand-accent); background: var(--surface-panel); }
+  .continue-game[hidden] { display: none; }
+  .continue-game p { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; color: var(--text-primary); font: 400 14px/20px var(--font-inter); }
+  .continue-game .button { min-height: 44px; border: 1px solid var(--border-functional); background: var(--surface-panel); color: var(--text-primary); font: var(--type-control); }
+  #choose-heading { margin: 0 0 12px; color: var(--text-primary); font: var(--type-title); }
   .contract-filters { display: flex; flex-wrap: wrap; gap: 10px; }
   .contract-filters > label { flex: 1 1 180px; }
   .contract-eras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -666,7 +671,7 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .interactive-complications tr > :not(:first-child) { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; }
   .interactive-complications thead tr > :first-child { display: none; }
   .interactive-complications th[scope="row"] { display: block; }
-  #view-choose .hotspot-grid, .contract-grid { grid-template-columns: minmax(0, 1fr); }
+  #view-setup .hotspot-grid, .contract-grid { grid-template-columns: minmax(0, 1fr); }
   .contract-grid { gap: 8px; }
   .contract-books:not([hidden]) { display: grid; grid-template-columns: auto 1fr 1fr; width: 100%; }
   .contract-books button { padding-inline: 8px; }
