@@ -22,7 +22,7 @@ These have no official ruling. Those marked "shown" appear in amber in the brows
 | Harvesting Intelligence (shown) | HH p. 94 | The text gives it to both sides but words it for the Defender. Either side may score it. |
 | Rustle the Horse (shown) | HH p. 100, errata v2.41 | It replaces Grab the Stuff. The Draconis Reach Orders objective stays. |
 | Krievci depot (shown) | HH p. 103 | The Attacker places four buildings, then the Defender picks two as objectives. |
-| Landing Zone benefit (shown) | HH p. 107 | It needs Hold the Field, which the Draconis Reach Breakthrough lacks. The older condition is used. |
+| Landing Zone benefit (shown) | HH p. 108 | It needs Hold the Field, which the Draconis Reach Breakthrough lacks. The older condition is used. |
 | Mogyorod Pursuit map (shown) | HH p. 115 | Four mapsheets end to end at every Scale. |
 | Mogyorod complications (shown) | HH p. 115 | No Command Rights modifier is printed, so the roll is unmodified. |
 | Flashpoint end and salvage (shown) | HH pp. 91–92 | Not printed. Players agree before the game. |
