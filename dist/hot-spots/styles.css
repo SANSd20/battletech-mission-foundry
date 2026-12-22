@@ -559,6 +559,7 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .objective-table .counter-control output { font-size: 20px; }
 
   .hotspot-workflow .mission-card-head { padding: 16px; }
+  :root .hotspot-workflow .opfor-card-head .panel-kicker { color: #dbe1e6 !important; }
   :root .hotspot-workflow .mission-card-head .eyebrow { color: #dbe1e6 !important; font-size: 13px; letter-spacing: .04em; }
   .hotspot-workflow .mission-card-head h2 { font: var(--type-section); letter-spacing: 0; }
   .hotspot-workflow .reference-section { padding: 14px 16px; }
@@ -570,6 +571,22 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .rules-column { display: grid; gap: 16px; margin-top: 16px; }
   .rules-column > .panel { margin: 0; padding: 16px; }
 }
+/* Hot Spots text is read across a table, so nothing goes below 13px. */
+@media screen {
+  #hotspot-setup :is(
+    .control-group label, .label, .panel-kicker, .control-hint, .scale-button, .scale-restriction-note,
+    .shared-rule-table, .shared-rule-table :is(th, td), .interactive-complications th[scope="row"],
+    .reference-citation, .reference-copy, .setup-configuration-summary, .option-toggle small,
+    .opfor-force-grid :is(span, li), .opfor-card-head p, .opfor-card-meta, .opfor-roll-control, .opfor-roll-control select,
+    .opfor-result, .opfor-result-label, .opfor-rule, .opfor-note, .opfor-instruction :is(span, small), .opfor-unavailable p, .opfor-type-control,
+    .complication-selection-status span, .setup-input-grid label, .setup-input-grid small,
+    .campaign-state-note, .campaign-state-summary, .campaign-state-summary strong, .campaign-field, .campaign-field small, .campaign-track-label
+  ),
+  #view-play :is(.source-flag strong, .hire-card-head span, .calculated-vp strong) { font-size: 13px; }
+  #hotspot-setup :is(.control-group label, .label, .opfor-force-grid span, .opfor-roll-control, .opfor-result-label, .opfor-type-control) { letter-spacing: .04em; }
+  #hotspot-setup .complication-roll { width: auto; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; font-size: 13px; }
+}
+
 /* Contract cards on the Choose step. */
 @media screen {
   #view-choose .hotspot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
