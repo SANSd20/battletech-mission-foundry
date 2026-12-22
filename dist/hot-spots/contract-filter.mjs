@@ -7,7 +7,7 @@ export const CONTRACT_BOOKS = Object.freeze([
 
 // In story order. Every contract in a book shares the book's era.
 export const CONTRACT_ERAS = Object.freeze([
-  { id: "jihad", name: "Jihad", years: "3068–3070", note: "One story from Jihad Hot Spots: 3070, on 13 worlds across the Inner Sphere. About 80 years before Draconis Reach and the Hinterlands." },
+  { id: "jihad", name: "Jihad", years: "3068–3070" },
   { id: "ilclan", name: "ilClan", years: "3151–3152", note: "Two regions fought over at the same time." }
 ]);
 
