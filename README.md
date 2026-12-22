@@ -1,4 +1,4 @@
-# Mission Foundry — BattleTech Core Rulebook v0.3
+# Mission Foundry — BattleTech Core Rulebook v0.4
 
 Responsive public web application for generating two-sided Standard Missions from the BattleTech Core Rulebook, with an adjacent mission browser for Hot Spots: Draconis Reach, Hot Spots: Hinterlands, Windsor from Shrapnel #22, and the ground scenarios of Jihad Hot Spots: 3070 at `dist/hot-spots/`. This repository contains the page-reference build only; the separate rules-included build is kept local and is not published here.
 
@@ -10,7 +10,7 @@ Only the public page-reference build is included in this repository. The local r
 
 ## Hot Spots layout
 
-Hot Spots has three steps: Choose (era, date, contract), Set up (track, side, Scale, battlefield, Command Complications, opposing force) and Play (pinned score, objectives, brief, rules). Progress is saved in the browser's local storage through `dist/hot-spots/saved-game.mjs`. Raise `SAVE_VERSION` there if a change makes older saves unusable.
+Hot Spots has three steps: Choose (era, region, date, contract), Set up (track, side, Scale, battlefield, Command Complications, opposing force) and Play (pinned score, objectives, brief, rules). Progress is saved in the browser's local storage through `dist/hot-spots/saved-game.mjs`. Raise `SAVE_VERSION` there if a change makes older saves unusable.
 
 The contract list shows one era at a time, and for ilClan one region, which can be narrowed by date. The ilClan dates are the three-month windows of the Hinterlands timeline. The Jihad and the Hinterlands open on their first date, or on the first date of the contract already selected there. Jihad scenarios are grouped by half-year in story order, because each is on a different world. The grouping is in `dist/hot-spots/contract-filter.mjs`.
 
@@ -24,5 +24,5 @@ A map beside the list shows the same contracts, with lines from a picked Jihad s
 
 [Jihad Hot Spots: 3070 interpretation register](docs/rules/chaos-unleashed-interpretations.md)
 
-Run `node tests/mission-data.test.mjs` for the Core Rulebook data smoke test and `node tests/hot-spots.test.mjs` for the Hot Spots browser data and interaction-structure smoke test. Run `node tests/hinterlands.test.mjs` for the Hinterlands contracts and `node tests/chaos-unleashed.test.mjs` for the Jihad Hot Spots: 3070 scenarios. The apps intentionally do not build forces, select physical maps, place counters on a real board, or resolve player choices left to the rulebooks.
+Run `node tests/mission-data.test.mjs` for the Core Rulebook data smoke test and `node tests/hot-spots.test.mjs` for the Hot Spots browser data and interaction-structure smoke test. Run `node tests/hinterlands.test.mjs` for the Hinterlands contracts and `node tests/chaos-unleashed.test.mjs` for the Jihad Hot Spots: 3070 scenarios. `tests/hot-spots-contract-filter.test.mjs`, `tests/hot-spots-map.test.mjs` and `tests/hot-spots-saved-game.test.mjs` cover the Choose screen, its maps and saved games. The apps intentionally do not build forces, select physical maps, place counters on a real board, or resolve player choices left to the rulebooks.
 

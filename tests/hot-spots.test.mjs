@@ -1747,7 +1747,7 @@ for (const { page, current, destinations } of [
   const header = page.match(/<header\b[^>]*\bdata-foundry-header\b[^>]*>([\s\S]*?)<\/header>/)?.[1];
   assert.ok(header, `${current} has the shared application header`);
   assert.match(header, /<strong>Mission Foundry<\/strong>/, `${current} uses the shared product brand`);
-  assert.match(header, /v0\.3/, `${current} exposes the application version`);
+  assert.match(header, /v0\.4/, `${current} exposes the application version`);
   assert.doesNotMatch(header, /status-dot/, `${current} has no colored header status dot`);
 
   const nav = header.match(/<nav\b[^>]*\bid="foundry-nav"[^>]*\baria-label="Application"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
