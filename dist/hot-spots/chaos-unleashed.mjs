@@ -6,7 +6,7 @@
 // The space scenario, Seed of Discontent, is left out.
 
 import { mapTable, TERRAIN } from "./hinterlands.mjs?v=hinterlands-4";
-import { CHAOS_UNLEASHED_UNIT_TABLES as UNITS } from "./chaos-unleashed-units.mjs?v=1";
+import { CHAOS_UNLEASHED_UNIT_TABLES as UNITS } from "./chaos-unleashed-units.mjs?v=2";
 
 const A = "attacker";
 const D = "defender";
@@ -124,7 +124,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
         },
         opposition: extra.force || scenario.force,
         provisionalRules: [...(extra.objectives ? [VP_NOTE] : []), ...(extra.provisional || []), ...(scenario.provisional || []), ...(base.provisionalRules || [])],
-        sourceRefs: ["Jihad Hot Spots: 3070 " + scenario.pages, base.name + ": Draconis Reach " + (base.pageRef || "p. " + base.page), "Conversion: Draconis Reach p. 40", "’Mech tables: Field Manual: Updates", "Shared rules: Draconis Reach pp. 29–30, 167–168"]
+        sourceRefs: ["Jihad Hot Spots: 3070 " + scenario.pages, base.name + ": Draconis Reach " + (base.pageRef || "p. " + base.page), "Conversion: Draconis Reach p. 40", "’Mech tables: Field Manual: Updates", ...(scenario.commandRefs || []), "Shared rules: Draconis Reach pp. 29–30, 167–168"]
       }
     };
   };
@@ -275,7 +275,9 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
   const brew = {
     id: "brew-ha-ha", name: "Brew-Ha-Ha", region: "Tohelet · May 3069", terrain: "Hills or Mountains", maps: [MAPS.hills, MAPS.mountains], pages: "pp. 59–60",
     mapRule: "choose Hills or Mountains, then roll on that table for each mapsheet needed.",
-    opposition: "Reed’s Brew", faction: "Mercenary", employer: "The Coterie", terms: "subcontractGarrison", next: ["brute-force", "living-dead-men"],
+    opposition: "Reed’s Brew", faction: "Mercenary", employer: "The Coterie",
+    commandRefs: ["Reed’s Brew: Mercenaries Supplemental II; roster, Field Manual: Updates p. 184"],
+    terms: "subcontractGarrison", next: ["brute-force", "living-dead-men"],
     note: "Guard a target on Tohelet from a Veteran mercenary raid.",
     force: force(75, "Veteran Raiders", ["mercenary-d"]),
     provisional: [ALLIES("the Green planetary militia")],
@@ -351,9 +353,14 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
   // LIVING DEAD MEN -----------------------------------------------------------
   const living = {
     id: "living-dead-men", name: "Living Dead Men", region: "Talitha · December 3069", terrain: "Urban", maps: MAPS.urban, pages: "pp. 79–80",
-    opposition: "Allied Mercenary Command raiders", faction: "Mercenary", employer: "Talitha HPG station", terms: "planetaryGarrison", next: ["click-click-boom", "binge-purge-flush"],
+    opposition: "Allied Mercenary Command raiders", faction: "Mercenary", employer: "Talitha HPG station",
+    commandRefs: ["Third Dismal Disinherited: Field Manual: Mercenaries, Revised p. 64; roster, Field Manual: Updates p. 184", "Burton’s Brigade: Mercenaries Supplemental II"],
+    terms: "planetaryGarrison", next: ["click-click-boom", "binge-purge-flush"],
     note: "A quiet garrison month ends when a larger mercenary force comes for the HPG station.",
-    force: force(150, "Veteran Raiders", ["mercenary-b", "mercenary-c"], { extra: ["Use column B for the Third Dismal Disinherited and column C for Burton’s Brigade. No more than nine ’Mechs may come from the Brigade."] }),
+    force: force(150, "Veteran Raiders", ["mercenary-b", "mercenary-c", "federated-suns-c", "lyran-c"], { extra: [
+      "Use Mercenaries column B for the Third Dismal Disinherited and column C for Burton’s Brigade. No more than nine ’Mechs may come from the Brigade.",
+      "In each lance of the Third Dismal Disinherited, up to two ’Mechs may roll on Federated Suns column C or Lyran Alliance column C instead."
+    ] }),
     contractProvisional: ["The scenario option that gives you early reinforcements is left out."],
     options: [
       option(1, "Combat Drop", "The Attacker may deploy any of its ’Mechs by combat drop (Core Rulebook p. 227)."),
@@ -596,7 +603,9 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
   const grim = {
     id: "grim-death", name: "Grim Death", region: "Sheratan · November 3070", terrain: "Any terrain", mapRule: ANY_TERRAIN, pages: "pp. 122–123", months: 6, trackMonths: [2, 4, 6],
     alphaStrike: "use the chosen terrain and place it under Draconis Reach pp. 154–155.",
-    opposition: "Grim Determination", faction: "Mercenary", employer: "Federated Suns business interests", terms: "corporateInvasion", next: [],
+    opposition: "Grim Determination", faction: "Mercenary", employer: "Federated Suns business interests",
+    commandRefs: ["Grim Determination: roster, Field Manual: Updates p. 183"],
+    terms: "corporateInvasion", next: [],
     note: "The end of the series: a six-month contract to break a rival mercenary regiment over three tracks.",
     force: force(100, "Regular Standard", ["mercenary-c"], grimForce),
     progression: ["Play one track in each of Months 2, 4, and 6: Meeting Engagement, Pushback, then Assault."],
