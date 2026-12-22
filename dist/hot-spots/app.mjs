@@ -1,7 +1,7 @@
-import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=chaos-unleashed-1";
+import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=chaos-unleashed-2";
 
-import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-1";
-import { CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, filterContracts, terrainGroups } from "./contract-filter.mjs?v=2";
+import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-2";
+import { CONTRACT_BOOKS, CONTRACT_ERAS, contractEra, contractSetting, filterContracts, groupContracts, terrainGroups } from "./contract-filter.mjs?v=3";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
 const $ = selector => document.querySelector(selector);
@@ -1241,32 +1241,47 @@ function renderOpFor() {
     '<div class="reference-citation">Source: ' + esc(table.source || SOURCES.opposingForces) + ' · ' + esc(NAMED_PILOT_HANDICAP_RULE.ref) + '</div></article>';
 }
 
-const contractFilter = { book: "all", era: "", terrain: "", name: "" };
+const contractFilter = { book: "all", era: "ilclan", terrain: "", name: "" };
 
 function hasSavedScore(hotSpot) {
   return Object.entries(state.progress).some(([key, value]) => key.startsWith(hotSpot.id + "::") && Boolean(value));
 }
 
+function contractCard(hotSpot) {
+  const line = (text, className = "") => '<span' + (className ? ' class="' + className + '"' : "") + '>' + esc(text) + '</span>';
+  // Table-result and hex-type lists are options rather than a track count.
+  const trackCount = !hotSpot.trackSelectorLabel || hotSpot.trackSelectorLabel === "Track"
+    ? " · " + hotSpot.tracks.length + (hotSpot.tracks.length === 1 ? " track" : " tracks") : "";
+  const battlefield = (hotSpot.id === "game-worlds" ? "Several worlds" : hotSpot.terrain) + trackCount;
+  let details = line(battlefield) + line(hotSpot.sides.map(side => side.name).join(" vs "), "contract-sides");
+  if (contractEra(hotSpot) === "jihad") {
+    const setting = contractSetting(hotSpot);
+    const next = (hotSpot.contractReference.next || []).map(id => VISIBLE_HOT_SPOTS.find(item => item.id === id)?.name).filter(Boolean);
+    details = line(setting.world + ", " + hotSpot.realm, "contract-place") + line(setting.date + " · " + battlefield)
+      + line("Against " + hotSpot.sides[1].name, "contract-sides")
+      + line(next.length ? "Can lead to " + next.join("; ") : "The end of the series", "contract-next");
+  }
+  return '<li><button type="button" class="contract-card" data-contract="' + esc(hotSpot.id) + '" aria-pressed="' + (hotSpot.id === currentHotSpot().id) + '"><strong>' + esc(hotSpot.name) + '</strong>' + details + (hasSavedScore(hotSpot) ? '<span class="contract-saved">Score saved</span>' : "") + '</button></li>';
+}
+
 function renderContractCards() {
+  const era = CONTRACT_ERAS.find(item => item.id === contractFilter.era);
+  const other = CONTRACT_ERAS.find(item => item.id !== era.id);
   const matches = filterContracts(VISIBLE_HOT_SPOTS, contractFilter);
-  const card = hotSpot => {
-    // Table-result and hex-type lists are options rather than a track count.
-    const trackCount = !hotSpot.trackSelectorLabel || hotSpot.trackSelectorLabel === "Track"
-      ? " · " + hotSpot.tracks.length + (hotSpot.tracks.length === 1 ? " track" : " tracks") : "";
-    return '<li><button type="button" class="contract-card" data-contract="' + esc(hotSpot.id) + '" aria-pressed="' + (hotSpot.id === currentHotSpot().id) + '"><strong>' + esc(hotSpot.name) + '</strong><span>' + esc(hotSpot.id === "game-worlds" ? "Several worlds" : hotSpot.terrain) + trackCount + '</span><span class="contract-sides">' + esc(hotSpot.sides.map(side => side.name).join(" vs ")) + '</span>' + (hasSavedScore(hotSpot) ? '<span class="contract-saved">Score saved</span>' : "") + '</button></li>';
-  };
-  $("#contract-list").innerHTML = CONTRACT_BOOKS.map(book => {
-    const contracts = matches.filter(hotSpot => contractBook(hotSpot) === book.id);
-    return contracts.length ? '<h3>' + esc(book.name) + '</h3><ul class="contract-grid">' + contracts.map(card).join("") + '</ul>' : "";
-  }).join("");
-  $("#contract-count").textContent = matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No contracts match. Try another book, era, terrain, or name.";
+  const narrowed = contractFilter.terrain || contractFilter.name.trim();
+  const elsewhere = narrowed ? filterContracts(VISIBLE_HOT_SPOTS, { ...contractFilter, era: other.id, book: "all" }).length : 0;
+  $("#contract-list").innerHTML = groupContracts(matches, era.id).map(group => '<h3>' + esc(group.name) + '</h3>' + (group.where ? '<p class="contract-where">' + esc(group.where) + '</p>' : "") + '<ul class="contract-grid">' + group.contracts.map(contractCard).join("") + '</ul>').join("");
+  $("#contract-count").textContent = (matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No " + era.name + " contracts match") + (elsewhere ? ". " + elsewhere + " in " + other.name + "." : matches.length ? "" : ". Try another terrain or name.");
+  $("#era-note").textContent = era.note;
+  $("#contract-books").hidden = CONTRACT_BOOKS.filter(book => book.era === era.id).length < 2;
+  $$("[data-contract-era]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractEra === era.id)));
   $$("[data-contract-book]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractBook === contractFilter.book)));
 }
 
 function initializeContractFilters() {
-  const books = [{ id: "all", name: "All" }, ...CONTRACT_BOOKS];
-  $("#contract-books").innerHTML = books.map(book => '<button type="button" data-contract-book="' + book.id + '" aria-pressed="false">' + esc(book.name) + " " + VISIBLE_HOT_SPOTS.filter(hotSpot => book.id === "all" || contractBook(hotSpot) === book.id).length + '</button>').join("");
-  $("#contract-era").innerHTML = '<option value="">Any era</option>' + CONTRACT_ERAS.map(era => '<option value="' + esc(era.id) + '">' + esc(era.name) + '</option>').join("");
+  $("#contract-eras").innerHTML = CONTRACT_ERAS.map(era => '<button type="button" data-contract-era="' + era.id + '" aria-pressed="false"><strong>' + esc(era.name) + '</strong><span>' + esc(era.years) + '</span><span>' + filterContracts(VISIBLE_HOT_SPOTS, { era: era.id }).length + ' contracts</span></button>').join("");
+  const regions = [{ id: "all", name: "Both regions" }, ...CONTRACT_BOOKS.filter(book => book.era === "ilclan")];
+  $("#contract-books").innerHTML = regions.map(region => '<button type="button" data-contract-book="' + region.id + '" aria-pressed="false">' + esc(region.name) + '</button>').join("");
   const terrains = [...new Set(VISIBLE_HOT_SPOTS.flatMap(terrainGroups))].sort();
   $("#contract-terrain").innerHTML = '<option value="">Any terrain</option>' + terrains.map(terrain => '<option value="' + esc(terrain) + '">' + esc(terrain) + '</option>').join("");
 }
@@ -2380,6 +2395,14 @@ document.addEventListener("click", event => {
   showView("choose");
 });
 
+$("#contract-eras").addEventListener("click", event => {
+  const button = event.target.closest("[data-contract-era]");
+  if (!button) return;
+  contractFilter.era = button.dataset.contractEra;
+  contractFilter.book = "all";
+  renderContractCards();
+});
+
 $("#contract-filters").addEventListener("click", event => {
   const button = event.target.closest("[data-contract-book]");
   if (!button) return;
@@ -2388,7 +2411,6 @@ $("#contract-filters").addEventListener("click", event => {
 });
 
 $("#contract-filters").addEventListener("input", () => {
-  contractFilter.era = $("#contract-era").value;
   contractFilter.terrain = $("#contract-terrain").value;
   contractFilter.name = $("#contract-search").value;
   renderContractCards();
@@ -2933,5 +2955,6 @@ try {
   ui.view = "choose";
   renderAll();
 }
+contractFilter.era = contractEra(currentHotSpot());
 renderView();
 saveGame();

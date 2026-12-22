@@ -17,7 +17,7 @@ Scenarios are in `dist/hot-spots/chaos-unleashed.mjs` and 'Mech tables in `dist/
 ## Project decisions
 
 - All thirteen ground scenarios are converted. The space scenario, Seed of Discontent, is left out because the Core Rulebook has no space combat rules (project owner, 22 December 2026). Links to it are dropped.
-- The Choose screen has an era filter: Jihad for Jihad Hot Spots: 3070, and ilClan for Draconis Reach, Hinterlands, and Windsor (requested by the project owner, 22 December 2026).
+- The Choose screen shows one era at a time: Jihad for Jihad Hot Spots: 3070, and ilClan for Draconis Reach, Hinterlands, and Windsor (chosen by the project owner, 22 December 2026). Each scenario’s world, realm, and date are the ones printed in its Situation heading.
 
 ## Provisional interpretations
 

@@ -1,5 +1,5 @@
 import { createHinterlandsHotSpots, FLASHPOINT_TRACK } from "./hinterlands.mjs?v=hinterlands-4";
-import { createChaosUnleashedHotSpots } from "./chaos-unleashed.mjs?v=1";
+import { createChaosUnleashedHotSpots } from "./chaos-unleashed.mjs?v=2";
 import { HINTERLANDS_OPPOSING_FORCE_TABLES } from "./hinterlands-opfor.mjs?v=hinterlands-1";
 
 export const SOURCES = {

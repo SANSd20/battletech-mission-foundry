@@ -10,7 +10,9 @@ Only the public page-reference build is included in this repository. The local r
 
 ## Hot Spots layout
 
-Hot Spots has three steps: Choose (contract, track, side), Set up (Scale, battlefield, Command Complications, opposing force) and Play (pinned score, objectives, brief, rules). Progress is saved in the browser's local storage through `dist/hot-spots/saved-game.mjs`. Raise `SAVE_VERSION` there if a change makes older saves unusable.
+Hot Spots has three steps: Choose (era, contract, track, side), Set up (Scale, battlefield, Command Complications, opposing force) and Play (pinned score, objectives, brief, rules). Progress is saved in the browser's local storage through `dist/hot-spots/saved-game.mjs`. Raise `SAVE_VERSION` there if a change makes older saves unusable.
+
+The contract list shows one era at a time. ilClan contracts are grouped by region, and Jihad scenarios by half-year in story order, because each is on a different world. The grouping is in `dist/hot-spots/contract-filter.mjs`.
 
 ## Verification
 

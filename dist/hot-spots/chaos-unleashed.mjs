@@ -134,7 +134,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
     const length = scenario.months || 3;
     const steps = tracks.map((item, index) => ({ sequence: index + 1, label: "Track " + (index + 1) + " · " + baseTrack(item.trackId).name + (scenario.trackMonths ? " · Month " + scenario.trackMonths[index] : ""), ...item }));
     return {
-      id: scenario.id, name: scenario.name, book: "chaos-unleashed", region: scenario.region, terrain: scenario.terrain,
+      id: scenario.id, name: scenario.name, book: "chaos-unleashed", region: scenario.region, realm: scenario.realm, terrain: scenario.terrain,
       source: "Jihad Hot Spots: 3070 " + scenario.pages,
       note: scenario.note + " To play without an opponent, choose Your command and turn on Taking One for the Team.",
       sides: [factionSide(COMMAND, "Your command", "Mercenary"), factionSide(OPPOSITION, scenario.opposition, scenario.faction)],
@@ -160,7 +160,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // LEADING EDGE ----------------------------------------------------------
   const leadingEdge = {
-    id: "leading-edge", name: "Leading Edge", region: "Kittery · October 3068", terrain: "Wooded", maps: MAPS.wooded, pages: "pp. 35–36",
+    id: "leading-edge", name: "Leading Edge", region: "Kittery · October 3068", realm: "Federated Suns", terrain: "Wooded", maps: MAPS.wooded, pages: "pp. 35–36",
     opposition: "Federated Suns garrison", faction: "Federated Suns", employer: "Capellan liaison", terms: "houseExpedition", next: ["brew-ha-ha"],
     note: "A quick reconnaissance in force: get a unit across the board before the second half of the garrison arrives.",
     force: force(125, "Regular Garrison", ["federated-suns-c"], { note: "The scenario names no equipment rating. Column C is used for a Regular garrison." }),
@@ -189,7 +189,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // ONE FOR THE MONEY -----------------------------------------------------
   const money = {
-    id: "one-for-the-money", name: "One for the Money", region: "Gienah · September 3068", terrain: "Urban", maps: MAPS.urban, pages: "pp. 36–38",
+    id: "one-for-the-money", name: "One for the Money", region: "Gienah · September 3068", realm: "Lyran Alliance", terrain: "Urban", maps: MAPS.urban, pages: "pp. 36–38",
     opposition: "Gienah militia", faction: "Lyran Alliance", employer: "Mr. Askai", terms: "corporateRaid", next: ["my-bonnie", "brew-ha-ha"],
     note: "Your command, low on ammunition after a long raid, must wreck a vehicle depot.",
     force: force(100, "Militia Garrison", ["lyran-f"], { note: "The scenario calls for lower technology and experience than yours. Column F and a militia garrison are used for that." }),
@@ -224,7 +224,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // GRAVEYARD SHIFT -------------------------------------------------------
   const graveyard = {
-    id: "graveyard-shift", name: "Graveyard Shift", region: "Benjamin · December 3068", terrain: "Any terrain", mapRule: ANY_TERRAIN, pages: "pp. 38–39",
+    id: "graveyard-shift", name: "Graveyard Shift", region: "Benjamin · December 3068", realm: "Draconis Combine", terrain: "Any terrain", mapRule: ANY_TERRAIN, pages: "pp. 38–39",
     alphaStrike: "use the chosen terrain and place it under Draconis Reach pp. 154–155.",
     opposition: "Sixth Ghost Regiment", faction: "Draconis Combine", employer: "Federated Suns", terms: "houseRaid", next: ["brew-ha-ha", "living-dead-men", "brute-force"],
     note: "A stand-up assault on a Combine regiment at a prefecture capital.",
@@ -242,7 +242,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // MY BONNIE LIES OVER THE OCEAN -------------------------------------------
   const bonnie = {
-    id: "my-bonnie", name: "My Bonnie Lies over the Ocean", region: "Blue Hole · January 3069", terrain: "Wetlands", maps: MAPS.wetlands, pages: "pp. 56–57",
+    id: "my-bonnie", name: "My Bonnie Lies over the Ocean", region: "Blue Hole · January 3069", realm: "Lyran Alliance", terrain: "Wetlands", maps: MAPS.wetlands, pages: "pp. 56–57",
     opposition: "Clan Jade Falcon Alpha Galaxy", faction: "Clan Jade Falcon", employer: "Blue Hole government", terms: "planetaryGarrison", next: ["brute-force", "living-dead-men", "stirring-the-anthill"],
     note: "Hold an underwater supply base against a Jade Falcon raid.",
     force: force(100, "Veteran Raiders", ["jade-falcon"], { extra: ["One Jade Falcon ’Mech per Scale is Elite: improve its Gunnery by 1 (AS: Skill by 1)."] }),
@@ -273,7 +273,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // BREW-HA-HA --------------------------------------------------------------
   const brew = {
-    id: "brew-ha-ha", name: "Brew-Ha-Ha", region: "Tohelet · May 3069", terrain: "Hills or Mountains", maps: [MAPS.hills, MAPS.mountains], pages: "pp. 59–60",
+    id: "brew-ha-ha", name: "Brew-Ha-Ha", region: "Tohelet · May 3069", realm: "Free Worlds League", terrain: "Hills or Mountains", maps: [MAPS.hills, MAPS.mountains], pages: "pp. 59–60",
     mapRule: "choose Hills or Mountains, then roll on that table for each mapsheet needed.",
     opposition: "Reed’s Brew", faction: "Mercenary", employer: "The Coterie", terms: "subcontractGarrison", next: ["brute-force", "living-dead-men"],
     note: "Guard a target on Tohelet from a Veteran mercenary raid.",
@@ -309,7 +309,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // BRUTE FORCE -------------------------------------------------------------
   const brute = {
-    id: "brute-force", name: "Brute Force", region: "Caselton · September 3069", terrain: "Mountains", maps: MAPS.mountains, pages: "pp. 77–78",
+    id: "brute-force", name: "Brute Force", region: "Caselton · September 3069", realm: "Federated Suns", terrain: "Mountains", maps: MAPS.mountains, pages: "pp. 77–78",
     mapRule: "roll on the table below for each mapsheet needed, or use Lunar Base (MapPack: Alien Worlds).",
     opposition: "Second Davion Guards", faction: "Federated Suns", employer: "Mr. Askai", terms: "corporateRaid", next: ["living-dead-men", "panic-and-pain", "binge-purge-flush"],
     note: "Crack an asteroid mine held by an Elite house regiment and its turrets.",
@@ -350,7 +350,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // LIVING DEAD MEN -----------------------------------------------------------
   const living = {
-    id: "living-dead-men", name: "Living Dead Men", region: "Talitha · December 3069", terrain: "Urban", maps: MAPS.urban, pages: "pp. 79–80",
+    id: "living-dead-men", name: "Living Dead Men", region: "Talitha · December 3069", realm: "Free Worlds League", terrain: "Urban", maps: MAPS.urban, pages: "pp. 79–80",
     opposition: "Allied Mercenary Command raiders", faction: "Mercenary", employer: "Talitha HPG station", terms: "planetaryGarrison", next: ["click-click-boom", "binge-purge-flush"],
     note: "A quiet garrison month ends when a larger mercenary force comes for the HPG station.",
     force: force(150, "Veteran Raiders", ["mercenary-b", "mercenary-c"], { extra: ["Use column B for the Third Dismal Disinherited and column C for Burton’s Brigade. No more than nine ’Mechs may come from the Brigade."] }),
@@ -385,7 +385,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // STIRRING THE ANTHILL --------------------------------------------------------
   const anthill = {
-    id: "stirring-the-anthill", name: "Stirring the Anthill", region: "Avon · December 3069", terrain: "Hills", maps: MAPS.hills, pages: "pp. 81–82",
+    id: "stirring-the-anthill", name: "Stirring the Anthill", region: "Avon · December 3069", realm: "Draconis Combine", terrain: "Hills", maps: MAPS.hills, pages: "pp. 81–82",
     opposition: "First Nova Cat Guards", faction: "Clan Nova Cat", employer: "Draconis Combine", terms: "houseExpedition", next: ["click-click-boom", "panic-and-pain", "binge-purge-flush"],
     note: "Reach a stranded DEST squad and get it out while Elite Nova Cats close in from both ends.",
     force: force(150, "Veteran Standard", ["nova-cat"], {
@@ -437,7 +437,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // CLICK, CLICK, BOOM --------------------------------------------------------------
   const click = {
-    id: "click-click-boom", name: "Click, Click, Boom", region: "Donegal · April 3070", terrain: "Mountains or Desert (badlands)", maps: [MAPS.mountains, MAPS.desert], pages: "pp. 98–99",
+    id: "click-click-boom", name: "Click, Click, Boom", region: "Donegal · April 3070", realm: "Lyran Alliance", terrain: "Mountains or Desert (badlands)", maps: [MAPS.mountains, MAPS.desert], pages: "pp. 98–99",
     mapRule: "choose Mountains or Desert, then roll on that table for each mapsheet needed.",
     alphaStrike: "use Mountains or Desert as the primary terrain and place it under Draconis Reach pp. 154–155.",
     opposition: "Word of Blake hunters", faction: "Word of Blake", employer: "Lyran Intelligence Corps", terms: "houseExpedition", next: ["binge-purge-flush", "celestial-calamity", "grim-death"],
@@ -472,7 +472,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // PANIC AND PAIN --------------------------------------------------------------------
   const panic = {
-    id: "panic-and-pain", name: "Panic and Pain", region: "An Ting · April 3070", terrain: "Any terrain", mapRule: ANY_TERRAIN, pages: "pp. 99–101",
+    id: "panic-and-pain", name: "Panic and Pain", region: "An Ting · April 3070", realm: "Draconis Combine", terrain: "Any terrain", mapRule: ANY_TERRAIN, pages: "pp. 99–101",
     alphaStrike: "use the chosen terrain (Draconis Reach pp. 154–155) on a battlefield at least 48 inches long. Vehicles move 12 inches, a stop attempt needs a unit within 2 inches, and the track ends after Turn 9.",
     opposition: "An Ting militia and refugees", faction: "Draconis Combine", employer: "An Ting government", terms: "planetaryGarrison", next: ["grim-death"],
     note: "A roadblock, not a battle: stop fleeing civilian vehicles without destroying them.",
@@ -520,7 +520,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // BINGE, PURGE, FLUSH ------------------------------------------------------------------
   const binge = {
-    id: "binge-purge-flush", name: "Binge, Purge, Flush", region: "Kalidasa · July 3070", terrain: "Wooded or Hills", maps: [MAPS.wooded, MAPS.hills], pages: "pp. 118–119",
+    id: "binge-purge-flush", name: "Binge, Purge, Flush", region: "Kalidasa · July 3070", realm: "Blake Protectorate", terrain: "Wooded or Hills", maps: [MAPS.wooded, MAPS.hills], pages: "pp. 118–119",
     mapRule: "choose Wooded or Hills, then roll on that table for each mapsheet needed.",
     opposition: "Word of Blake Militia, Third Division", faction: "Word of Blake", employer: "Mr. Askai", terms: "corporateRaid", next: ["celestial-calamity", "grim-death"],
     note: "Find and take three hidden targets in a Word of Blake garrison that fights harder as it loses.",
@@ -554,7 +554,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
 
   // CELESTIAL CALAMITY ----------------------------------------------------------------------
   const celestial = {
-    id: "celestial-calamity", name: "Celestial Calamity", region: "Sian · September 3070", terrain: "Any terrain", mapRule: ANY_TERRAIN, pages: "pp. 120–121",
+    id: "celestial-calamity", name: "Celestial Calamity", region: "Sian · September 3070", realm: "Capellan Confederation", terrain: "Any terrain", mapRule: ANY_TERRAIN, pages: "pp. 120–121",
     alphaStrike: "use the chosen terrain and place it under Draconis Reach pp. 154–155.",
     opposition: "Third Canopian Fusiliers", faction: "Magistracy of Canopus", employer: "Mr. Askai", terms: "corporateRaid", next: ["grim-death"],
     note: "Survive on Sian for fifteen turns against a much larger Elite force. This is the hardest scenario in the set.",
@@ -594,7 +594,7 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
   // GRIM DEATH ----------------------------------------------------------------------------------
   const grimForce = { extra: ["The Grim Determination has no assault ’Mechs: roll on the Heavy column instead. Reroll once any heavy ’Mech with a Walking MP of 4 or less, and keep the second result."] };
   const grim = {
-    id: "grim-death", name: "Grim Death", region: "Sheratan · November 3070", terrain: "Any terrain", mapRule: ANY_TERRAIN, pages: "pp. 122–123", months: 6, trackMonths: [2, 4, 6],
+    id: "grim-death", name: "Grim Death", region: "Sheratan · November 3070", realm: "Chaos March", terrain: "Any terrain", mapRule: ANY_TERRAIN, pages: "pp. 122–123", months: 6, trackMonths: [2, 4, 6],
     alphaStrike: "use the chosen terrain and place it under Draconis Reach pp. 154–155.",
     opposition: "Grim Determination", faction: "Mercenary", employer: "Federated Suns business interests", terms: "corporateInvasion", next: [],
     note: "The end of the series: a six-month contract to break a rival mercenary regiment over three tracks.",
