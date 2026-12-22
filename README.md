@@ -10,9 +10,11 @@ Only the public page-reference build is included in this repository. The local r
 
 ## Hot Spots layout
 
-Hot Spots has three steps: Choose (era, contract), Set up (track, side, Scale, battlefield, Command Complications, opposing force) and Play (pinned score, objectives, brief, rules). Progress is saved in the browser's local storage through `dist/hot-spots/saved-game.mjs`. Raise `SAVE_VERSION` there if a change makes older saves unusable.
+Hot Spots has three steps: Choose (era, date, contract), Set up (track, side, Scale, battlefield, Command Complications, opposing force) and Play (pinned score, objectives, brief, rules). Progress is saved in the browser's local storage through `dist/hot-spots/saved-game.mjs`. Raise `SAVE_VERSION` there if a change makes older saves unusable.
 
-The contract list shows one era at a time. ilClan contracts are grouped by region, and Jihad scenarios by half-year in story order, because each is on a different world. The grouping is in `dist/hot-spots/contract-filter.mjs`.
+The contract list shows one era at a time, and for ilClan one region, which can be narrowed by date. The ilClan dates are the three-month windows of the Hinterlands timeline. Jihad scenarios are grouped by half-year in story order, because each is on a different world. The grouping is in `dist/hot-spots/contract-filter.mjs`.
+
+A map beside the list shows the same contracts, with lines from a picked Jihad scenario to the ones it can lead to. For ilClan it zooms to the chosen region. It is drawn by `dist/hot-spots/inner-sphere-map.mjs`. World positions and owners come from the [Sarna Unified Cartography Kit](https://docs.google.com/spreadsheets/d/1uO6aZ20rfEcAZJ-nDRhCnaNUiCPemuoOOd67Zqi1MVM/), using its 3068 and 3152 columns. `tools/build-inner-sphere-borders.py` turns the kit into `dist/hot-spots/inner-sphere-borders.mjs`: each spot belongs to the owner of the nearest world, and small islands are merged, so the borders are approximate.
 
 ## Verification
 
