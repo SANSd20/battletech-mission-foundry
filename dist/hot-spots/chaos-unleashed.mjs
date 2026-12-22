@@ -134,7 +134,8 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
       contractReference: {
         summary: [
           scenario.employer + " · " + employer + " · " + action + " · " + length + " months · " + terms + ".",
-          "Any terms your group prefers can replace these. Contract pay replaces the scenario’s Warchest Points, which are not earned (Draconis Reach p. 40)."
+          "Any terms your group prefers can replace these. Contract pay replaces the scenario’s Warchest Points, which are not earned (Draconis Reach p. 40).",
+          "Choose your own units from the Master Unit List for the Jihad era (Draconis Reach p. 15)."
         ],
         progression: scenario.progression || ["One track, in any month of the contract."],
         victory: scenario.victory || ["Successfully complete the track to win the contract."],
@@ -171,12 +172,12 @@ export function createChaosUnleashedHotSpots({ TRACKS, factionSide }) {
     objectives: [
       keep("breakthrough", "orders-attacker", A), keep("breakthrough", "orders-defender", D),
       objective("fast-recon", "Fast Recon", A, 200, "Move at least one non-crippled unit per Scale, excluding assets, off the Defender’s home edge."),
-      objective("distract-delay", "Distract and Delay", A, 100, "No non-crippled Defender unit leaves by the Defender’s home edge before the end of Turn 10."),
       objective("hammer-down", "Hammer Down", A, 100, "Destroy or cripple at least 75 percent of the Defender’s starting force by BV or PV, including assets."),
-      keep("breakthrough", "you-shall-not-pass", D), keep("breakthrough", "suppressing-fire", D)
+      keep("breakthrough", "suppressing-fire", "both"),
+      keep("breakthrough", "you-shall-not-pass", D)
     ],
     omitRules: ["Salvage"], special: [NO_SALVAGE],
-    provisional: ["The scenario asks for one unit to reach the far edge. This is scaled to one unit per Scale."]
+    provisional: ["The scenario asks for one unit to reach the far edge. This is scaled to one unit per Scale.", "The scenario also asks you to keep every Defender on the battlefield for ten turns. Suppressing Fire stands in for that goal, because a Defender player could spoil it by walking one unit off."]
   })]);
 
   // ONE FOR THE MONEY -----------------------------------------------------

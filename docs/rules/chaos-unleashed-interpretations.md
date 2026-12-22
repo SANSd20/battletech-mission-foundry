@@ -26,6 +26,8 @@ These have no official ruling. Those marked "shown" appear in amber in the brows
 | Subject | Pages | Interpretation used |
 | --- | --- | --- |
 | Victory Points (shown) | JHS scenarios, DR pp. 168–175 | The scenarios give goals and Warchest Points, not Victory Points. Each goal is an objective on the closest DR track, with project VP values in line with that track. |
+| Leading Edge delay goal (shown) | JHS p. 35 | Keeping every Defender on the map for ten turns is replaced by Suppressing Fire, because a Defender player could spoil it by leaving. |
+| Player units (shown in Contract Reference) | DR p. 15 | Players choose units from the Master Unit List for the Jihad era. |
 | Contract terms (shown) | DR p. 144 | The scenarios print none. The DR generator is used with every 2D6 roll counted as 7. Graveyard Shift has 10% salvage because the scenario grants salvage. |
 | Contract length (shown) | DR pp. 144, 147 | Single-track scenarios run 3 months, including Garrisons, which the generator would give 6. |
 | Force percentages | DR p. 40 | Exactly 125% adds two assets, because one Scale more needs over 125%. 150% and 200% are one Scale higher. 75% removes two assets. 50% is one Scale lower, or half the assets at Scale 1. "Add two of the most expensive assets" is read as a second copy of each of the top two. |
