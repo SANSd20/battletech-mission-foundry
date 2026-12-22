@@ -1,6 +1,6 @@
-import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=fi-003-c-lucerne-xhosa-errata";
+import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=hinterlands-1";
 
-import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=fi-003-d2";
+import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=hinterlands-1";
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -12,7 +12,11 @@ const opforTableByFaction = {
   "Draconis Combine": "draconis-combine",
   "Federated Suns": "federated-suns",
   "Raven Alliance": "raven-alliance",
-  "Clan Sea Fox": "raven-alliance"
+  "Clan Sea Fox": "raven-alliance",
+  "Mercenary (Hinterlands)": "hinterlands-mercenary-pirate",
+  "Lyran Commonwealth": "lyran",
+  "Clan Jade Falcon": "jade-falcon",
+  "Clan Hell’s Horses": "hells-horses"
 };
 
 const state = {
@@ -129,6 +133,20 @@ function currentHotSpot() {
 const VISIBLE_HOT_SPOTS = PLAYER_VISIBLE_HOT_SPOT_IDS.map(id => HOT_SPOTS.find(hotSpot => hotSpot.id === id)).filter(Boolean);
 const interactiveComplicationContracts = new Set(["achernar", "alta-vista", "dahar-iv", "le-blanc", "lucerne", "melcher", "new-ivaarsen", "pascagoula", "protection", "sun-prairie", "tigress", "xhosa-vii", "act-of-piracy"]);
 
+// Hinterlands contracts all share the reviewed Hot Spots layout, so they are
+// recognized by sourcebook instead of being listed one by one.
+function isHinterlands(hotSpot) {
+  return hotSpot?.book === "hinterlands";
+}
+
+function usesInteractiveComplications(hotSpot) {
+  return isHinterlands(hotSpot) || interactiveComplicationContracts.has(hotSpot.id);
+}
+
+function usesSimplifiedSetup(hotSpot) {
+  return isHinterlands(hotSpot) || simplifiedContracts.has(hotSpot.id);
+}
+
 function complicationRowKey(row, index) {
   return "effect-" + index + "-" + row.roll;
 }
@@ -151,13 +169,15 @@ function currentComplicationTable() {
 
 function currentComplicationProfile(table = currentComplicationTable()) {
   const hotSpot = currentHotSpot();
-  if (!table?.rows?.length || !interactiveComplicationContracts.has(hotSpot.id)) return null;
+  if (!table?.rows?.length || !usesInteractiveComplications(hotSpot)) return null;
   if (hotSpot.id === "alta-vista" && state.trackId === "retreat") return null;
   if (hotSpot.id === "lucerne" && state.trackId === "bio-gen-raid") return null;
   const participants = table.sharedSingle
     ? [{ id: "shared", name: "Shared track", faction: "Local", color: FACTION_COLORS.Local }]
     : hotSpot.id === "alta-vista"
     ? hotSpot.sides.filter(side => side.id === "escobar")
+    : table.sideIds
+    ? hotSpot.sides.filter(side => table.sideIds.includes(side.id))
     : hotSpot.sides;
   return { hotSpot, table, participants };
 }
@@ -243,11 +263,16 @@ function generatedOpForConfiguration() {
     const opposing = hotSpot.sides.find(side => side.id !== selected?.id) || null;
     return { side: opposing, faction: opposing?.faction, choices: [] };
   }
-  if (!simplifiedContracts.has(hotSpot.id)) return { side: selected, faction: selected?.faction, choices: [] };
+  if (!usesSimplifiedSetup(hotSpot)) return { side: selected, faction: selected?.faction, choices: [] };
   const opposing = hotSpot.sides.find(side => side.id !== selected?.id) || null;
   let choices = [];
   let faction = opposing?.faction;
-  if (["le-blanc", "xhosa-vii"].includes(hotSpot.id)) {
+  if (isHinterlands(hotSpot)) {
+    choices = currentHotSpotStep()?.opforChoices?.[opposing?.id] || opposing?.opforChoices || [];
+    const stored = state.opforForceTypes[hotSpot.id + "::" + opposing?.id];
+    const choice = choices.find(item => item.value === stored) || choices[0];
+    faction = choice?.faction || opposing?.faction;
+  } else if (["le-blanc", "xhosa-vii"].includes(hotSpot.id)) {
     choices = [{ value: "house", label: "House Military" }, { value: "mercenary", label: "Mercenary" }];
     const type = state.opforForceTypes[hotSpot.id + "::" + opposing?.id] || "house";
     faction = type === "mercenary" ? "Mercenary" : opposing?.faction;
@@ -934,6 +959,7 @@ function setProgress(objective, side, value) {
 }
 
 function getVp(objective, side) {
+  if (objective.vpPerScale) return objective.vpPerScale * state.scale;
   const key = progressKey(state.trackId, objective.id, side);
   if (state.vpSelections[key] === undefined) state.vpSelections[key] = objective.vpOptions?.[0] || objective.vp;
   return Number(state.vpSelections[key]);
@@ -1146,7 +1172,7 @@ function renderOpFor() {
   const table = currentOpForTable();
   const override = currentMissionOpForOverride();
   if (!selected || (!table && !override)) {
-    container.innerHTML = '<article class="opfor-card opfor-unavailable"><div class="panel-kicker">TAKING ONE FOR THE TEAM</div><h3>No matching OpFor table</h3><p>The generated opposing force maps to <strong>' + esc(configuration.faction || "unresolved") + '</strong>. Draconis Reach provides OpFor tables for Mercenary/Pirate, Capellan Confederation, Draconis Combine, Federated Suns, and Raven Alliance forces.</p></article>';
+    container.innerHTML = '<article class="opfor-card opfor-unavailable"><div class="panel-kicker">TAKING ONE FOR THE TEAM</div><h3>No matching OpFor table</h3><p>The generated opposing force maps to <strong>' + esc(configuration.faction || "unresolved") + '</strong>. Draconis Reach provides OpFor tables for Mercenary/Pirate, Capellan Confederation, Draconis Combine, Federated Suns, and Raven Alliance forces. Hinterlands adds Lyran, Clan Jade Falcon, and Clan Hell’s Horses forces.</p></article>';
     return;
   }
   const scale = currentOpForScale();
@@ -1179,7 +1205,7 @@ function renderOpFor() {
     piracyNote + clanNote + forceBody +
     '<p class="opfor-note"><strong>' + esc(NAMED_PILOT_HANDICAP_RULE.title) + ':</strong> ' + esc(NAMED_PILOT_HANDICAP_RULE.text) + '</p>' +
     '<p class="opfor-rule">Use the Primary Force. Add the Support Force when the required Battlefield Support rules are available; otherwise use the Alternate Force for an all-’Mech force.</p>' +
-    '<div class="reference-citation">Source: ' + esc(SOURCES.opposingForces) + ' · ' + esc(NAMED_PILOT_HANDICAP_RULE.ref) + '</div></article>';
+    '<div class="reference-citation">Source: ' + esc(table.source || SOURCES.opposingForces) + ' · ' + esc(NAMED_PILOT_HANDICAP_RULE.ref) + '</div></article>';
 }
 
 function renderHotSpotSetup() {
@@ -1188,7 +1214,7 @@ function renderHotSpotSetup() {
   const step = currentHotSpotStep();
   const resolved = resolvedHotSpotStep();
   const selected = sideById(state.selectedSide[hotSpot.id]);
-  $("#hot-spot-select").innerHTML = VISIBLE_HOT_SPOTS.map(item => '<option value="' + esc(item.id) + '">' + esc(item.name) + " · " + esc(item.region) + "</option>").join("");
+  $("#hot-spot-select").innerHTML = [["Draconis Reach", false], ["Hinterlands", true]].map(([label, hinterlands]) => '<optgroup label="' + label + '">' + VISIBLE_HOT_SPOTS.filter(item => isHinterlands(item) === hinterlands).map(item => '<option value="' + esc(item.id) + '">' + esc(item.name) + " · " + esc(hinterlands ? item.terrain : item.region) + "</option>").join("") + '</optgroup>').join("");
   $("#hot-spot-select").value = hotSpot.id;
   $("#hot-spot-track-label").textContent = hotSpot.trackSelectorLabel || "Track";
   $("#hot-spot-track-select").innerHTML = availableTracks.map(item => '<option value="' + item.sequence + '">' + esc(item.label) + "</option>").join("");
@@ -1236,7 +1262,8 @@ function renderHotSpotSetup() {
   }
   $("#winner-controls").innerHTML = winnerControls.length ? '<div class="winner-controls-grid">' + winnerControls.join("") + "</div>" : "";
 
-  $("#hotspot-summary").innerHTML = '<div class="hotspot-summary-copy"><strong>' + esc(hotSpot.name) + '</strong><span>' + esc(hotSpot.region) + " · " + esc(hotSpot.terrain) + '</span><span>' + esc(step?.label || "Track") + " · " + esc(resolved?.displayName || (resolved?.trackId ? currentTrack()?.name : "Pending") || "Pending") + '</span></div>';
+  const trackName = resolved?.displayName || (resolved?.trackId ? currentTrack()?.name : "Pending") || "Pending";
+  $("#hotspot-summary").innerHTML = '<div class="hotspot-summary-copy"><strong>' + esc(hotSpot.name) + '</strong><span>' + esc(hotSpot.region) + " · " + esc(hotSpot.terrain) + '</span><span>' + esc(isHinterlands(hotSpot) && trackName !== "Pending" && step?.label.includes(trackName) ? step.label : (step?.label || "Track") + " · " + trackName) + '</span></div>';
   if (hotSpot.note) $("#hotspot-summary").insertAdjacentHTML("beforeend", '<div class="hotspot-summary-note">' + esc(hotSpot.note) + "</div>");
   const selectedSourceRolls = (resolved?.variant?.sourceRolls || []).filter(roll => selectedSourceRoll(step.sequence, roll));
   if (selectedSourceRolls.length) {
@@ -1290,7 +1317,7 @@ function renderCampaignState() {
   const container = $("#hotspot-campaign-state");
   if (!container) return;
   const hotSpot = currentHotSpot();
-  if (simplifiedContracts.has(hotSpot.id)) {
+  if (usesSimplifiedSetup(hotSpot)) {
     container.innerHTML = "";
     return;
   }
@@ -1446,7 +1473,8 @@ function hotSpotSetupSummaryParts(referenceTrack) {
 
 function displayObjective(objective, variant) {
   const override = variant?.objectiveOverrides?.[objective.id];
-  return override ? { ...objective, ...override } : objective;
+  const display = override ? { ...objective, ...override } : objective;
+  return display.vpPerScale ? { ...display, vp: display.vpPerScale * state.scale } : display;
 }
 
 function objectiveVpText(display) {
@@ -1656,6 +1684,7 @@ function renderInteractiveComplications(profile) {
     const key = complicationRowKey(row, index);
     const cells = profile.participants.map(side => {
       if (isRollTwiceRow(row)) return '<td class="complication-reference-only">Reference only</td>';
+      if (!complicationRowAppliesToSide(row, side.id)) return '<td class="complication-reference-only">Not applicable</td>';
       const checked = (selection.draft[side.id] || []).includes(key);
       const type = profile.table.singleResult ? "radio" : "checkbox";
       const name = profile.table.singleResult ? ' name="complication-' + esc(complicationSelectionKey()) + '"' : "";
@@ -2232,7 +2261,7 @@ $("#hot-spot-select").addEventListener("change", event => {
 });
 
 $("#hot-spot-track-select").addEventListener("change", event => {
-  if (interactiveComplicationContracts.has(state.hotSpotId) && state.hotSpotId !== "tigress") clearComplicationSelections(state.hotSpotId);
+  if (usesInteractiveComplications(currentHotSpot()) && state.hotSpotId !== "tigress") clearComplicationSelections(state.hotSpotId);
   state.trackSequence[state.hotSpotId] = Number(event.target.value);
   state.trackId = null;
   renderAll();
@@ -2600,7 +2629,7 @@ $("#winner-controls").addEventListener("change", event => {
       state.daharMission = newDaharMissionState();
       clearDaharObjectiveState();
     }
-    if (interactiveComplicationContracts.has(currentHotSpot().id)) clearComplicationSelections(currentHotSpot().id);
+    if (usesInteractiveComplications(currentHotSpot())) clearComplicationSelections(currentHotSpot().id);
   }
   if (event.target.dataset.sourceRollId) state.sourceRollSelections[sourceRollKey(event.target.dataset.sourceRollSequence, event.target.dataset.sourceRollId)] = event.target.value;
   if (event.target.dataset.selectionId) {

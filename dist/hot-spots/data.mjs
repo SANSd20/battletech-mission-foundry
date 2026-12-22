@@ -1,3 +1,6 @@
+import { createHinterlandsHotSpots, FLASHPOINT_TRACK } from "./hinterlands.mjs?v=hinterlands-1";
+import { HINTERLANDS_OPPOSING_FORCE_TABLES } from "./hinterlands-opfor.mjs?v=hinterlands-1";
+
 export const SOURCES = {
   primary: "Hot Spots: Draconis Reach, First Printing, pp. 167–175",
   errata: "Hot Spots: Draconis Reach official master errata thread (master revision 27 November 2026, 16:33:26; source verified 27 November 2026; applicable reconciliation remains incomplete)",
@@ -1051,6 +1054,7 @@ export const NAMED_PILOT_HANDICAP_RULE = {
 };
 
 export const OPPOSING_FORCE_TABLES = {
+  ...HINTERLANDS_OPPOSING_FORCE_TABLES,
   "mercenary-pirate": {
     "label": "Mercenary / Pirate",
     "scales": {
@@ -1715,6 +1719,7 @@ export const FACTION_COLORS = {
   "Capellan Confederation": "#2E9D68",
   "Clan Sea Fox": "#2A9FBE",
   "Raven Alliance": "#2A9FBE",
+  "Clan Hell’s Horses": "#C98A3A",
   "Mercenary": "#B6783D",
   "Corporate": "#DE7C22",
   "Local": "#7B95A5",
@@ -2177,7 +2182,7 @@ const oxenInterceptTrack = {
   sourceRefs: ["Draconis Reach pp. 94–98", "Oxen Intercept pp. 96–97", "Shared rules pp. 167–168"]
 };
 
-export const SPECIAL_TRACKS = [gameWorldDuelTrack, bioGenRaidTrack, oxenInterceptTrack];
+export const SPECIAL_TRACKS = [gameWorldDuelTrack, bioGenRaidTrack, oxenInterceptTrack, FLASHPOINT_TRACK];
 
 const gameWorldResults = [
   { id: "carcassonne", label: "Carcassonne", trackId: "game-world-duel", attacker: "duelist-one", defender: "duelist-two", variant: carcassonneGameWorldVariant },
@@ -3677,6 +3682,8 @@ const newIvaarsenAssaultVariant = newIvaarsenOverlay("assault", {
   special: ["At the beginning of Track 3, compare cumulative building hexes destroyed in Tracks 1–2, including complication adjustments. If the ISF total is higher, the Stephensons receive one additional BSP Mechanized Infantry Platoon per point of difference; do not multiply this support by Scale."]
 });
 
+const HINTERLANDS_HOT_SPOTS = createHinterlandsHotSpots({ TRACKS, factionSide });
+
 export const HOT_SPOTS = [
   {
     id: "achernar",
@@ -4118,9 +4125,10 @@ export const HOT_SPOTS = [
         finalBattle: true
       })
     ]
-  }
+  },
+  ...HINTERLANDS_HOT_SPOTS
 ];
 
-export const PLAYER_VISIBLE_HOT_SPOT_IDS = Object.freeze(["achernar", "alta-vista", "dahar-iv", "le-blanc", "lucerne", "melcher", "new-ivaarsen", "pascagoula", "protection", "sun-prairie", "tigress", "xhosa-vii", "act-of-piracy", "game-worlds", "mallorys-world"]);
+export const PLAYER_VISIBLE_HOT_SPOT_IDS = Object.freeze(["achernar", "alta-vista", "dahar-iv", "le-blanc", "lucerne", "melcher", "new-ivaarsen", "pascagoula", "protection", "sun-prairie", "tigress", "xhosa-vii", "act-of-piracy", "game-worlds", "mallorys-world", ...HINTERLANDS_HOT_SPOTS.map(hotSpot => hotSpot.id)]);
 
 
