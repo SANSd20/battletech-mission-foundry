@@ -1,7 +1,7 @@
 import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=chaos-unleashed-3";
 
 import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-3";
-import { CONTRACT_BOOKS, CONTRACT_ERAS, contractEra, contractSetting, filterContracts, groupContracts, terrainGroups } from "./contract-filter.mjs?v=3";
+import { CONTRACT_BOOKS, CONTRACT_ERAS, contractEra, contractSetting, filterContracts, groupContracts, terrainGroups } from "./contract-filter.mjs?v=4";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
 const $ = selector => document.querySelector(selector);
@@ -1272,7 +1272,6 @@ function renderContractCards() {
   const elsewhere = narrowed ? filterContracts(VISIBLE_HOT_SPOTS, { ...contractFilter, era: other.id, book: "all" }).length : 0;
   $("#contract-list").innerHTML = groupContracts(matches, era.id).map(group => '<h3>' + esc(group.name) + '</h3>' + (group.where ? '<p class="contract-where">' + esc(group.where) + '</p>' : "") + '<ul class="contract-grid">' + group.contracts.map(contractCard).join("") + '</ul>').join("");
   $("#contract-count").textContent = (matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No " + era.name + " contracts match") + (elsewhere ? ". " + elsewhere + " in " + other.name + "." : matches.length ? "" : ". Try another terrain or name.");
-  $("#era-note").textContent = era.note;
   $("#contract-books").hidden = CONTRACT_BOOKS.filter(book => book.era === era.id).length < 2;
   $$("[data-contract-era]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractEra === era.id)));
   $$("[data-contract-book]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractBook === contractFilter.book)));
