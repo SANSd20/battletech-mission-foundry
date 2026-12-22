@@ -53,4 +53,6 @@ for (const view of ["draconis-reach", "hinterlands"]) {
   }
 }
 assert.doesNotMatch(renderInnerSphereMap({ view: "chaos-unleashed", places, width: 640 }), /is-selected|map-line|undefined/, "nothing is highlighted until a contract is picked");
+const highlighted = renderInnerSphereMap({ view: "chaos-unleashed", places: places.map((place, index) => ({ ...place, available: index < 3, quiet: index >= 3 })), width: 640 });
+assert.equal(highlighted.match(/is-available/g).length, 3, "contracts in the picked dates are highlighted");
 console.log("Hot Spots map tests passed.");

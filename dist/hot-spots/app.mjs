@@ -2,7 +2,7 @@ import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES,
 
 import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-3";
 import { availableIn, bookDates, CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, contractEra, contractSetting, filterContracts, groupContracts, terrainGroups } from "./contract-filter.mjs?v=regions";
-import { renderInnerSphereMap, WORLD_POSITIONS } from "./inner-sphere-map.mjs?v=regions";
+import { renderInnerSphereMap, WORLD_POSITIONS } from "./inner-sphere-map.mjs?v=available";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
 const $ = selector => document.querySelector(selector);
@@ -1268,7 +1268,7 @@ function renderContractMap() {
   const hotSpot = currentHotSpot();
   $("#contract-map").innerHTML = renderInnerSphereMap({
     view: book,
-    places: inView.filter(mapPlace).map(item => ({ ...mapPlace(item), quiet: !matches.includes(item) })),
+    places: inView.filter(mapPlace).map(item => ({ ...mapPlace(item), quiet: !matches.includes(item), available: Boolean(contractFilter.date) && matches.includes(item) })),
     selectedId: hotSpot.id, nextIds: inView.includes(hotSpot) ? nextContracts(hotSpot).map(item => item.id) : [], width
   }) + '<p>' + (book === "chaos-unleashed" ? "Approximate borders at the start of the Jihad, 3068" : "Approximate borders in 3152" + (book === "hinterlands" ? ". Blank space is independent or empty" : "")) + '.</p>';
 }
