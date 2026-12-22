@@ -473,3 +473,45 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   body { font: var(--type-body); background: var(--surface-canvas); color: var(--text-primary); }
   .hero h1 { font: var(--type-display); }
 }
+
+/* Dark appearance. Cards that keep a Light surface restore the Light tokens, so
+   text that follows --ink or --text-* stays readable; everything else is lifted
+   for the Dark panel behind it. */
+@media screen {
+  :root[data-appearance="dark"] {
+    --faction-panel-ink: color-mix(in srgb, var(--faction-color) 60%, #fff);
+  }
+  :root[data-appearance="dark"] :is(
+    .winner-controls-grid, .campaign-state-card, .hotspot-summary, .scale-choice,
+    .setup-configuration-card, .option-toggle, .opfor-card, .opfor-type-control,
+    .support-force-group, .active-complications, .active-complication-card,
+    .active-complication-extra, .event-counter, .scale-section, .hot-spot-reference,
+    .temporary-hire-section, .errata-note, .side-chip, .score-card,
+    .objective-table tbody :is(th, td)
+  ) {
+    color-scheme: light;
+    --text-primary: var(--text-primary-on-light);
+    --text-secondary: var(--text-secondary-on-light);
+    --text-faction-label: var(--text-primary-on-light);
+    --text-rules-reference: var(--text-secondary-on-light);
+    --ink: var(--text-primary-on-light);
+    --muted: var(--text-secondary-on-light);
+    --line: #c6ced5;
+    --surface-panel: #fffdfa;
+    --border-functional: #6b747d;
+    --focus-ring: var(--text-primary-on-light);
+    --faction-panel-ink: var(--faction-ink);
+    color: var(--ink);
+  }
+  :root[data-appearance="dark"] .opfor-card-head { --text-faction-label: var(--faction-on-dark); }
+  :root[data-appearance="dark"] .panel :is(.eyebrow, .panel-kicker, .label):not(.mission-card-head *, .opfor-card-head *, .hotspot-panel > summary *) {
+    color: var(--faction-panel-ink);
+  }
+  :root[data-appearance="dark"] .mission-card > .reference-section:not(.scale-section, .hot-spot-reference, .temporary-hire-section) :is(.rule-list li, .reference-copy, .reference-note),
+  :root[data-appearance="dark"] .mission-card > .current-track-inputs > label,
+  :root[data-appearance="dark"] .contract-reference > summary span,
+  :root[data-appearance="dark"] .general-card :is(details p, .shared-rule-note, .rule-list li),
+  :root[data-appearance="dark"] .score-note {
+    color: var(--text-rules-reference);
+  }
+}

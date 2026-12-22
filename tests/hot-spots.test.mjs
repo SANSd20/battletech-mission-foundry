@@ -1807,5 +1807,10 @@ for (const hotSpot of HOT_SPOTS) {
   for (const side of hotSpot.sides) assert.ok(Object.values(FACTION_COLORS).includes(side.color), hotSpot.name + " side has a faction UI color");
   for (const sequence of hotSpot.tracks) assert.ok(sequence.sequence >= 1, hotSpot.name + " track sequence is numbered");
 }
+const darkCardRule = css.match(/:root\[data-appearance="dark"\] :is\(([^{]*)\)\s*\{([^}]*--ink: var\(--text-primary-on-light\)[^}]*)\}/);
+assert.ok(darkCardRule, "Dark appearance restores Light text tokens on cards that keep a Light surface");
+for (const surface of [".objective-table tbody", ".setup-configuration-card", ".campaign-state-card", ".opfor-card", ".score-card", ".hot-spot-reference"]) {
+  assert.ok(darkCardRule[1].includes(surface), surface + " keeps readable text in Dark appearance");
+}
 console.log("Hot Spots mission browser data and interaction smoke tests passed");
 
