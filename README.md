@@ -14,6 +14,8 @@ Hot Spots has three steps: Choose (era, contract), Set up (track, side, Scale, b
 
 The contract list shows one era at a time. ilClan contracts are grouped by region, and Jihad scenarios by half-year in story order, because each is on a different world. The grouping is in `dist/hot-spots/contract-filter.mjs`.
 
+For a Jihad scenario, Set up shows a map with lines to the scenarios it can lead to. It is drawn by `dist/hot-spots/inner-sphere-map.mjs`. World positions come from the system pages on [Sarna](https://www.sarna.net/). The borders are hand drawn around worlds with a known owner in 3067, so they are approximate.
+
 ## Verification
 
 [Draconis Reach interpretation register](docs/rules/draconis-reach-interpretations.md)

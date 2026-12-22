@@ -2,6 +2,7 @@ import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES,
 
 import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-3";
 import { CONTRACT_BOOKS, CONTRACT_ERAS, contractEra, contractSetting, filterContracts, groupContracts, terrainGroups } from "./contract-filter.mjs?v=4";
+import { renderInnerSphereMap } from "./inner-sphere-map.mjs?v=1";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
 const $ = selector => document.querySelector(selector);
@@ -1247,6 +1248,29 @@ function hasSavedScore(hotSpot) {
   return Object.entries(state.progress).some(([key, value]) => key.startsWith(hotSpot.id + "::") && Boolean(value));
 }
 
+function nextContracts(hotSpot) {
+  return (hotSpot.contractReference.next || []).map(id => VISIBLE_HOT_SPOTS.find(item => item.id === id)).filter(Boolean);
+}
+
+// Only the Jihad scenarios link to each other, so only they have a map.
+function renderContractMap() {
+  const hotSpot = currentHotSpot();
+  const jihad = contractEra(hotSpot) === "jihad";
+  $("#contract-map").hidden = !jihad;
+  $("#contract-next").hidden = !jihad;
+  if (!jihad) return;
+  const next = nextContracts(hotSpot);
+  $("#contract-next").innerHTML = next.length
+    ? '<p>Can lead to</p>' + next.map(item => '<button type="button" data-map-contract="' + esc(item.id) + '"><strong>' + esc(item.name) + '</strong><span>' + esc(item.region) + '</span></button>').join("")
+    : '<p>The end of the series</p>';
+  const width = $("#contract-map").clientWidth;
+  if (!width) return;
+  $("#contract-map").innerHTML = renderInnerSphereMap({
+    places: VISIBLE_HOT_SPOTS.filter(item => contractEra(item) === "jihad").map(item => ({ id: item.id, name: item.name, world: contractSetting(item).world })),
+    selectedId: hotSpot.id, nextIds: next.map(item => item.id), width
+  }) + '<p>Borders in 3067, approximate. Select a world to open its contract.</p>';
+}
+
 // The selected contract if it has a score, otherwise the last one scored, so
 // looking at another contract does not hide the way back.
 function gameInProgress() {
@@ -1264,7 +1288,7 @@ function contractCard(hotSpot) {
   let details = line(battlefield) + line(hotSpot.sides.map(side => side.name).join(" vs "), "contract-sides");
   if (contractEra(hotSpot) === "jihad") {
     const setting = contractSetting(hotSpot);
-    const next = (hotSpot.contractReference.next || []).map(id => VISIBLE_HOT_SPOTS.find(item => item.id === id)?.name).filter(Boolean);
+    const next = nextContracts(hotSpot).map(item => item.name);
     details = line(setting.world + ", " + hotSpot.realm, "contract-place") + line(setting.date + " · " + battlefield)
       + line("Against " + hotSpot.sides[1].name, "contract-sides")
       + line(next.length ? "Can lead to " + next.join("; ") : "The end of the series", "contract-next");
@@ -1354,6 +1378,7 @@ function renderHotSpotSetup() {
 
   const trackName = resolved?.displayName || (resolved?.trackId ? currentTrack()?.name : "Pending") || "Pending";
   $("#selected-contract").textContent = hotSpot.name;
+  renderContractMap();
   $("#hotspot-summary").innerHTML = '<div class="hotspot-summary-copy"><span>' + esc(hotSpot.region) + " · " + esc(hotSpot.terrain) + '</span><span>' + esc(step?.label.includes(trackName) ? step.label : (step?.label || "Track") + " · " + trackName) + '</span></div>';
   if (hotSpot.note) $("#hotspot-summary").insertAdjacentHTML("beforeend", '<div class="hotspot-summary-note">' + esc(hotSpot.note) + "</div>");
   const selectedSourceRolls = (resolved?.variant?.sourceRolls || []).filter(roll => selectedSourceRoll(step.sequence, roll));
@@ -2407,6 +2432,24 @@ document.addEventListener("click", event => {
   renderAll();
   showView("setup");
 });
+
+document.addEventListener("click", event => {
+  const target = event.target.closest("[data-map-contract]");
+  if (!target || target.dataset.mapContract === state.hotSpotId) return;
+  state.hotSpotId = target.dataset.mapContract;
+  state.trackId = null;
+  renderAll();
+  showView("setup");
+  saveGame();
+});
+
+// Draws the map when Set up opens and whenever its width changes.
+let mapWidth = 0;
+new ResizeObserver(() => {
+  const width = $("#contract-map").clientWidth;
+  if (width && width !== mapWidth) renderContractMap();
+  mapWidth = width;
+}).observe($("#contract-map"));
 
 $("#continue-button").addEventListener("click", () => {
   const inProgress = gameInProgress();
