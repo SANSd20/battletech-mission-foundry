@@ -3054,6 +3054,11 @@ try {
 if (savedGame) {
   Object.assign(state, savedGame.state);
   Object.assign(ui, savedGame.ui);
+  // Choose opens on the default contract unless the last one has a score.
+  if (ui.view === "choose" && !hasSavedScore(currentHotSpot())) {
+    state.hotSpotId = defaultState.hotSpotId;
+    state.trackId = null;
+  }
 }
 try {
   renderAll();
