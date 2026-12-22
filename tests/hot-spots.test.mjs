@@ -1667,7 +1667,10 @@ assert.match(html, /app\.mjs\?v=fi-003-d2-r1/, "Hot Spots loads the FI-003-D2-R1
 assert.match(html, /styles\.css\?v=game-worlds-implementation/, "Hot Spots uses the Game Worlds stylesheet cache key");
 assert.ok(css.includes("campaign-field input") && css.includes("hire-card-grid") && css.includes("@media"), "Lucerne controls and reused Temporary Hire cards retain responsive styling");
 
-assert.match(html, /<details[^>]+id="hotspot-setup"[^>]+open>/, "Hot Spot Setup starts expanded");
+for (const [view, control] of [["choose", "hot-spot-select"], ["setup", "winner-controls"], ["play", "objective-body"]]) {
+  assert.match(html, new RegExp('<section id="view-' + view + '"[\\s\\S]*?id="' + control + '"'), view + " step contains " + control);
+}
+assert.match(html, /<div id="hotspot-setup">\s*<section id="view-choose"[\s\S]*<section id="view-setup"[\s\S]*id="complication-configuration"[\s\S]*<\/div>\s*<section id="view-play"/, "Choose and Set up share the delegated setup container; Play sits outside it");
 assert.match(html, /id="hotspot-setup-summary"/, "collapsed Hot Spot Setup has a persistent summary target");
 assert.match(html, /id="battlefield-configuration"/, "Hot Spot Setup contains the shared battlefield configuration region");
 assert.match(html, /id="complication-configuration"/, "Hot Spot Setup contains the shared complication configuration region");
@@ -1689,8 +1692,8 @@ assert.match(app, /<span>Sequence<\/span><strong>'.*step\?\.label.*<\/strong><\/
 assert.match(app, /currentHotSpot\(\)\.name.*resolved\?\.displayName.*selected\?\.name.*"Scale " \+ state\.scale/s, "the setup summary includes location, track, military side, and Scale");
 const renderOpForBody = app.match(/function renderOpFor\(\) \{([\s\S]*?)\n\}\n\nfunction renderHotSpotSetup/)?.[1] || "";
 assert.match(renderOpForBody, /const configuration = generatedOpForConfiguration\(\);\s+const selected = configuration\.side;/, "generated OpFor rendering uses the resolved opposing side and faction configuration");
-assert.match(css, /hotspot-setup-disclosure:not\(\[open\]\).*Expand setup/s, "collapsed setup exposes a visible expand control");
-assert.match(css, /setup-disclosure-label::before \{ content: "Collapse setup"/, "expanded setup exposes a visible collapse control");
+assert.match(css, /\.score-bar \{ position: sticky;/, "the score stays pinned during play");
+assert.match(app, /pending = Boolean\(selection\)[\s\S]*#complication-pending-note/, "unapplied Command Complications are flagged before play");
 const resetTrackBody = app.match(/function resetTrack\(\) \{([\s\S]*?)\n\}/)?.[1] || "";
 assert.match(resetTrackBody, /state\.trackSequence\[state\.hotSpotId\].*state\.trackId/s, "Reset Objectives is scoped to the current Hot Spot sequence and resolved track");
 assert.match(resetTrackBody, /state\.progress/, "Reset Objectives clears objective progress");
@@ -1801,7 +1804,7 @@ assert.match(MALLORY_CONFIRMED_TRACK_FORCE_EXCEPTION, /scenario-specific force c
 assert.match(MALLORY_PROVISIONAL_RULES[3], /initial contract-strength eligibility.*unresolved.*Do not infer a blanket initial-command exemption/i, "Mallory retains only the genuinely unresolved initial-command question");
 assert.match(dahar.tracks[0].variant.setupDetails.join(" "), /Temporary Hire: Dahar’s contract-specific eligibility threshold controls.*below two-thirds.*General p\. 29.*below the Scale limit/i, "Dahar retains its contract-specific Temporary Hire threshold alongside the general rule");
 assert.match(LE_BLANC_PROVISIONAL_RULES.join(" "), /subsequent-track hiring permission overrides.*general Temporary Hire eligibility thresholds on p\. 29/i, "Le Blanc retains only the unresolved subsequent-track eligibility question");
-assert.match(app, /Campaign and track reference/, "shared campaign rules use an accurate heading instead of a p. 167-only label");
+assert.match(html, /Campaign and track reference/, "shared campaign rules use an accurate heading instead of a p. 167-only label");
 assert.doesNotMatch(app, /data-contract-scale|contractScaleHistory|validateRoster|exerciseEscapeClause/i, "the shared references add no Contract Scale history, roster validation, or escape-clause automation");
 
 for (const hotSpot of HOT_SPOTS) {
@@ -1811,7 +1814,7 @@ for (const hotSpot of HOT_SPOTS) {
 }
 const darkCardRule = css.match(/:root\[data-appearance="dark"\] :is\(([^{]*)\)\s*\{([^}]*--ink: var\(--text-primary-on-light\)[^}]*)\}/);
 assert.ok(darkCardRule, "Dark appearance restores Light text tokens on cards that keep a Light surface");
-for (const surface of [".objective-table tbody", ".setup-configuration-card", ".campaign-state-card", ".opfor-card", ".score-card", ".hot-spot-reference"]) {
+for (const surface of [".objective-table tbody", ".setup-configuration-card", ".campaign-state-card", ".opfor-card", ".hot-spot-reference"]) {
   assert.ok(darkCardRule[1].includes(surface), surface + " keeps readable text in Dark appearance");
 }
 console.log("Hot Spots mission browser data and interaction smoke tests passed");
