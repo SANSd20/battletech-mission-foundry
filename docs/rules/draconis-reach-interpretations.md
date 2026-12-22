@@ -79,13 +79,13 @@ Record identifiers are canonical unless listed as aliases. Aliases do not create
 | Shared rules and tracks | [Section 3](#3-shared-rules-and-standard-tracks) | Mixed printed, accepted, provisional, and unresolved |
 | Roll Twice parent and ten children | [Section 4](#4-roll-twice-parent-and-child-records) | D3 implemented; modifier interpretation remains provisional |
 | All fifteen contracts | [Section 5](#5-contract-specific-interpretations) | Includes non-amber manual questions and resolved records |
-| FI-001 / FI-002 | [Section 6](#6-fi-001-and-fi-002-reconciliation) | 9/10 and 4/5 findings closed respectively |
+| FI-001 / FI-002 | [Section 6](#6-fi-001-and-fi-002-reconciliation) | 10/10 and 4/5 findings closed respectively |
 | Completed FI-004 corrections | [Accepted correction records](#completed-fi-004-corrections) | Two findings corrected, verified, committed and pushed under I4 |
 | Superseded history | [Section 7](#7-superseded-decisions) | Retained; not active rules |
 | Provenance discrepancies | [Section 8](#8-provenance-discrepancies) | Documented; application correction not authorized by this register |
 | Supporting sources | [Section 9](#9-supporting-source-dependencies) | K2 targeted verification complete; residual dependencies explicitly dispositioned |
 
-Priority open records: **FI-001-003**, **FI-002-004**, **XHOSA-AMB-002**. Closure of a presentation batch does not close the underlying provisional questions.
+Priority open records: **FI-002-004**, **XHOSA-AMB-002**. Closure of a presentation batch does not close the underlying provisional questions.
 
 Primary authority counts apply to canonical records, not to every mixed-authority sentence or repeated consumer. The verified Xotl clarification is documented in section 1, not counted as an additional canonical record. The ten Roll Twice child records are counted as accepted project applications; their provisional modifier dependency is separately recorded. Superseded decisions are retained in section 7 rather than counted again as active records. FI-004-J preserves all 78 existing canonical IDs and 10 aliases, adds two completed-finding records and five source records, and updates the verified SRC-PIRACY-MUD-001 classification.
 
@@ -382,7 +382,7 @@ The following child records inherit the two parent records' code, verification, 
 - **Requirement/ambiguity:** Reroll actual-effect duplicates; retain duplicate No Complication.
 - **Disposition / authority:** Reroll secondary Roll Twice and actual-effect duplicates; no recursion. Accepted secondary application; provisional modifiers.
 - **Code/tests:** D `XHOSA_COMMAND_COMPLICATIONS`; T Xhosa/shared guidance assertions.
-- **Related:** FI-001-003 remains open; D3 did not remediate logistics victory.
+- **Related:** FI-001-003 was corrected on 22 December 2026; D3 did not remediate logistics victory.
 
 ## 5. Contract-specific interpretations
 
@@ -761,28 +761,28 @@ The following child records inherit the two parent records' code, verification, 
 - **Alias; scope/source:** XHOSA-AMB-001; truck delivery edge; p. 122; official master exit-edge correction.
 - **Requirement/ambiguity:** Former project interpretation used the Defender/DC home edge.
 - **Disposition / authority:** Defender-home-edge direction is now official errata; the former provisional authority is Superseded. Canonical current authority: Official — errata.
-- **Implementation / verification:** Same direction present, but application still calls it provisional; reconciliation outstanding. R confirms current text, not corrected provenance.
-- **Code/tests:** D `XHOSA_PROVISIONAL_RULES`, `XHOSA_LOGISTICS_SUPPORT`; T provisional-edge assertion currently preserves stale classification.
-- **History / related:** Official master incorporated by established checkpoint; FI-001-003 / FI-001-B deferred implementation.
-- **Outstanding clarification:** None for corrected edge; authority-label correction still pending.
+- **Implementation / verification:** Implemented 22 December 2026. The application now cites the edge as official errata. The master wording ("the Defender's home edge", two instances) was read again that day.
+- **Code/tests:** D `XHOSA_LOGISTICS_SUPPORT`, Track 2 `setupDetails`; T exit-edge assertions.
+- **History / related:** Official master incorporated by established checkpoint; implemented with FI-001-003.
+- **Outstanding clarification:** None.
 
 ### FI-001-003
 
 - **Scope/source:** Xhosa VII Track 2 automatic victory; p. 122; official master correction.
 - **Requirement/ambiguity:** Former 50-percent automatic-winner rule is deleted; DC automatically wins only if no trucks escape, regardless of VP.
-- **Disposition / authority:** Correction accepted but implementation deferred. Official — errata.
-- **Implementation / verification:** Outstanding. Current evaluator still assigns FS at two or more delivered trucks, otherwise DC. Passing old regressions do not close this defect.
-- **Code/tests:** D `evaluateXhosaTruckOutcome`, Track 2 `special`; T truck-count/winner/branch tests preserve obsolete behavior.
-- **History / related:** FI-001-B remains open; XHOSA-EXIT-001 and XHOSA-AMB-002.
-- **Outstanding clarification:** Draw-to-Month-3 branch below; no remediation in FI-003-E.
+- **Disposition / authority:** Official — errata.
+- **Implementation / verification:** Implemented 22 December 2026. Only zero escaping trucks gives an automatic winner (DC). Otherwise the user applies the p. 29 successful-track rule and records the Track 2 result, which selects Track 3. The master wording was read again that day.
+- **Code/tests:** D `evaluateXhosaTruckOutcome`, Track 2 `setupDetails`, Track 3 `outcomes`; T truck-count and Track 2 result tests.
+- **History / related:** FI-001-B; XHOSA-EXIT-001 and XHOSA-AMB-002.
+- **Outstanding clarification:** Draw-to-Month-3 branch below.
 
 ### XHOSA-AMB-002
 
 - **Scope/source:** Month 3 after drawn Month 2; pp. 122–123 with p. 122 errata.
 - **Requirement/ambiguity:** At least one escaping truck can permit a draw; briefing supplies only FS-victory Assault and DC-victory Strike branches.
 - **Disposition / authority:** No final fallback or answer recovered; do not invent a branch. Unresolved.
-- **Implementation / verification:** No corrected draw branch implemented; U. Old automatic-winner evaluator cannot verify the corrected case.
-- **Code/tests:** D `evaluateXhosaTruckOutcome`, Xhosa Track 3 `outcomes`; T existing truck branch tests are not draw resolution evidence.
+- **Implementation / verification:** The user can record a drawn Track 2. The application then states that the source gives no Month 3 track and selects none; U for the underlying rule.
+- **Code/tests:** D `XHOSA_PROVISIONAL_RULES`, Xhosa Track 3 `outcomes.draw`; T draw assertions.
 - **History / related:** Accepted FI-003 audit records a submitted Discord question; answer not recovered. FI-001-B.
 - **Outstanding clarification:** Which track/roles apply after a Track 2 draw.
 
@@ -914,7 +914,7 @@ This is a finding crosswalk, not a second set of canonical interpretation record
 | --- | --- | --- | --- |
 | FI-001-001 | Voluntary withdrawal, p. 31 errata | Closed; objective exits distinguished from non-objective withdrawals; actual repair damage preserved | D `GENERAL_RULES`; T withdrawal assertions; F1A |
 | FI-001-002 | Pursuit Track End, p. 172 errata | Closed; Defender-specific no-non-crippled-units condition and Turn 10 propagated to variants | D `TRACKS` Pursuit; T pursuit-consumer loop; F1A |
-| FI-001-003 | Xhosa victory, p. 122 errata | **Open**; canonical record above; old automatic threshold still implemented | D `evaluateXhosaTruckOutcome`; T old truck branch tests; FI-001-B |
+| FI-001-003 | Xhosa victory, p. 122 errata | **Closed 22 December 2026**; canonical record above | D `evaluateXhosaTruckOutcome`; T truck and Track 2 result tests |
 | FI-001-004 | Opposing-force tables, pp. 186–201 errata | Closed; Capellan p. 190 Scale 1 result 1-minus lacks an exposed player-facing browser route | D `OPPOSING_FORCE_TABLES`; T table assertions; F1C; authoritative/automated review accepted, browser limitation retained |
 | FI-001-005 | Named Pilot Handicap, p. 39 | Closed; confirmed procedure reference and exclusions retained | D `NAMED_PILOT_HANDICAP_RULE`; A OpFor reference; T handicap assertions; F1C |
 | FI-001-006 | Track Force, p. 29 errata | Closed; lower Contract Scale, common Track Scale, two-thirds minimum including hires/not BSP; scenario exceptions preserved | D `GENERAL_RULES`; T shared force and exception tests; F1A |
@@ -928,7 +928,7 @@ This is a finding crosswalk, not a second set of canonical interpretation record
 | FI-002-004 | Dahar identifiers | **Open**; alias of DAHAR-AMB-001; unconfirmed report | Post 36; F2 |
 | FI-002-005 | Alta mutual-withdrawal continuation | Closed; ALTA-MUTUAL-WITHDRAWAL-001; original attribution unavailable | F2/B3 |
 
-Recorded progress: **FI-001 9/10**, **FI-002 4/5**. FI-003-A/B/C/D are closed. E2 drafting did not close FI-003-E; subsequent E3 acceptance and promotion in `1e81012631d9cd22f40022a7b8d82ae704112f6d` closed FI-003-E. FI-004-I-C is closed; FI-004 as a whole remains subject to separate reconciliation and closure.
+Recorded progress: **FI-001 10/10** (FI-001-003 closed 22 December 2026), **FI-002 4/5**. FI-003-A/B/C/D are closed. E2 drafting did not close FI-003-E; subsequent E3 acceptance and promotion in `1e81012631d9cd22f40022a7b8d82ae704112f6d` closed FI-003-E. FI-004-I-C is closed; FI-004 as a whole remains subject to separate reconciliation and closure.
 
 ### Completed FI-004 corrections
 
@@ -968,7 +968,7 @@ These historical dispositions are **Superseded**. They are not new canonical rec
 | Broad Tigress pre-arrival ending-condition exemption | TIGRESS-AMB-006 limited premature no-units issue | C3; numerical limit cannot precede scheduled arrival |
 | Broad provisional Mallory tactical force exception | MALLORY-TRACK-FORCE-001 accepted clarification; MALLORY-AMB-005 initial eligibility open | A3; original clarification artifact pending |
 | Game Worlds Republic team RAT construction | GAMEWORLDS-AMB-004 reroll Republic | F2/A3; solo Republic remains valid |
-| Xhosa Defender-edge direction treated only as project interpretation | XHOSA-EXIT-001 official errata | Application authority wording remains stale; FI-001-B deferred |
+| Xhosa Defender-edge direction treated only as project interpretation | XHOSA-EXIT-001 official errata | Application wording corrected 22 December 2026 |
 
 ## 8. Provenance discrepancies
 
