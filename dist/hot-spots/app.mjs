@@ -1,7 +1,7 @@
 import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=chaos-unleashed-3";
 
 import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=chaos-unleashed-3";
-import { availableIn, bookDates, CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, contractEra, contractSetting, filterContracts, groupContracts, terrainGroups } from "./contract-filter.mjs?v=regions";
+import { availableIn, bookDates, CONTRACT_BOOKS, CONTRACT_ERAS, contractBook, contractEra, contractSetting, filterContracts, groupContracts, openingDate, terrainGroups } from "./contract-filter.mjs?v=opening-date";
 import { renderInnerSphereMap, WORLD_POSITIONS } from "./inner-sphere-map.mjs?v=available";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
@@ -2424,14 +2424,13 @@ function resetTrack() {
   renderAll();
 }
 
-function jihadYear(hotSpot) {
-  return contractEra(hotSpot) === "jihad" ? contractSetting(hotSpot).date.split(" ")[1] : "";
+function openBook(book) {
+  contractFilter.book = book;
+  contractFilter.date = openingDate(VISIBLE_HOT_SPOTS, book, currentHotSpot());
 }
 
-// Turns Choose to the current contract's book. The Jihad opens on its year.
 function showCurrentBook() {
-  contractFilter.book = contractBook(currentHotSpot());
-  contractFilter.date = jihadYear(currentHotSpot());
+  openBook(contractBook(currentHotSpot()));
 }
 
 // Shows a contract on Choose, and drops any filter that would hide it.
@@ -2440,7 +2439,7 @@ function selectContract(id) {
   state.trackId = null;
   const hotSpot = currentHotSpot();
   if (contractFilter.date && !availableIn(hotSpot, contractFilter.date)) {
-    contractFilter.date = jihadYear(hotSpot);
+    contractFilter.date = openingDate(VISIBLE_HOT_SPOTS, contractFilter.book, hotSpot);
   }
   if (!filterContracts([hotSpot], contractFilter).length) {
     contractFilter.terrain = $("#contract-terrain").value = "";
@@ -2493,10 +2492,7 @@ $("#contract-eras").addEventListener("click", event => {
   if (!button) return;
   const era = button.dataset.contractEra;
   if (contractEra(currentHotSpot()) === era) showCurrentBook();
-  else {
-    contractFilter.book = CONTRACT_BOOKS.find(book => book.era === era).id;
-    contractFilter.date = era === "jihad" ? "3068" : "";
-  }
+  else openBook(CONTRACT_BOOKS.find(book => book.era === era).id);
   renderContractCards();
 });
 
@@ -2511,8 +2507,7 @@ $("#contract-dates").addEventListener("click", event => {
 $("#contract-books").addEventListener("click", event => {
   const button = event.target.closest("[data-contract-book]");
   if (!button) return;
-  contractFilter.book = button.dataset.contractBook;
-  if (!bookDates(VISIBLE_HOT_SPOTS, contractFilter.book).some(date => date.id === contractFilter.date)) contractFilter.date = "";
+  openBook(button.dataset.contractBook);
   renderContractCards();
   $('[data-contract-book="' + contractFilter.book + '"]').focus();
 });

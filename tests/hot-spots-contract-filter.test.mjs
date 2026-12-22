@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { HOT_SPOTS, PLAYER_VISIBLE_HOT_SPOT_IDS } from "../dist/hot-spots/data.mjs";
-import { bookDates, CONTRACT_BOOKS, CONTRACT_DATES, CONTRACT_ERAS, contractBook, contractSetting, filterContracts, groupContracts, terrainGroups } from "../dist/hot-spots/contract-filter.mjs";
+import { bookDates, CONTRACT_BOOKS, CONTRACT_DATES, CONTRACT_ERAS, contractBook, contractSetting, filterContracts, groupContracts, openingDate, terrainGroups } from "../dist/hot-spots/contract-filter.mjs";
 
 const visible = PLAYER_VISIBLE_HOT_SPOT_IDS.map(id => HOT_SPOTS.find(hotSpot => hotSpot.id === id));
 const ids = filter => filterContracts(visible, filter).map(hotSpot => hotSpot.id);
@@ -34,6 +34,9 @@ assert.deepEqual(ids({ name: "zzz" }), []);
 
 const groups = filter => groupContracts(filterContracts(visible, filter));
 assert.deepEqual(groups({ book: "hinterlands" }).map(group => [group.name, group.contracts.length]), [[undefined, 15]], "a region is one group");
+const opens = (book, id) => openingDate(visible, book, visible.find(hotSpot => hotSpot.id === id));
+assert.deepEqual(["draconis-reach", "hinterlands", "chaos-unleashed"].map(book => opens(book, "achernar")), ["", "3151-2", "3068"], "the date each book opens on");
+assert.deepEqual([opens("hinterlands", "wotan"), opens("hinterlands", "windsor"), opens("chaos-unleashed", "brew-ha-ha")], ["3152-1", "", "3069"], "a selected contract stays in view");
 assert.equal(bookDates(visible, "draconis-reach").length, 6);
 assert.equal(bookDates(visible, "hinterlands").at(-1).id, "3152-2", "dates with no contracts are left out");
 assert.deepEqual(groups({ era: "jihad" }).map(group => [group.name, group.contracts.map(hotSpot => hotSpot.id)]), [

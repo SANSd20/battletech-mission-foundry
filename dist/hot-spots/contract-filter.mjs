@@ -58,6 +58,16 @@ export function bookDates(hotSpots, book) {
   return CONTRACT_DATES.filter(date => filterContracts(hotSpots, { book, date: date.id }).length);
 }
 
+// The date a book opens on: the first date of the selected contract if it is in
+// the book, or else the book's first date. Nearly every Draconis Reach contract
+// is there from the start, so that book opens on all dates, as does Windsor.
+export function openingDate(hotSpots, book, selected) {
+  if (book === "draconis-reach") return "";
+  const dates = bookDates(hotSpots, book);
+  const date = contractBook(selected) === book ? dates.find(item => availableIn(selected, item.id)) : dates[0];
+  return date ? date.id : "";
+}
+
 export function contractEra(hotSpot) {
   return CONTRACT_BOOKS.find(book => book.id === contractBook(hotSpot))?.era;
 }
