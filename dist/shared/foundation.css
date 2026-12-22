@@ -213,7 +213,7 @@
   :root[data-appearance="light"] body:not(.print-document) :is(.bv-readout strong, .icon-badge, .hero h1 em, .outcome strong) {
     color: var(--status-warning-foreground);
   }
-  :root[data-appearance="light"] body:not(.print-document) :is(.sheet-card .reference, .related-rule span) {
+  :root[data-appearance="light"] body:not(.print-document) :is(.sheet-card .reference, .sheet-screen-card .reference, .related-rule span) {
     color: var(--text-rules-reference) !important;
   }
   :root[data-appearance="light"] body:not(.print-document) .scale-note {
@@ -249,7 +249,7 @@
     :root:not([data-appearance]) body:not(.print-document) :is(.bv-readout strong, .icon-badge, .hero h1 em, .outcome strong) {
       color: var(--status-warning-foreground);
     }
-    :root:not([data-appearance]) body:not(.print-document) :is(.sheet-card .reference, .related-rule span) {
+    :root:not([data-appearance]) body:not(.print-document) :is(.sheet-card .reference, .sheet-screen-card .reference, .related-rule span) {
       color: var(--text-rules-reference) !important;
     }
     :root:not([data-appearance]) body:not(.print-document) .scale-note {
