@@ -1,6 +1,6 @@
-import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=hinterlands-1";
+import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=hinterlands-2";
 
-import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=hinterlands-1";
+import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=hinterlands-2";
 import { CONTRACT_BOOKS, contractBook, filterContracts, terrainGroups } from "./contract-filter.mjs?v=1";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
@@ -270,10 +270,12 @@ function generatedOpForConfiguration() {
   let choices = [];
   let faction = opposing?.faction;
   if (isHinterlands(hotSpot)) {
-    choices = currentHotSpotStep()?.opforChoices?.[opposing?.id] || opposing?.opforChoices || [];
+    choices = currentHotSpotStep()?.opforChoices?.[opposing?.id] || [];
     const stored = state.opforForceTypes[hotSpot.id + "::" + opposing?.id];
     const choice = choices.find(item => item.value === stored) || choices[0];
     faction = choice?.faction || opposing?.faction;
+    // Each book uses its own opposing force lists.
+    if (faction === "Mercenary") faction = "Mercenary (Hinterlands)";
   } else if (["le-blanc", "xhosa-vii"].includes(hotSpot.id)) {
     choices = [{ value: "house", label: "House Military" }, { value: "mercenary", label: "Mercenary" }];
     const type = state.opforForceTypes[hotSpot.id + "::" + opposing?.id] || "house";

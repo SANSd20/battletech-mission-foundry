@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { FACTION_COLORS, HOT_SPOTS, OPPOSING_FORCE_TABLES, SPECIAL_TRACKS, TRACKS } from "../dist/hot-spots/data.mjs";
 
 const hinterlands = HOT_SPOTS.filter(hotSpot => hotSpot.book === "hinterlands");
@@ -55,6 +56,24 @@ assert.equal(rodeo.some(objective => objective.id === "grab-stuff"), false, "Rus
 assert.equal(byId("toland").tracks[0].variant.objectives.find(objective => objective.id === "grab-stuff").maxCount, 8);
 assert.equal(TRACKS.find(track => track.id === "objective-raid").objectives.find(objective => objective.id === "grab-stuff").maxCount, undefined, "contract changes do not leak into the shared track");
 assert.deepEqual(byId("benfled").tracks[0].variant.commandComplications.sideIds, ["tamar"], "only the mercenary player rolls on Benfled");
+
+// Taking One for the Team uses the opposing force lists from the contract's own book.
+const app = fs.readFileSync(new URL("../dist/hot-spots/app.mjs", import.meta.url), "utf8");
+const configurationSource = app.slice(app.indexOf("function generatedOpForConfiguration()"), app.indexOf("function currentOpForTable()"));
+const tableMap = new Function("return " + app.match(/const opforTableByFaction = (\{[^}]+\})/)[1])();
+const configurationFor = (hotSpot, step, sideId) => new Function(
+  "currentHotSpot", "currentHotSpotStep", "sideById", "state", "isHinterlands", "usesSimplifiedSetup", "actOfPiracyScenario",
+  configurationSource + "\nreturn generatedOpForConfiguration;"
+)(() => hotSpot, () => step, id => hotSpot.sides.find(side => side.id === id), { selectedSide: { [hotSpot.id]: sideId }, opforForceTypes: {} }, item => item?.book === "hinterlands", () => true, () => ({}))();
+const hinterlandsTables = ["hinterlands-mercenary-pirate", "lyran", "jade-falcon", "hells-horses"];
+for (const hotSpot of HOT_SPOTS) for (const step of hotSpot.tracks) for (const side of hotSpot.sides) {
+  const configuration = configurationFor(hotSpot, step, side.id);
+  const table = tableMap[configuration.faction];
+  if (hotSpot.book === "hinterlands") assert.ok(table, hotSpot.name + " has an opposing force list");
+  if (table) assert.equal(hinterlandsTables.includes(table), hotSpot.book === "hinterlands", hotSpot.name + " uses its own book’s opposing force list");
+}
+const alyinaConfiguration = configurationFor(byId("alyina"), byId("alyina").tracks[0], "lone-wolves");
+assert.deepEqual([alyinaConfiguration.faction, alyinaConfiguration.choices], ["Mercenary (Hinterlands)", []], "Hinterlands mercenaries offer no Draconis Reach list");
 
 // Errata v2.41 removes three units from this Alternate Force.
 const mercenaryScaleTwo = OPPOSING_FORCE_TABLES["hinterlands-mercenary-pirate"].scales["2"].rows.find(row => row.roll === "2");

@@ -18,11 +18,6 @@ const AGOAC = "A Game of Armored Combat";
 const CI = "Clan Invasion";
 const BEGINNER = "BattleTech: Beginner Box";
 
-const mercenaryOpFor = [
-  { value: "mercenary", label: "Mercenary (Draconis Reach table)", faction: MERCENARY },
-  { value: "mercenary-hinterlands", label: "Mercenary (Hinterlands table)", faction: "Mercenary (Hinterlands)" }
-];
-
 const mapTable = (title, rows, roll = "1D6") => ({
   title: title + " · Mapsheets (" + roll + ")",
   headers: ["Roll", "Mapsheet", "Source"],
@@ -90,7 +85,7 @@ export const FLASHPOINT_TRACK = {
 
 export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
   const baseTrack = id => id === FLASHPOINT_TRACK.id ? FLASHPOINT_TRACK : TRACKS.find(track => track.id === id);
-  const mercenary = (id, name) => ({ ...factionSide(id, name, MERCENARY), opforChoices: mercenaryOpFor });
+  const mercenary = (id, name) => factionSide(id, name, MERCENARY);
   const horses = () => factionSide("hells-horses", "Hell’s Horses", HORSES);
 
   // Builds one step from the Draconis Reach track plus the contract's own rules.
@@ -734,7 +729,7 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
       complication("6", "Torrential Downpour", "All clear, Depth 0 water hexes become mud. If there are fewer than six, each player may pick three hexes to reach at least six (AS: the opposing player may place two 6-inch AOE mud templates). Mud costs +1 MP per hex and forces a Piloting Skill Roll to enter; all such rolls in mud take +1. AS units may bog down (AS:CE p. 60).", shared("hinterlands-piracy-mud"))
     ], { sharedSingle: true, singleResult: true })
   });
-  const militia = faction => ({ law: [{ value: "militia", label: "Local militia · " + faction, faction }, ...mercenaryOpFor] });
+  const militia = faction => ({ law: [{ value: "militia", label: "Local militia · " + faction, faction }, { value: "mercenary", label: "Mercenary", faction: MERCENARY }] });
   const piracyStep = (sequence, name, loot, faction, terrainKey, rules = [], provisional = []) => ({
     ...piracy.step(sequence, sequence + " · " + name + " (" + TERRAIN[terrainKey].title.split(" · ")[0] + ")", "objective-raid", "pirates", "law", {
       terrain: TERRAIN[terrainKey].title.split(" · ")[0], maps: TERRAIN[terrainKey],
