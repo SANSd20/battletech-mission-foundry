@@ -653,7 +653,7 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .contract-eras span { font: 500 14px/20px var(--font-inter); }
   .contract-eras { margin-bottom: 12px; }
   .contract-books, .contract-dates { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .contract-books[hidden] { display: none; }
+  :is(.contract-books, .contract-dates)[hidden] { display: none; }
   .contract-books button, .contract-dates button, .contract-filters :is(select, input) { min-height: 44px; padding: 6px 12px; border: 1px solid var(--border-functional); border-radius: 2px; background: var(--surface-panel); color: var(--text-primary); font: var(--type-control); }
   .contract-filters :is(select, input) { width: 100%; font-size: 16px; }
   :is(.contract-books, .contract-dates, .contract-eras) button[aria-pressed="true"] { border-color: var(--state-selected-indicator); background: var(--state-selected-fill); color: var(--text-primary-on-light); }
@@ -709,7 +709,7 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .interactive-complications th[scope="row"] { display: block; }
   #view-setup .hotspot-grid, .contract-explorer { grid-template-columns: minmax(0, 1fr); }
   .contract-explorer > .contract-map { position: static; }
-  .contract-dates { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .contract-dates:not([hidden]) { display: grid; grid-template-columns: repeat(2, 1fr); }
   .contract-dates button { padding-inline: 4px; }
   .contract-dates button:first-child { grid-column: 1 / -1; }
   .contract-books:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; }

@@ -11,29 +11,25 @@ export const CONTRACT_ERAS = Object.freeze([
   { id: "ilclan", name: "ilClan", years: "3151–3152" }
 ]);
 
-// The dates to choose from in each era. The Jihad scenarios print a month. For
-// ilClan, "Time in the Hinterlands" (Hinterlands pp. 42–43) lists hot spots by
-// quarter, with none before April 3151. Draconis Reach runs over the same
-// months, except that Mallory's World starts in April or July 3152 (End of
-// Campaign, in its campaign rules). Windsor has no printed date.
+// The dates to choose from in each book. The Jihad scenarios print a month.
+// "Time in the Hinterlands" (Hinterlands pp. 42–43) lists hot spots by quarter,
+// with none before April 3151; Windsor has no printed date. Draconis Reach has
+// no dates to choose from.
 export const CONTRACT_DATES = Object.freeze([
-  { id: "3068", name: "3068", era: "jihad" },
-  { id: "3069", name: "3069", era: "jihad" },
-  { id: "3070", name: "3070", era: "jihad" },
-  { id: "3151-2", name: "Apr–Jun 3151", era: "ilclan", hinterlands: ["hinterlands-act-of-piracy", "esteros", "mkuranga", "toland"] },
-  { id: "3151-3", name: "Jul–Sep 3151", era: "ilclan", hinterlands: ["chahar", "esteros", "krievci", "mississauga", "mkuranga", "mogyorod", "toland"] },
-  { id: "3151-4", name: "Oct–Dec 3151", era: "ilclan", hinterlands: ["hinterlands-act-of-piracy", "alyina", "apostica", "chahar", "esteros", "krievci", "mississauga", "mogyorod", "mkuranga", "summit"] },
-  { id: "3152-1", name: "Jan–Mar 3152", era: "ilclan", hinterlands: ["hinterlands-act-of-piracy", "apostica", "chahar", "benfled", "evciler", "krievci", "mississauga", "summit", "wotan"] },
-  { id: "3152-2", name: "Apr–Jun 3152", era: "ilclan", hinterlands: ["hinterlands-act-of-piracy", "apostica", "benfled", "chahar", "evciler", "krievci", "wotan"] },
-  { id: "3152-3", name: "Jul 3152 on", era: "ilclan", hinterlands: [] }
+  { id: "3068", name: "3068", book: "chaos-unleashed" },
+  { id: "3069", name: "3069", book: "chaos-unleashed" },
+  { id: "3070", name: "3070", book: "chaos-unleashed" },
+  { id: "3151-2", name: "Apr–Jun 3151", book: "hinterlands", contracts: ["hinterlands-act-of-piracy", "esteros", "mkuranga", "toland"] },
+  { id: "3151-3", name: "Jul–Sep 3151", book: "hinterlands", contracts: ["chahar", "esteros", "krievci", "mississauga", "mkuranga", "mogyorod", "toland"] },
+  { id: "3151-4", name: "Oct–Dec 3151", book: "hinterlands", contracts: ["hinterlands-act-of-piracy", "alyina", "apostica", "chahar", "esteros", "krievci", "mississauga", "mogyorod", "mkuranga", "summit"] },
+  { id: "3152-1", name: "Jan–Mar 3152", book: "hinterlands", contracts: ["hinterlands-act-of-piracy", "apostica", "chahar", "benfled", "evciler", "krievci", "mississauga", "summit", "wotan"] },
+  { id: "3152-2", name: "Apr–Jun 3152", book: "hinterlands", contracts: ["hinterlands-act-of-piracy", "apostica", "benfled", "chahar", "evciler", "krievci", "wotan"] }
 ]);
 
 export function availableIn(hotSpot, dateId) {
   const date = CONTRACT_DATES.find(item => item.id === dateId);
-  if (contractEra(hotSpot) !== date.era) return false;
-  if (date.era === "jihad") return contractSetting(hotSpot).date.endsWith(date.id);
-  if (contractBook(hotSpot) === "hinterlands") return date.hinterlands.includes(hotSpot.id);
-  return hotSpot.id === "mallorys-world" ? date.id >= "3152-2" : date.id <= "3152-2";
+  if (contractBook(hotSpot) !== date.book) return false;
+  return date.contracts ? date.contracts.includes(hotSpot.id) : contractSetting(hotSpot).date.endsWith(date.id);
 }
 
 // Printed terrain labels vary by contract, so similar ones share a filter.
@@ -53,17 +49,10 @@ export function contractBook(hotSpot) {
   return hotSpot.book || "draconis-reach";
 }
 
-// The dates that have contracts in a book.
-export function bookDates(hotSpots, book) {
-  return CONTRACT_DATES.filter(date => filterContracts(hotSpots, { book, date: date.id }).length);
-}
-
 // The date a book opens on: the first date of the selected contract if it is in
-// the book, or else the book's first date. Nearly every Draconis Reach contract
-// is there from the start, so that book opens on all dates, as does Windsor.
-export function openingDate(hotSpots, book, selected) {
-  if (book === "draconis-reach") return "";
-  const dates = bookDates(hotSpots, book);
+// the book, or else the book's first date. Without either, it opens on all dates.
+export function openingDate(book, selected) {
+  const dates = CONTRACT_DATES.filter(date => date.book === book);
   const date = contractBook(selected) === book ? dates.find(item => availableIn(selected, item.id)) : dates[0];
   return date ? date.id : "";
 }
