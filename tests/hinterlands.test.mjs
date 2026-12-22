@@ -12,7 +12,7 @@ const roles = (hotSpotId, sequence, key) => {
   return [outcome.trackId, outcome.attacker, outcome.defender];
 };
 
-assert.equal(hinterlands.length, 14, "all fourteen Hinterlands contracts are present");
+assert.equal(hinterlands.length, 15, "all fourteen Hinterlands contracts and Windsor are present");
 assert.equal(new Set(HOT_SPOTS.map(hotSpot => hotSpot.id)).size, HOT_SPOTS.length, "Hot Spot ids are unique across both books");
 
 for (const hotSpot of hinterlands) {
@@ -49,6 +49,11 @@ assert.deepEqual(roles("evciler", 2), ["pursuit", "hells-horses", "mercenaries"]
 assert.deepEqual(roles("krievci", 2, "dukes-own"), ["objective-raid", "blue-martens", "dukes-own"]);
 assert.deepEqual(roles("krievci", 5, "failed"), ["assault", "blue-martens", "dukes-own"]);
 assert.deepEqual(roles("alyina", 1, "crossing"), ["defend", "lone-wolves", "night-owls"]);
+
+const windsor = byId("windsor");
+assert.deepEqual(windsor.tracks.map(track => track.trackId), ["strike", "objective-raid", "defend", "meeting-engagement", "defend", "objective-raid"]);
+assert.ok(windsor.tracks.every(track => track.attacker === "espionage"), "Espionage attacks in every Windsor track");
+assert.ok(windsor.tracks.every(track => track.variant.sourceRefs[0] === "Shrapnel #22 pp. 174–179" && !track.variant.sourceRefs.some(ref => ref.includes("v2.41"))), "Windsor cites its own source");
 
 const rodeo = byId("evciler").tracks[0].variant.objectives;
 assert.equal(rodeo.find(objective => objective.id === "rustle-horse").vpPerScale, 75);
