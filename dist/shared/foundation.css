@@ -509,22 +509,22 @@
 
   .foundry-header + .shell #scale,
   .foundry-header + .shell :is(#manual-mission, .variant-workflow select),
-  #hotspot-setup :is(#hot-spot-select, #hot-spot-track-select, #hot-spot-side-select) {
+  #hotspot-setup :is(#hot-spot-track-select, #hot-spot-side-select) {
     min-height: 48px;
   }
 
   /* Native WebKit menu lists need an explicit height to meet the control target. */
-  #hotspot-setup :is(#hot-spot-select, #hot-spot-track-select, #hot-spot-side-select) {
+  #hotspot-setup :is(#hot-spot-track-select, #hot-spot-side-select) {
     height: 48px;
   }
 
   .foundry-header + .shell :is(#manual-mission, .variant-workflow select),
-  #hotspot-setup :is(#hot-spot-select, #hot-spot-track-select, #hot-spot-side-select) {
+  #hotspot-setup :is(#hot-spot-track-select, #hot-spot-side-select) {
     font: var(--type-control);
   }
 
   .foundry-header + .shell :is(#manual-mission, .variant-workflow select):enabled:not([aria-invalid="true"]),
-  #hotspot-setup :is(#hot-spot-select, #hot-spot-track-select, #hot-spot-side-select):enabled {
+  #hotspot-setup :is(#hot-spot-track-select, #hot-spot-side-select):enabled {
     border-color: var(--border-functional);
   }
 

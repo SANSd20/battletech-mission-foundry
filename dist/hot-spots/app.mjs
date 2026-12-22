@@ -1,6 +1,7 @@
 import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=hinterlands-1";
 
 import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=hinterlands-1";
+import { CONTRACT_BOOKS, contractBook, filterContracts, terrainGroups } from "./contract-filter.mjs?v=1";
 import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
 const $ = selector => document.querySelector(selector);
@@ -1209,14 +1210,42 @@ function renderOpFor() {
     '<div class="reference-citation">Source: ' + esc(table.source || SOURCES.opposingForces) + ' · ' + esc(NAMED_PILOT_HANDICAP_RULE.ref) + '</div></article>';
 }
 
+const contractFilter = { book: "all", terrain: "", name: "" };
+
+function hasSavedScore(hotSpot) {
+  return Object.entries(state.progress).some(([key, value]) => key.startsWith(hotSpot.id + "::") && Boolean(value));
+}
+
+function renderContractCards() {
+  const matches = filterContracts(VISIBLE_HOT_SPOTS, contractFilter);
+  const card = hotSpot => {
+    // Table-result and hex-type lists are options rather than a track count.
+    const trackCount = !hotSpot.trackSelectorLabel || hotSpot.trackSelectorLabel === "Track"
+      ? " · " + hotSpot.tracks.length + (hotSpot.tracks.length === 1 ? " track" : " tracks") : "";
+    return '<li><button type="button" class="contract-card" data-contract="' + esc(hotSpot.id) + '" aria-pressed="' + (hotSpot.id === currentHotSpot().id) + '"><strong>' + esc(hotSpot.name) + '</strong><span>' + esc(hotSpot.id === "game-worlds" ? "Several worlds" : hotSpot.terrain) + trackCount + '</span><span class="contract-sides">' + esc(hotSpot.sides.map(side => side.name).join(" vs ")) + '</span>' + (hasSavedScore(hotSpot) ? '<span class="contract-saved">Score saved</span>' : "") + '</button></li>';
+  };
+  $("#contract-list").innerHTML = CONTRACT_BOOKS.map(book => {
+    const contracts = matches.filter(hotSpot => contractBook(hotSpot) === book.id);
+    return contracts.length ? '<h3>' + esc(book.name) + '</h3><ul class="contract-grid">' + contracts.map(card).join("") + '</ul>' : "";
+  }).join("");
+  $("#contract-count").textContent = matches.length ? matches.length + (matches.length === 1 ? " contract" : " contracts") : "No contracts match. Try another terrain or name.";
+  $$("[data-contract-book]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contractBook === contractFilter.book)));
+}
+
+function initializeContractFilters() {
+  const books = [{ id: "all", name: "All" }, ...CONTRACT_BOOKS];
+  $("#contract-books").innerHTML = books.map(book => '<button type="button" data-contract-book="' + book.id + '" aria-pressed="false">' + esc(book.name) + " " + VISIBLE_HOT_SPOTS.filter(hotSpot => book.id === "all" || contractBook(hotSpot) === book.id).length + '</button>').join("");
+  const terrains = [...new Set(VISIBLE_HOT_SPOTS.flatMap(terrainGroups))].sort();
+  $("#contract-terrain").innerHTML = '<option value="">Any terrain</option>' + terrains.map(terrain => '<option value="' + esc(terrain) + '">' + esc(terrain) + '</option>').join("");
+}
+
 function renderHotSpotSetup() {
   const hotSpot = currentHotSpot();
   const availableTracks = availableHotSpotTracks(hotSpot);
   const step = currentHotSpotStep();
   const resolved = resolvedHotSpotStep();
   const selected = sideById(state.selectedSide[hotSpot.id]);
-  $("#hot-spot-select").innerHTML = [["Draconis Reach", false], ["Hinterlands", true]].map(([label, hinterlands]) => '<optgroup label="' + label + '">' + VISIBLE_HOT_SPOTS.filter(item => isHinterlands(item) === hinterlands).map(item => '<option value="' + esc(item.id) + '">' + esc(item.name) + " · " + esc(hinterlands ? item.terrain : item.region) + "</option>").join("") + '</optgroup>').join("");
-  $("#hot-spot-select").value = hotSpot.id;
+  renderContractCards();
   $("#hot-spot-track-label").textContent = hotSpot.trackSelectorLabel || "Track";
   $("#hot-spot-track-select").innerHTML = availableTracks.map(item => '<option value="' + item.sequence + '">' + esc(item.label) + "</option>").join("");
   $("#hot-spot-track-select").value = String(step?.sequence || "");
@@ -1264,7 +1293,8 @@ function renderHotSpotSetup() {
   $("#winner-controls").innerHTML = winnerControls.length ? '<div class="winner-controls-grid">' + winnerControls.join("") + "</div>" : "";
 
   const trackName = resolved?.displayName || (resolved?.trackId ? currentTrack()?.name : "Pending") || "Pending";
-  $("#hotspot-summary").innerHTML = '<div class="hotspot-summary-copy"><strong>' + esc(hotSpot.name) + '</strong><span>' + esc(hotSpot.region) + " · " + esc(hotSpot.terrain) + '</span><span>' + esc(isHinterlands(hotSpot) && trackName !== "Pending" && step?.label.includes(trackName) ? step.label : (step?.label || "Track") + " · " + trackName) + '</span></div>';
+  $("#selected-contract").textContent = hotSpot.name;
+  $("#hotspot-summary").innerHTML = '<div class="hotspot-summary-copy"><span>' + esc(hotSpot.region) + " · " + esc(hotSpot.terrain) + '</span><span>' + esc(step?.label.includes(trackName) ? step.label : (step?.label || "Track") + " · " + trackName) + '</span></div>';
   if (hotSpot.note) $("#hotspot-summary").insertAdjacentHTML("beforeend", '<div class="hotspot-summary-note">' + esc(hotSpot.note) + "</div>");
   const selectedSourceRolls = (resolved?.variant?.sourceRolls || []).filter(roll => selectedSourceRoll(step.sequence, roll));
   if (selectedSourceRolls.length) {
@@ -2292,10 +2322,27 @@ function resetTrack() {
   renderAll();
 }
 
-$("#hot-spot-select").addEventListener("change", event => {
-  state.hotSpotId = event.target.value;
+$("#contract-list").addEventListener("click", event => {
+  const card = event.target.closest("[data-contract]");
+  if (!card) return;
+  state.hotSpotId = card.dataset.contract;
   state.trackId = null;
   renderAll();
+  $("#selected-contract").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+});
+
+$("#contract-filters").addEventListener("click", event => {
+  const button = event.target.closest("[data-contract-book]");
+  if (!button) return;
+  contractFilter.book = button.dataset.contractBook;
+  renderContractCards();
+});
+
+$("#contract-filters").addEventListener("input", () => {
+  contractFilter.terrain = $("#contract-terrain").value;
+  contractFilter.name = $("#contract-search").value;
+  renderContractCards();
 });
 
 $("#hot-spot-track-select").addEventListener("change", event => {
@@ -2780,6 +2827,7 @@ function renderView() {
     else step.removeAttribute("aria-current");
   });
   $("#hotspot-setup-summary").hidden = ui.view === "choose";
+  if (ui.view === "choose") renderContractCards();
   $("#view-play").dataset.panel = ui.panel;
   $$("[data-play-panel]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.playPanel === ui.panel)));
 }
@@ -2787,7 +2835,7 @@ function renderView() {
 $$("button[data-view]").forEach(button => button.addEventListener("click", () => {
   ui.view = button.dataset.view;
   renderView();
-  const heading = $({ choose: "#choose-heading", setup: "#setup-heading", play: "#derived-track-title" }[ui.view]);
+  const heading = $({ choose: "#selected-contract", setup: "#setup-heading", play: "#derived-track-title" }[ui.view]);
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -2813,6 +2861,7 @@ document.addEventListener("click", event => {
   if (event.composedPath().some(node => node.localName === "button")) saveGame();
 });
 
+initializeContractFilters();
 $("#shared-rules").innerHTML = GENERAL_RULES.map(renderSharedRule).join("");
 let savedGame = null;
 try {

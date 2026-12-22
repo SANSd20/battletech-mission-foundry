@@ -430,7 +430,7 @@ assert.ok(app.includes("roleChoiceHint"), "role choice hints can describe source
 for (const term of ["progress", "vpSelections", "data-mode", "resetTrack", "window.confirm", "Attacker only", "Defender only", "Both sides"]) {
   assert.ok((app + html).includes(term), term + " tracking behavior is present");
 }
-for (const term of ["hot-spot-select", "hot-spot-track-select", "hot-spot-side-select", "winner-controls", "winnerSelections", "resultSelections", "FACTION_COLORS", "applyFactionTheme", "--faction-color", "color-mix", "taking-one-for-team", "opfor-display", "OPPOSING_FORCE_TABLES", "Your 1D6 roll"]) {
+for (const term of ["contract-list", "hot-spot-track-select", "hot-spot-side-select", "winner-controls", "winnerSelections", "resultSelections", "FACTION_COLORS", "applyFactionTheme", "--faction-color", "color-mix", "taking-one-for-team", "opfor-display", "OPPOSING_FORCE_TABLES", "Your 1D6 roll"]) {
   assert.ok((app + html + css + fs.readFileSync(new URL("../dist/hot-spots/data.mjs", import.meta.url), "utf8")).includes(term), term + " Hot Spot setup behavior is present");
 }
 for (const term of ["option-toggle", "opfor-card", "opfor-force-grid"]) {
@@ -1667,7 +1667,7 @@ assert.match(html, /app\.mjs\?v=fi-003-d2-r1/, "Hot Spots loads the FI-003-D2-R1
 assert.match(html, /styles\.css\?v=game-worlds-implementation/, "Hot Spots uses the Game Worlds stylesheet cache key");
 assert.ok(css.includes("campaign-field input") && css.includes("hire-card-grid") && css.includes("@media"), "Lucerne controls and reused Temporary Hire cards retain responsive styling");
 
-for (const [view, control] of [["choose", "hot-spot-select"], ["setup", "winner-controls"], ["play", "objective-body"]]) {
+for (const [view, control] of [["choose", "contract-list"], ["setup", "winner-controls"], ["play", "objective-body"]]) {
   assert.match(html, new RegExp('<section id="view-' + view + '"[\\s\\S]*?id="' + control + '"'), view + " step contains " + control);
 }
 assert.match(html, /<div id="hotspot-setup">\s*<section id="view-choose"[\s\S]*<section id="view-setup"[\s\S]*id="complication-configuration"[\s\S]*<\/div>\s*<section id="view-play"/, "Choose and Set up share the delegated setup container; Play sits outside it");

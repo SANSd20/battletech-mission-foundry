@@ -469,7 +469,7 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
     --faction-panel-ink: color-mix(in srgb, var(--faction-color) 60%, #fff);
   }
   :root[data-appearance="dark"] :is(
-    .winner-controls-grid, .campaign-state-card, .hotspot-summary, .scale-choice,
+    .winner-controls-grid, .campaign-state-card, .scale-choice,
     .setup-configuration-card, .option-toggle, .opfor-card, .opfor-type-control,
     .support-force-group, .active-complications, .active-complication-card,
     .active-complication-extra, .event-counter, .scale-section, .hot-spot-reference,
@@ -570,6 +570,33 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .rules-column { display: grid; gap: 16px; margin-top: 16px; }
   .rules-column > .panel { margin: 0; padding: 16px; }
 }
+/* Contract cards on the Choose step. */
+@media screen {
+  #view-choose .hotspot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-choose .hotspot-grid .control-group:last-child { grid-column: auto; }
+  #view-choose .hotspot-summary { display: block; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--text-secondary); }
+  #view-choose .hotspot-summary :is(span, div, strong) { color: var(--text-secondary); font: 400 14px/20px var(--font-inter); }
+  #view-choose .hotspot-summary-note { margin-top: 6px; }
+  #view-choose .hotspot-panel .view-actions { justify-content: flex-end; }
+  .selected-label { margin: 0 0 2px; color: var(--text-secondary); font: 600 13px/18px var(--font-inter); }
+  #choose-heading { margin: 28px 0 12px; color: var(--text-primary); font: var(--type-title); }
+  .contract-filters { display: flex; flex-wrap: wrap; gap: 10px; }
+  .contract-filters > label { flex: 1 1 180px; }
+  .contract-books { display: flex; flex-wrap: wrap; gap: 6px; }
+  .contract-books button, .contract-filters :is(select, input) { min-height: 44px; padding: 6px 12px; border: 1px solid var(--border-functional); border-radius: 2px; background: var(--surface-panel); color: var(--text-primary); font: var(--type-control); }
+  .contract-filters :is(select, input) { width: 100%; font-size: 16px; }
+  .contract-books button[aria-pressed="true"] { border-color: var(--state-selected-indicator); background: var(--state-selected-fill); color: var(--text-primary-on-light); }
+  .contract-count { margin: 12px 0 0; color: var(--text-secondary); font: 500 13px/18px var(--font-inter); }
+  #contract-list h3 { margin: 16px 0 10px; color: var(--text-primary); font: 700 16px/24px var(--font-inter); }
+  .contract-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .contract-card { display: flex; flex-direction: column; gap: 4px; width: 100%; height: 100%; padding: 14px 16px; border: 1px solid var(--border-decorative); background: var(--surface-panel); color: var(--text-primary); text-align: left; }
+  .contract-card:hover { border-color: var(--border-functional); }
+  .contract-card[aria-pressed="true"] { border-color: var(--state-selected-indicator); box-shadow: inset 4px 0 var(--brand-accent), inset 0 0 0 1px var(--state-selected-indicator); }
+  .contract-card strong { font: var(--type-product-card); }
+  .contract-card span { color: var(--text-secondary); font: 400 14px/20px var(--font-inter); }
+  .contract-card .contract-sides { color: var(--text-primary); }
+  .contract-card .contract-saved { align-self: flex-start; margin-top: 4px; padding: 1px 8px; background: var(--surface-success); color: var(--status-success-foreground); font-size: 13px; font-weight: 600; }
+}
 @media screen and (max-width: 900px) {
   .play-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
   .play-tabs button[aria-pressed="true"] { border-color: var(--state-selected-indicator); background: var(--state-selected-fill); color: var(--text-primary-on-light); }
@@ -607,4 +634,8 @@ body { background: color-mix(in srgb, var(--faction-color) 10%, #111821); color:
   .interactive-complications tr > :not(:first-child) { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; }
   .interactive-complications thead tr > :first-child { display: none; }
   .interactive-complications th[scope="row"] { display: block; }
+  #view-choose .hotspot-grid, .contract-grid { grid-template-columns: minmax(0, 1fr); }
+  .contract-grid { gap: 8px; }
+  .contract-books { display: grid; grid-template-columns: auto 1fr 1fr; width: 100%; }
+  .contract-books button { padding-inline: 8px; }
 }
