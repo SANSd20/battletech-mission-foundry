@@ -109,7 +109,7 @@ assert.match(strikeScanning, /Battle armor and infantry may scan only when adjac
 const pursuitTrackEnd = TRACKS.find(track => track.id === "pursuit").special.find(rule => rule.startsWith("Track End:"));
 assert.match(pursuitTrackEnd, /the Defender has no non-crippled units in play.*End Phase of Turn 10/i, "Pursuit uses the errata-corrected Defender-specific Track End and preserves Turn 10");
 assert.doesNotMatch(pursuitTrackEnd, /at least one side/i, "the Attacker having no non-crippled units does not independently end Pursuit");
-assert.deepEqual(Object.keys(OPPOSING_FORCE_TABLES).sort(), ["capellan", "draconis-combine", "federated-suns", "mercenary-pirate", "raven-alliance"], "all five Draconis Reach OpFor tables are present");
+assert.deepEqual(Object.keys(OPPOSING_FORCE_TABLES).sort(), ["capellan", "draconis-combine", "federated-suns", "hells-horses", "hinterlands-mercenary-pirate", "jade-falcon", "lyran", "mercenary-pirate", "raven-alliance"], "all five Draconis Reach and four Hinterlands OpFor tables are present");
 for (const table of Object.values(OPPOSING_FORCE_TABLES)) {
   assert.equal(Object.keys(table.scales).length, 3, table.label + " includes all three scales");
   for (const scale of Object.values(table.scales)) {
@@ -1707,7 +1707,7 @@ assert.match(app, /\$\("#hotspot-setup"\)\.addEventListener\("change"/, "complic
 assert.doesNotMatch(renderOpForBody, /data-complication-choice/, "generated OpFor rendering remains separate from complication selection");
 assert.ok(css.includes("setup-configuration-card") && css.includes("complication-selection-status"), "battlefield and complication setup remain responsive and visibly grouped");
 
-assert.deepEqual(PLAYER_VISIBLE_HOT_SPOT_IDS, ["achernar", "alta-vista", "dahar-iv", "le-blanc", "lucerne", "melcher", "new-ivaarsen", "pascagoula", "protection", "sun-prairie", "tigress", "xhosa-vii", "act-of-piracy", "game-worlds", "mallorys-world"], "all verified contracts are player-visible in source order");
+assert.deepEqual(PLAYER_VISIBLE_HOT_SPOT_IDS, ["achernar", "alta-vista", "dahar-iv", "le-blanc", "lucerne", "melcher", "new-ivaarsen", "pascagoula", "protection", "sun-prairie", "tigress", "xhosa-vii", "act-of-piracy", "game-worlds", "mallorys-world", "alyina", "apostica", "benfled", "chahar", "esteros", "evciler", "krievci", "mississauga", "mkuranga", "mogyorod", "summit", "toland", "wotan", "hinterlands-act-of-piracy"], "all verified contracts are player-visible in source order");
 assert.equal(PLAYER_VISIBLE_HOT_SPOT_IDS.every(id => HOT_SPOTS.some(hotSpot => hotSpot.id === id)), true, "every visible contract retains its source data");
 assert.match(app, /PLAYER_VISIBLE_HOT_SPOT_IDS\.map\(id => HOT_SPOTS\.find/, "player-facing locations preserve the centralized source order");
 assert.equal(HOT_SPOTS.some(hotSpot => hotSpot.id === "new-ivaarsen"), true, "New Ivaarsen contract data is available to the verified-location filter");
