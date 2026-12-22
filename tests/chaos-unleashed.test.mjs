@@ -49,10 +49,13 @@ for (const scenario of scenarios) {
     assert.equal(rows[0].name, "No Complication", label + " can be played without an option");
     assert.ok(rows.length > 1 && rows.every(row => row.roll && row.name && row.text), label + " options are complete");
     if (/^House Command/.test(variant.commandComplications.note)) {
-      const covered = rows.flatMap(row => { const [low, high = low] = row.roll.split("–").map(Number); return Array.from({ length: high - low + 1 }, (_, index) => low + index); });
-      const rerollsSix = /on a 6, roll again/.test(variant.commandComplications.note);
+      assert.match(variant.commandComplications.note, /add 2 for House Command/, label);
+      const covered = rows.flatMap(row => {
+        const [low, high = low] = row.roll.endsWith("+") ? [parseInt(row.roll, 10), 8] : row.roll.split("–").map(Number);
+        return Array.from({ length: high - low + 1 }, (_, index) => low + index);
+      });
       assert.equal(rows[0].roll, "1–3", label);
-      assert.deepEqual(covered, rerollsSix ? [1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6], label + " solo roll covers every 1D6 result once");
+      assert.deepEqual(covered, [1, 2, 3, 4, 5, 6, 7, 8], label + " solo roll covers every modified 1D6 result once");
     } else assert.match(variant.commandComplications.note, /^Liaison Command: you pick/, label);
 
     assert.ok(Array.isArray(variant.referenceTables), label + " lists its mapsheet tables");
