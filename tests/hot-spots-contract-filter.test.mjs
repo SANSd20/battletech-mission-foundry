@@ -18,6 +18,7 @@ const counts = book => dates(book).map(date => [date.id, ids({ date: date.id }).
 assert.deepEqual(counts("chaos-unleashed"), [["3068", 3], ["3069", 5], ["3070", 5]], "every Jihad scenario has one year");
 assert.deepEqual(counts("hinterlands"), [["3151-2", 4], ["3151-3", 7], ["3151-4", 10], ["3152-1", 9], ["3152-2", 7]], "Hinterlands dates match the printed timeline");
 assert.deepEqual(dates("draconis-reach"), [], "Draconis Reach has no dates to pick");
+assert.deepEqual(visible.filter(hotSpot => hotSpot.starts).map(hotSpot => [hotSpot.id, hotSpot.starts]), [["mallorys-world", "3152"]], "only Mallory's World starts later than its region");
 for (const id of dates("hinterlands").flatMap(date => date.contracts)) assert.ok(PLAYER_VISIBLE_HOT_SPOT_IDS.includes(id), id + " is a contract");
 assert.deepEqual(ids({ book: "hinterlands" }).filter(id => !dates("hinterlands").some(date => date.contracts.includes(id))), ["windsor"], "only Windsor has no printed date");
 for (const book of CONTRACT_BOOKS) assert.ok(CONTRACT_ERAS.some(era => era.id === book.era), book.name + " has a listed era");
