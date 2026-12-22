@@ -45,9 +45,9 @@ assert.match(SOURCES.errata, /official master errata/i);
 assert.match(SOURCES.errata, /27 November 2026, 16:33:26.*verified 27 November 2026.*incomplete/i, "central source metadata identifies the reviewed master without claiming complete implementation");
 assert.deepEqual(ERRATA_PROVENANCE.masterRevision, { date: "27 November 2026", time: "16:33:26", editor: "MetalEd", entriesReviewed: 90 });
 assert.equal(ERRATA_PROVENANCE.sourceVerified, "27 November 2026");
-assert.deepEqual(ERRATA_PROVENANCE.implementationStatus, { reviewed: true, complete: false, outstanding: "Xhosa VII p. 122 exit-edge and victory reconciliation" });
+assert.deepEqual(ERRATA_PROVENANCE.implementationStatus, { reviewed: true, complete: false, outstanding: "Xhosa VII Month 3 track after a drawn Track 2 is not established by the source" });
 assert.match(ERRATA_PROVENANCE.posts[36].daharContractIdentifier, /individual report.*not incorporated/i);
-assert.match(ERRATA_PROVENANCE.posts[36].xhosaExitAndVictory, /incorporated.*Mission Foundry reconciliation outstanding/i);
+assert.match(ERRATA_PROVENANCE.posts[36].xhosaExitAndVictory, /incorporated into the established master revision and Mission Foundry/i);
 assert.match(ERRATA_PROVENANCE.posts[38].status, /individual correction.*not incorporated.*not rendered/i);
 assert.match(ERRATA_PROVENANCE.posts[39].status, /incorporated.*Mission Foundry/i);
 assert.match(ERRATA_PROVENANCE.posts[40].status, /Discord clarification.*not published master errata.*deferred/i);
@@ -844,7 +844,7 @@ assert.match(xhosa.note, /three-track opposing contract/);
 assert.match(xhosa.contractReference.summary.join(" "), /200818A.*Captain Reginald Browne.*Relief Duty.*100% \(7\).*House Command \(7\)/);
 assert.match(xhosa.contractReference.summary.join(" "), /200818B.*Forty-Fifth Benjamin Regulars.*Sho-sa Yoshida.*Invasion.*120% \(9\).*Integrated Command \(3\)/);
 assert.match(xhosa.contractReference.summary.join(" "), /House force or Mercenary force/);
-assert.match(xhosa.contractReference.progression.join(" "), /Month 1: Recon.*Month 2: Breakthrough.*Month 3: Assault.*otherwise Strike/);
+assert.match(xhosa.contractReference.progression.join(" "), /Month 1: Recon.*Month 2: Breakthrough.*Month 3: Assault if the Federated Suns won.*Strike if the Draconis Combine won/);
 assert.match(xhosa.contractReference.victory.join(" "), /winner of the final track is the victor/i);
 assert.match(xhosa.contractReference.progression.join(" "), /automatically a Retainer contract/);
 assert.deepEqual(xhosa.contractReference.tables[0].rows, [["Stinger STG-4G", "541", "22"], ["Stinger STG-5G", "614", "17"], ["Stinger STG-6G", "503", "18"], ["Stinger STG-6R", "454", "18"], ["Wasp WSP-1S", "423", "15"], ["Wasp WSP-3M", "394", "12"], ["Wasp WSP-4W", "551", "14"], ["Wasp WSP-5A", "517", "17"]]);
@@ -854,11 +854,13 @@ assert.deepEqual(xhosa.tracks.map(track => [track.sequence, track.trackId, track
   [2, "breakthrough", "federated-suns", "draconis-combine"],
   [3, undefined, undefined, undefined]
 ], "Xhosa VII retains its source track sequence and winner-dependent Track 3");
-assert.deepEqual(xhosa.tracks[2].previousOutcomeOptions.map(option => option.value), ["0", "1", "2", "3", "4"]);
-assert.equal(xhosa.tracks[2].outcomes["0"].trackId, "strike");
-assert.equal(xhosa.tracks[2].outcomes["1"].attacker, "draconis-combine");
-assert.equal(xhosa.tracks[2].outcomes["2"].trackId, "assault");
-assert.equal(xhosa.tracks[2].outcomes["4"].attacker, "federated-suns");
+assert.deepEqual(xhosa.tracks[2].previousOutcomeOptions.map(option => option.value), ["federated-suns", "draconis-combine", "draw"]);
+assert.equal(xhosa.tracks[2].outcomes["draconis-combine"].trackId, "strike");
+assert.equal(xhosa.tracks[2].outcomes["draconis-combine"].attacker, "draconis-combine");
+assert.equal(xhosa.tracks[2].outcomes["federated-suns"].trackId, "assault");
+assert.equal(xhosa.tracks[2].outcomes["federated-suns"].attacker, "federated-suns");
+assert.equal(xhosa.tracks[2].outcomes.draw.trackId, undefined, "a drawn Track 2 does not invent a Month 3 track");
+assert.match(xhosa.tracks[2].outcomes.draw.pendingInstruction, /draw.*unresolved pending official clarification/i);
 const xhosaTrack1 = xhosa.tracks[0].variant;
 assert.equal(xhosaTrack1.displayName, "Operation Cold Relief · Reconnaissance");
 assert.match(xhosaTrack1.setupDetails.join(" "), /first month.*standard Recon/);
@@ -884,7 +886,7 @@ assert.match(xhosaTrack2.setupDetails.join(" "), /four MASH vehicles/);
 assert.match(xhosaTrack2.setupDetails.join(" "), /lack the MASH special ability/);
 assert.match(xhosaTrack2.setupDetails.join(" "), /50 VP per delivered truck/);
 assert.match(xhosaTrack2.setupDetails.join(" "), /Draconis Combine home edge.*Defender’s home edge/);
-assert.match(xhosaTrack2.setupDetails.join(" "), /at least two delivered trucks.*special tactical winner/i);
+assert.match(xhosaTrack2.setupDetails.join(" "), /no trucks escape, the Draconis Combine wins the track regardless of VP.*no automatic winner/i);
 assert.equal(xhosaTrack2.objectives.filter(objective => objective.id === "supply-trucks-exit").length, 1);
 assert.equal(xhosaTrack2.objectives.filter(objective => objective.id === "stop-supply-trucks").length, 1);
 assert.equal(xhosaTrack2.objectives.find(objective => objective.id === "supply-trucks-exit").repeatable, true);
@@ -898,7 +900,7 @@ assert.equal(xhosaTrack2.objectives.filter(objective => !["supply-trucks-exit", 
 assert.equal(50 + 300 + 100 + (4 * 50), 650, "Federated Suns maximum remains 650 VP");
 assert.equal(50 + 300 + 100 + (4 * 50), 650, "Draconis Combine maximum remains 650 VP");
 assert.equal(xhosaTrack2.tacticalSupport, XHOSA_LOGISTICS_SUPPORT);
-assert.match(XHOSA_LOGISTICS_SUPPORT[0].details.join(" "), /four additional.*do not have the MASH.*Movement Phase of Turn 1.*Defender’s home edge.*At least two delivered/i);
+assert.match(XHOSA_LOGISTICS_SUPPORT[0].details.join(" "), /four additional.*do not have the MASH.*Movement Phase of Turn 1.*Defender’s home edge.*no trucks escape, the Draconis Combine wins/i);
 assert.equal(xhosaTrack1.tacticalSupport, undefined, "logistics support is Breakthrough-only");
 assert.equal(xhosaTrack1.temporaryHires, XHOSA_TEMPORARY_HIRES);
 assert.deepEqual(XHOSA_TEMPORARY_HIRES.map(hire => [hire.name, hire.unit, hire.bv, hire.pv, hire.gunnery, hire.piloting, hire.alphaStrikeSkill, hire.edge]), [["Avery", "Wasp WSP-5A", "517", "17", "4", "5", "4", "2"], ["Morgan", "Stinger STG-6G", "503", "18", "4", "5", "4", "2"]]);
@@ -906,25 +908,25 @@ assert.match(xhosaTrack1.temporaryHireNote, /one paired hire.*two-thirds.*p\. 29
 for (const delivered of [0, 1, 2, 3, 4]) {
   const result = evaluateXhosaTruckOutcome(delivered, 4 - delivered);
   assert.deepEqual([result.federatedSunsTruckVp, result.draconisCombineTruckVp], [delivered * 50, (4 - delivered) * 50]);
-  assert.equal(result.tacticalWinner, delivered >= 2 ? "federated-suns" : "draconis-combine");
-  assert.equal(result.trackThreeBranch, delivered >= 2 ? "assault" : "strike");
+  assert.equal(result.automaticWinner, delivered === 0 ? "draconis-combine" : null, "only zero escaping trucks produces an automatic winner");
 }
-assert.deepEqual(evaluateXhosaTruckOutcome(3, 2), { delivered: 3, stopped: 1, unresolved: 0, federatedSunsTruckVp: 150, draconisCombineTruckVp: 50, tacticalWinner: "federated-suns", trackThreeBranch: "assault" }, "combined truck outcomes never exceed four");
-assert.equal(evaluateXhosaTruckOutcome(2, 1).tacticalWinner, null, "in-progress counts do not produce an irrevocable winner");
-const xhosaAssault = xhosa.tracks[2].outcomes["2"].variant;
-const xhosaStrike = xhosa.tracks[2].outcomes["0"].variant;
+assert.deepEqual(evaluateXhosaTruckOutcome(3, 2), { delivered: 3, stopped: 1, unresolved: 0, federatedSunsTruckVp: 150, draconisCombineTruckVp: 50, automaticWinner: null }, "combined truck outcomes never exceed four");
+assert.equal(evaluateXhosaTruckOutcome(0, 3).automaticWinner, null, "in-progress counts do not produce an irrevocable winner");
+const xhosaAssault = xhosa.tracks[2].outcomes["federated-suns"].variant;
+const xhosaStrike = xhosa.tracks[2].outcomes["draconis-combine"].variant;
 assert.equal(xhosaAssault.displayName, "Operation Cold Relief · Counterattack");
-assert.match(xhosaAssault.summary, /50 percent.*supply trucks/);
+assert.match(xhosaAssault.summary, /Federated Suns won Track 2/);
 assert.match(xhosaAssault.setupDetails.join(" "), /Federated Suns.*Attacker.*Assault/);
 assert.equal(xhosaStrike.displayName, "Operation Cold Relief · Strike");
-assert.match(xhosaStrike.summary, /less than 50 percent.*supply trucks/);
+assert.match(xhosaStrike.summary, /Draconis Combine won Track 2/);
 assert.match(xhosaStrike.setupDetails.join(" "), /Draconis Combine.*Attacker.*Strike/);
 assert.equal(xhosaStrike.page, 123);
 assert.match(xhosaTrack1.special.join(" "), /Avery pilots a Wasp WSP-5A/);
 assert.match(xhosaTrack1.special.join(" "), /Morgan pilots a Stinger STG-6G/);
 assert.match(xhosaTrack1.special.join(" "), /Purchase Options/);
 assert.match(xhosaTrack1.special.join(" "), /automatically Retainer contracts/);
-assert.match(XHOSA_PROVISIONAL_RULES[0], /Defender’s home edge.*provisional/i);
+assert.match(XHOSA_PROVISIONAL_RULES[0], /Track 2 is a draw.*unresolved/i);
+assert.doesNotMatch(XHOSA_PROVISIONAL_RULES.join(" "), /home edge/i, "the exit edge is official errata, not a provisional interpretation");
 assert.match(app, /interactiveComplicationContracts.*xhosa-vii/);
 assert.match(app, /simplifiedContracts.*xhosa-vii/);
 assert.match(app, /\["le-blanc", "xhosa-vii"\]\.includes/);
@@ -934,7 +936,7 @@ assert.match(app, /currentObjectives\(\)\.find\(item => item\.id === button\.dat
 assert.match(app, /complicationEffectRows/);
 assert.match(app, /LOGISTICS TRUCK OUTCOME · CURRENT TRACK/);
 assert.match(app, /Current counts are provisional during play/);
-assert.match(app, /Ordinary objective VP remains unchanged/);
+assert.match(app, /Objective VP is still scored normally/);
 assert.doesNotMatch(TRACKS.find(track => track.id === "breakthrough").setup.join(" "), /MASH vehicles/);
 assert.doesNotMatch(TRACKS.find(track => track.id === "breakthrough").objectives.map(objective => objective.text).join(" "), /logistics truck/);
 const actOfPiracy = HOT_SPOTS.find(item => item.id === "act-of-piracy");
@@ -1342,8 +1344,8 @@ const resetTrackMalloryBody = app.match(/function resetTrack\(\) \{([\s\S]*?)\n\
 assert.doesNotMatch(resetTrackMalloryBody, /mallory-/, "Reset Objectives preserves Mallory Setup inputs");
 assert.match(app, /tacticalInputKey\("mallory-battlefield-mode"\)/, "Mallory battlefield configuration is stored with current-track tactical inputs");
 assert.match(html, /Official master errata reviewed:[\s\S]*27 November 2026 at 16:33:26[\s\S]*verified on 27 November 2026/, "Rules Sources identifies the current authoritative master revision and verification date");
-assert.match(html, /review of the current master does not mean every correction is implemented[\s\S]*Xhosa VII p\. 122.*remains outstanding/, "Rules Sources distinguishes master review from implementation completion");
-assert.match(html, /post #36.*unincorporated Dahar IV.*master-incorporated Xhosa VII.*outstanding[\s\S]*Post #38.*individual, unincorporated[\s\S]*Post #39.*in the master and implemented/is, "Rules Sources preserves the split forum-post authority classifications");
+assert.match(html, /review of the current master does not mean every correction is implemented[\s\S]*Xhosa VII p\. 122.*correction is implemented/, "Rules Sources distinguishes master review from implementation completion");
+assert.match(html, /post #36.*unincorporated Dahar IV.*master-incorporated Xhosa VII.*implemented here[\s\S]*Post #38.*individual, unincorporated[\s\S]*Post #39.*in the master and implemented/is, "Rules Sources preserves the split forum-post authority classifications");
 assert.match(html, /Posts #40–#41 report Discord clarifications and are not published master errata.*Game Worlds Republic team-reroll clarification.*Mallory LINGO correction.*implemented/is, "Rules Sources distinguishes Discord clarification reports from published errata and implementation status");
 assert.match(html, /Objective Raid capacity:.*weight-class\/Alpha Strike Size capacity.*dedicated cargo-space formulas.*provisionally uses the greater capacity.*AS:CE v7\.02 reconciliation remains pending/is, "Rules Sources distinguishes printed Objective Raid capacities from their provisional relationship and preserves the supporting-source dependency");
 assert.match(html, /Le Blanc Temporary Hires:.*general eligibility thresholds.*initial two-thirds availability trigger.*corrected minimum-force treatment.*provisionally unresolved.*subsequent-track hiring permission/is, "Rules Sources narrows the Le Blanc ambiguity around established rules");
@@ -1806,6 +1808,11 @@ for (const hotSpot of HOT_SPOTS) {
   assert.ok(hotSpot.sides.length >= 2, hotSpot.name + " has opposing sides");
   for (const side of hotSpot.sides) assert.ok(Object.values(FACTION_COLORS).includes(side.color), hotSpot.name + " side has a faction UI color");
   for (const sequence of hotSpot.tracks) assert.ok(sequence.sequence >= 1, hotSpot.name + " track sequence is numbered");
+}
+const darkCardRule = css.match(/:root\[data-appearance="dark"\] :is\(([^{]*)\)\s*\{([^}]*--ink: var\(--text-primary-on-light\)[^}]*)\}/);
+assert.ok(darkCardRule, "Dark appearance restores Light text tokens on cards that keep a Light surface");
+for (const surface of [".objective-table tbody", ".setup-configuration-card", ".campaign-state-card", ".opfor-card", ".score-card", ".hot-spot-reference"]) {
+  assert.ok(darkCardRule[1].includes(surface), surface + " keeps readable text in Dark appearance");
 }
 console.log("Hot Spots mission browser data and interaction smoke tests passed");
 

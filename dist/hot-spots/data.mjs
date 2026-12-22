@@ -11,14 +11,14 @@ export const SOURCES = {
 export const ERRATA_PROVENANCE = Object.freeze({
   masterRevision: Object.freeze({ date: "27 November 2026", time: "16:33:26", editor: "MetalEd", entriesReviewed: 90 }),
   sourceVerified: "27 November 2026",
-  implementationStatus: Object.freeze({ reviewed: true, complete: false, outstanding: "Xhosa VII p. 122 exit-edge and victory reconciliation" }),
+  implementationStatus: Object.freeze({ reviewed: true, complete: false, outstanding: "Xhosa VII Month 3 track after a drawn Track 2 is not established by the source" }),
   posts: Object.freeze({
     36: Object.freeze({
       author: "SANSd20",
       posted: "24 November 2026",
       edited: "27 November 2026, 01:35:40",
       daharContractIdentifier: "individual report; not incorporated into the established master revision",
-      xhosaExitAndVictory: "incorporated into the established master revision; Mission Foundry reconciliation outstanding"
+      xhosaExitAndVictory: "incorporated into the established master revision and Mission Foundry"
     }),
     37: Object.freeze({ author: "Xotl", posted: "27 November 2026, 02:44:58", status: "administrative instruction; not a rules correction" }),
     38: Object.freeze({ author: "nckestrel", posted: "27 November 2026, 11:23:21", status: "individual correction; not incorporated into the established master revision; affected tables are not rendered" }),
@@ -84,8 +84,7 @@ export function evaluateXhosaTruckOutcome(delivered = 0, stopped = 0) {
     unresolved: 4 - boundedDelivered - boundedStopped,
     federatedSunsTruckVp: boundedDelivered * 50,
     draconisCombineTruckVp: boundedStopped * 50,
-    tacticalWinner: resolved ? (boundedDelivered >= 2 ? "federated-suns" : "draconis-combine") : null,
-    trackThreeBranch: resolved ? (boundedDelivered >= 2 ? "assault" : "strike") : null
+    automaticWinner: resolved && boundedDelivered === 0 ? "draconis-combine" : null
   };
 }
 
@@ -2808,7 +2807,7 @@ const tigressTrack2Variant = {
 };
 
 export const XHOSA_PROVISIONAL_RULES = Object.freeze([
-  "Logistics trucks must exit through the Draconis Combine home edge—the Defender’s home edge—to count as delivered. This user-approved interpretation reconciles the printed Xhosa wording with standard Breakthrough and remains provisional pending official clarification.",
+  "If Track 2 is a draw, the source does not say which track or roles apply in Month 3. It supplies only Assault after a Federated Suns win and Strike after a Draconis Combine win. Mission Foundry leaves Track 3 unresolved pending official clarification.",
   "For Roll Twice, apply the selecting force’s Command Rights modifier to both secondary rolls, resolve exactly two secondary results, reroll secondary Roll Twice and duplicate non-No Complication effects, accept duplicate No Complication results, and do not recurse."
 ]);
 
@@ -2853,10 +2852,10 @@ export const XHOSA_LOGISTICS_SUPPORT = Object.freeze([{
   details: [
     "These four additional scenario-provided vehicles represent relief-supply trucks and do not have the MASH special ability.",
     "They enter through the Attacker’s home edge during the Movement Phase of Turn 1 under standard Breakthrough deployment.",
-    "Provisional delivery edge: the Draconis Combine home edge—the Defender’s home edge.",
-    "Score 50 VP per delivered truck for the Federated Suns or per destroyed, crippled, or otherwise prevented truck for the Draconis Combine. At least two delivered trucks wins Track 2 for the Federated Suns."
+    "Delivery edge: the Draconis Combine home edge—the Defender’s home edge (p. 122 official errata).",
+    "Score 50 VP per delivered truck for the Federated Suns or per destroyed, crippled, or otherwise prevented truck for the Draconis Combine. If no trucks escape, the Draconis Combine wins Track 2 regardless of VP (p. 122 official errata)."
   ],
-  source: "Draconis Reach pp. 122, 168–169 · approved provisional exit-edge interpretation"
+  source: "Draconis Reach pp. 122, 168–169 · official master errata"
 }]);
 
 export const XHOSA_TEMPORARY_HIRES = Object.freeze([
@@ -2887,7 +2886,6 @@ function xhosaVariant(trackId, extra = {}) {
     commandComplications: XHOSA_COMMAND_COMPLICATIONS,
     referenceTables: [XHOSA_MAPSHEET_TABLE],
     battlefieldRules: xhosaBattlefieldRules,
-    battlefieldProvisional: [XHOSA_PROVISIONAL_RULES[0]],
     tacticalSupport: extra.tacticalSupport,
     temporaryHires: XHOSA_TEMPORARY_HIRES,
     temporaryHireNote: xhosaTemporaryHireNote,
@@ -2940,25 +2938,25 @@ const xhosaTrack2Variant = xhosaVariant("breakthrough", {
   setupDetails: [
     "Official mission sequence: in the second month, supplies must be delivered. Play this as a Breakthrough with the Federated Suns as Attacker and the Draconis Combine as Defender.",
     "The Federated Suns receives four MASH vehicles to represent logistics trucks. These vehicles lack the MASH special ability.",
-    "Approved provisional exit edge: a logistics truck is delivered only by exiting through the Draconis Combine home edge—the Defender’s home edge. The Federated Suns receives 50 VP per delivered truck; the Draconis Combine receives 50 VP per truck destroyed, crippled, or otherwise prevented from delivery.",
-    "Track 2 result: after all four truck outcomes are resolved, at least two delivered trucks makes the Federated Suns the special tactical winner; zero or one makes the Draconis Combine the special tactical winner. Ordinary objective VP remains unchanged and is still used separately for successful-track completion and combat-pay adjudication."
+    "Exit edge (p. 122 official errata): a logistics truck is delivered only by exiting through the Draconis Combine home edge—the Defender’s home edge. The Federated Suns receives 50 VP per delivered truck; the Draconis Combine receives 50 VP per truck destroyed, crippled, or otherwise prevented from delivery.",
+    "Track 2 result (p. 122 official errata): if no trucks escape, the Draconis Combine wins the track regardless of VP. If at least one truck escapes, there is no automatic winner; use the general successful-track rule on p. 29."
   ]
 });
 
 const xhosaTrack3AssaultVariant = xhosaVariant("assault", {
   displayName: "Operation Cold Relief · Counterattack",
-  summary: "If at least 50 percent of the supply trucks passed through the Breakthrough, the Federated Suns attacks in a standard Assault track.",
+  summary: "If the Federated Suns won Track 2, it attacks in a standard Assault track.",
   setupDetails: [
-    "Official mission sequence: if 50 percent or more of the supply trucks passed through the Breakthrough, the Federated Suns won Track 2 and is the Attacker in an Assault track. The supplies and new arrivals give them an opportunity to mass and counterattack the Draconis Combine."
+    "Official mission sequence: if the Federated Suns won Track 2, it is the Attacker in an Assault track. The supplies and new arrivals give them an opportunity to mass and counterattack the Draconis Combine."
   ]
 });
 
 const xhosaTrack3StrikeVariant = xhosaVariant("strike", {
   page: 123,
   displayName: "Operation Cold Relief · Strike",
-  summary: "If less than 50 percent of the supply trucks passed through the Breakthrough, the Draconis Combine attacks in a standard Strike track.",
+  summary: "If the Draconis Combine won Track 2, it attacks in a standard Strike track.",
   setupDetails: [
-    "Official mission sequence: if less than 50 percent of the supply trucks passed through the Breakthrough, the Draconis Combine won Track 2 and is the Attacker in a Strike track. The time is right to make an assault on the Federated Suns headquarters."
+    "Official mission sequence: if the Draconis Combine won Track 2, it is the Attacker in a Strike track. The time is right to make an assault on the Federated Suns headquarters."
   ]
 });
 
@@ -4002,7 +4000,7 @@ export const HOT_SPOTS = [
     region: "Federated Suns",
     terrain: "Woods",
     source: "Draconis Reach pp. 120–123",
-    note: "Operation Cold Relief is a three-track opposing contract. Track 1 is Recon, Track 2 is Breakthrough with four scored logistics trucks, and Track 3 resolves to Assault or Strike based on whether at least 50 percent of the trucks passed through Track 2.",
+    note: "Operation Cold Relief is a three-track opposing contract. Track 1 is Recon, Track 2 is Breakthrough with four scored logistics trucks, and Track 3 resolves to Assault or Strike based on who won Track 2.",
     contractReference: {
       summary: [
         "Operation Cold Relief · Contract 200818A · Armed Forces of the Federated Suns—Department of Mercenary Relations · representative Captain Reginald Browne · Relief Duty · 3 months · Base Pay 100% (7) · Straight Support 100% (8) · Transportation 50% (7) · Exchange Salvage (3) · House Command (7).",
@@ -4011,7 +4009,7 @@ export const HOT_SPOTS = [
         "Source: Hot Spots: Draconis Reach, First Printing, pp. 120–123; current official master errata."
       ],
       progression: [
-        "Month 1: Recon. Month 2: Breakthrough. Month 3: Assault when at least two trucks were delivered, otherwise Strike.",
+        "Month 1: Recon. Month 2: Breakthrough. Month 3: Assault if the Federated Suns won Track 2, or Strike if the Draconis Combine won it. The source gives no Month 3 track for a drawn Track 2.",
         "After the final track the fighting returns to stalemate. Mercenaries have fulfilled their contracts and may depart or renegotiate under the Random Contracts rules; a renegotiated contract is automatically a Retainer contract."
       ],
       tables: [{ title: "Bug ’Mech Options", headers: ["Unit", "BV", "PV"], rows: [["Stinger STG-4G", "541", "22"], ["Stinger STG-5G", "614", "17"], ["Stinger STG-6G", "503", "18"], ["Stinger STG-6R", "454", "18"], ["Wasp WSP-1S", "423", "15"], ["Wasp WSP-3M", "394", "12"], ["Wasp WSP-4W", "551", "14"], ["Wasp WSP-5A", "517", "17"]] }],
@@ -4024,16 +4022,18 @@ export const HOT_SPOTS = [
       fixedHotSpotTrack(1, "recon", "federated-suns", "draconis-combine", { label: "Track 1 · Recon", variant: xhosaTrack1Variant }),
       fixedHotSpotTrack(2, "breakthrough", "federated-suns", "draconis-combine", { label: "Track 2 · Breakthrough", variant: xhosaTrack2Variant }),
       winnerDependentTrack(3, [2], {
-        "0": { trackId: "strike", attacker: "draconis-combine", defender: "federated-suns", variant: xhosaTrack3StrikeVariant },
-        "1": { trackId: "strike", attacker: "draconis-combine", defender: "federated-suns", variant: xhosaTrack3StrikeVariant },
-        "2": { trackId: "assault", attacker: "federated-suns", defender: "draconis-combine", variant: xhosaTrack3AssaultVariant },
-        "3": { trackId: "assault", attacker: "federated-suns", defender: "draconis-combine", variant: xhosaTrack3AssaultVariant },
-        "4": { trackId: "assault", attacker: "federated-suns", defender: "draconis-combine", variant: xhosaTrack3AssaultVariant }
+        "federated-suns": { trackId: "assault", attacker: "federated-suns", defender: "draconis-combine", variant: xhosaTrack3AssaultVariant },
+        "draconis-combine": { trackId: "strike", attacker: "draconis-combine", defender: "federated-suns", variant: xhosaTrack3StrikeVariant },
+        draw: { pendingInstruction: XHOSA_PROVISIONAL_RULES[0] }
       }, {
         label: "Track 3 · Assault or Strike",
-        previousOutcomeLabel: "Resolved logistics trucks delivered in Track 2",
-        previousOutcomeHint: "Record the final delivered-truck count. Zero or one resolves Strike with the Draconis Combine as Attacker; two through four resolves Assault with the Federated Suns as Attacker.",
-        previousOutcomeOptions: [0, 1, 2, 3, 4].map(value => ({ value: String(value), label: value + " delivered truck" + (value === 1 ? "" : "s") }))
+        previousOutcomeLabel: "Track 2 result",
+        previousOutcomeHint: "If no trucks escaped, the Draconis Combine won Track 2 regardless of VP. Otherwise use the general successful-track rule on p. 29.",
+        previousOutcomeOptions: [
+          { value: "federated-suns", label: "Federated Suns won" },
+          { value: "draconis-combine", label: "Draconis Combine won" },
+          { value: "draw", label: "Draw" }
+        ]
       })
     ]
   },
