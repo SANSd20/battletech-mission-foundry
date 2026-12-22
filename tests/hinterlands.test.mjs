@@ -85,4 +85,20 @@ const mercenaryScaleTwo = OPPOSING_FORCE_TABLES["hinterlands-mercenary-pirate"].
 assert.equal(mercenaryScaleTwo.alternate, "Griffin IIC 2 (4/5) | NGS-4S Nightsky (4/5)");
 assert.match(OPPOSING_FORCE_TABLES["hells-horses"].scales["3"].rows.find(row => row.roll === "4").alternate, /Thor \(Summoner\) Prime \(4\/5\)/);
 
+// Hinterlands Update (2026).
+const hireById = (hotSpotId, hireId) => byId(hotSpotId).tracks.flatMap(outcomesOf)[0].variant.temporaryHires.find(hire => hire.id === hireId);
+assert.deepEqual(["edge", "handicap", "piloting"].map(key => hireById("evciler", "roberto")[key]), ["1", "4", "4"]);
+assert.deepEqual(["edge", "handicap", "piloting"].map(key => hireById("mkuranga", "dhakiya")[key]), ["2", "18", "4"]);
+assert.equal(hireById("benfled", "xenophon").abilities, "Patient.");
+assert.equal(hireById("benfled", "edmund-loris").edge, "Not listed", "the Update has no card for Edmund Loris");
+assert.equal(hireById("esteros", "abrax").bv, "400 per Asset", "the Update replaces the errata v2.41 cost");
+const updateTables = hotSpotId => (byId(hotSpotId).contractReference.tables || []).filter(table => table.title.includes("Hinterlands Update")).map(table => table.rows.length);
+assert.deepEqual(["alyina", "apostica", "benfled", "chahar", "evciler", "krievci", "mississauga", "mogyorod", "summit", "toland", "wotan", "hinterlands-act-of-piracy"].map(id => updateTables(id)[0]), [16, 14, 5, 1, 16, 12, 12, 12, 12, 15, 15, 16]);
+assert.deepEqual([...updateTables("esteros"), ...updateTables("mkuranga"), ...updateTables("windsor")], [], "no Update purchases for these contracts");
+
+// Audit corrections, 22 December 2026.
+assert.match(byId("evciler").tracks[0].variant.commandComplications.rows.find(row => row.name === "Snow Storm").text, /only short-range attacks remain possible/);
+assert.ok(byId("mississauga").tracks[0].variant.battlefieldRules.some(rule => rule.scales?.includes(1)), "Landing Zone says how many mapsheets to use");
+assert.match(byId("mogyorod").tracks[2].variant.special.join(" "), /roll unmodified/);
+
 console.log("Hinterlands contract data tests passed");

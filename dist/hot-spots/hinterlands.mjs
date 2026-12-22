@@ -1,5 +1,6 @@
 // Hot Spots: Hinterlands contracts, Second Printing with official errata v2.41,
-// plus the follow-up Hot Spot: Windsor from Shrapnel #22.
+// plus the Hot Spots Hinterlands Update (2026), which adapts them to Draconis Reach,
+// and the follow-up Hot Spot: Windsor from Shrapnel #22.
 // Tracks, scoring, and campaign rules come from Draconis Reach, which supersedes
 // the Hinterlands track pages. Contract-specific rules keep precedence over the
 // general track. See docs/rules/hinterlands-interpretations.md.
@@ -47,20 +48,74 @@ const complications = (page, rights, rows, extra = {}) => ({
   ...extra
 });
 
-const PURSUIT_KEEP = "Pursuit roles: in Hinterlands p. 26 the Attacker flees, but in Draconis Reach p. 172 the Attacker chases. The printed Attacker is kept here because the contract describes that side as the one giving chase.";
-const pursuitSwap = (fleeing, chasing) => "Pursuit roles: in Hinterlands p. 26 the Attacker flees, but in Draconis Reach p. 172 the Attacker chases. The printed roles are swapped here so that " + fleeing + " still flees (Defender) and " + chasing + " still gives chase (Attacker).";
+const pursuitKeep = reason => "Pursuit roles: in Hinterlands p. 26 the Attacker flees, but in Draconis Reach p. 172 the Attacker chases. The printed Attacker is kept here because " + reason;
+const PURSUIT_STORY = "that fits the contract’s story, although the text does not say outright who gives chase.";
+const pursuitSwap = (fleeing, chasing) => "Pursuit roles: in Hinterlands p. 26 the Attacker flees, but in Draconis Reach p. 172 the Attacker chases. The printed roles are swapped here so that " + fleeing + " still flees (Defender) and " + chasing + " still gives chase (Attacker). The contract prints only the roles, so who flees is taken from the older track.";
 
-const HIRE_NOTE = "Offered the first time a mercenary force cannot field two-thirds of the maximum BV/PV for its next track. Decide before each track whether to pay. General limits, repairs, and permanent hiring follow Draconis Reach pp. 29 and 32. The browser does not track payment.";
+const HIRE_NOTE = "Offered the first time a mercenary force cannot field two-thirds of the maximum BV/PV for its next track. Decide before each track whether to pay. General limits, repairs, and permanent hiring follow Draconis Reach pp. 29 and 32; Edge and handicap follow p. 35. The browser does not track payment.";
+// Named Pilot Cards, Hinterlands Update pp. 9–12: Edge tokens, handicap, page, then any changes.
+// A card with no Edge marked keeps the starting rating of 1.
+const PILOT_CARDS = {
+  "chege-muthoni": ["4", "24", 9], "alyina-eric": ["3", "21", 9],
+  "sand-wyrm": ["3", "13", 10], xenophon: ["4", "28", 10, { abilities: "Patient." }], "laser-bait": ["2", "18", 10], angelica: ["2", "34", 10],
+  abrax: ["1", "4", 11], roberto: ["1", "4", 11, { piloting: "4" }], "emilijia-saric-mech": ["3", "21", 11], "gregor-ivichikhan": ["2", "18", 11],
+  dhakiya: ["2", "18", 12, { piloting: "4" }], "master-blaster": ["1", "0", 12], eir: ["1", "0", 12]
+};
+const pilotCard = id => {
+  const card = PILOT_CARDS[id];
+  if (!card) return { edge: "Not listed", abilities: "None listed in the contract. The Hinterlands Update has no pilot card for this entry." };
+  const [edge, handicap, , changes = {}] = card;
+  return { edge, handicap, abilities: "None listed.", ...changes };
+};
 const hire = (id, name, identity, unit, bv, pv, skills, restriction, page) => ({
   id, name, identity, unit, bv, pv,
   gunnery: skills[0], piloting: skills[1], alphaStrikeSkill: skills[2],
-  edge: "Not listed", abilities: "None listed in the contract.",
-  restriction, source: "Hinterlands " + page
+  ...pilotCard(id),
+  restriction, source: "Hinterlands " + page + (PILOT_CARDS[id] ? " · Hinterlands Update p. " + PILOT_CARDS[id][2] : "")
 });
 
 const contract = (name, number, employer, action, length, terms) => name + " · Contract " + number + " · " + employer + " · " + action + " · " + length + " · " + terms + ".";
 
-const HORSE_FORCE_NOTE = "Opposing forces: Hell’s Horses may be a generated force or, with the House/Clan Regular Military option (Hinterlands p. 39), a player force.";
+const HORSE_FORCE_NOTE = "Opposing forces: Hell’s Horses may be a generated force or, with the House/Clan Regular Military option (Draconis Reach p. 19; ’Mech and vehicle options in Hinterlands Update pp. 1–3), a player force.";
+
+// Hinterlands Update pp. 5–7. For Total Warfare or Alpha Strike units in place of Battlefield Support Assets.
+const STANDARD_LASER = ["IS Standard Battle Armor [Laser] (Sqd4)", "13 (15)", "231", "14"];
+const STANDARD_MAGNETIC = ["IS Standard Battle Armor [Magnetic] (Sqd4)", "—", "209", "13"];
+const ELEMENTAL_LASER = ["Elemental Battle Armor [Laser] (Sqd5)", "17 (20)", "447", "19"];
+const MERCENARY_VEHICLES = [
+  ["Manticore Heavy Tank (XL)", "26 (30)", "1,191", "31"], ["Pegasus Scout Hover (Upgrade)", "26 (30)", "706", "30"],
+  ["Pike Support Vehicle (LB-X)", "25 (29)", "862", "23"], ["Vedette Medium Tank (Armor)", "22 (26)", "944", "26"],
+  ["Maxim Hover Transport (Escort)", "25 (29)", "835", "37"], ["SRM Carrier C", "34 (39)", "1,098", "30"],
+  ["LRM Carrier C", "34 (39)", "1,266", "27"], ["J. Edgar Light Hover Tank (X-Pulse)", "17 (20)", "621", "32"],
+  ["Warrior Attack Helicopter H-7F", "14 (16)", "303", "15"], ["Hetzer Wheeled Assault Gun (Cell)", "26 (30)", "900", "22"],
+  ["Drillson Heavy Hover Tank (MML)", "19 (22)", "910", "37"], ["Galleon Light Tank GAL-106", "29 (34)", "601", "24"],
+  ["Galleon Light Tank GAL-106M", "20 (23)", "762", "33"]
+];
+const LYRAN_VEHICLES = [
+  ["Condor Heavy Hover Tank (Upgrade)", "27 (32)", "965", "32"], ["Sturmfeur Heavy Tank (Assault)", "46 (53)", "2,199", "54"],
+  ["Sturmfeur Heavy Tank (Cell)", "46 (53)", "1,822", "47"], ["LRM Carrier (3055 Upgrade)", "32 (37)", "1,266", "27"],
+  ["Manticore Heavy Tank (XL)", "25 (29)", "1,191", "31"], ["Patton Heavy Tank (XL)", "33 (39)", "1,278", "35"],
+  ["Savannah Master Hovercraft", "15 (17)", "215", "15"], ["SRM Carrier (C3)", "43 (49)", "903", "32"],
+  ["Warrior Attack Helicopter H-7F", "21 (24)", "303", "15"], ["Warrior Attack Helicopter H-8", "17 (20)", "419", "20"]
+];
+const TAMAR_VEHICLES = [
+  ["Condor Hover Tank (Ultra)", "35 (40)", "1,252", "35"], ["SRM Carrier C", "34 (39)", "1,098", "30"],
+  ["LRM Carrier C", "34 (39)", "1,266", "27"], ["Vedette Medium Tank V9 (use the Vedette (Ultra) asset)", "21 (24)", "1,146", "21"]
+];
+const updateTable = (name, page, rows) => ({ title: name + " (optional; Veteran BSP in parentheses) · Hinterlands Update p. " + page, headers: ["Unit", "BSP", "BV", "PV"], rows });
+const UPDATE_TABLES = {
+  apostica: updateTable("Apostica vehicles and battle armor", 7, [...MERCENARY_VEHICLES, STANDARD_LASER]),
+  tamar: updateTable("Tamar Pact vehicles and battle armor", 7, [...TAMAR_VEHICLES, STANDARD_LASER]),
+  chahar: updateTable("Chahar battle armor", 7, [STANDARD_LASER]),
+  seaFox: updateTable("Clan Sea Fox vehicles and battle armor", 6, [...MERCENARY_VEHICLES, ELEMENTAL_LASER, STANDARD_LASER, STANDARD_MAGNETIC]),
+  lyran: updateTable("Lyran vehicles and battle armor", 5, [...LYRAN_VEHICLES, STANDARD_LASER, STANDARD_MAGNETIC]),
+  mercenary: updateTable("Mercenary vehicles and battle armor", 6, [...MERCENARY_VEHICLES, STANDARD_LASER, STANDARD_MAGNETIC])
+};
+const UPDATE_USE = "Vehicles and battle armor are optional, for groups using Total Warfare or Alpha Strike rules for them. ";
+const UPDATE_OWN_TABLE = UPDATE_USE + "The Hinterlands Update prints no monthly limit for this contract’s table.";
+const UPDATE_MONTHLY = UPDATE_USE + "The listed units need no availability roll, but buy no more than one vehicle and one battle armor a month (Hinterlands Update p. 6).";
+const UPDATE_WITH_MECH = UPDATE_USE + "They can be bought only while at least one ’Mech is also for sale, and no more than one vehicle and one battle armor a month (Hinterlands Update pp. 6–7).";
+const UPDATE_EITHER = UPDATE_USE + "Buy one listed vehicle or one battle armor a month (Hinterlands Update p. 7).";
 
 export const FLASHPOINT_TRACK = {
   id: "chahar-flashpoint",
@@ -114,7 +169,7 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         temporaryHireNote: common.hireNote || HIRE_NOTE,
         tacticalSupport: common.support,
         provisionalRules: [...(extra.provisional || []), ...(common.provisional || []), ...(base.provisionalRules || [])],
-        sourceRefs: [(common.sourceName || "Hinterlands") + " " + common.pages, ...(own ? [] : [base.name + ": Draconis Reach " + (base.pageRef || "p. " + base.page)]), "Shared rules: Draconis Reach pp. 29–30, 167–168", ...(common.sourceName ? [] : ["Hinterlands errata v2.41"])]
+        sourceRefs: [(common.sourceName || "Hinterlands") + " " + common.pages, ...(own ? [] : [base.name + ": Draconis Reach " + (base.pageRef || "p. " + base.page)]), "Shared rules: Draconis Reach pp. 29–30, 167–168", ...(common.sourceName ? [] : ["Hinterlands errata v2.41", "Hinterlands Update (2026)"])]
       };
     };
     const outcome = (trackId, attacker, defender, extra = {}) => ({ trackId, attacker, defender, ...(extra.step || {}), variant: variant(trackId, extra) });
@@ -149,9 +204,9 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         "The Lone Wolves’ terms were already agreed and cannot be negotiated."
       ],
       progression: ["Months 1 and 2 are training and travel. Both tracks are in Month 3.", "Between the two tracks only rearming and armor repairs are allowed."],
-      tables: [{ title: "Alyina Factory options", headers: ["’Mech", "BV", "PV"], rows: [["Ion Sparrow Prime", "885", "30"], ["Ion Sparrow A", "501", "24"], ["Ion Sparrow B", "626", "24"], ["Ion Sparrow C", "889", "35"], ["Ion Sparrow D", "1,121", "30"], ["Hierofalcon Prime", "1,878", "46"], ["Hierofalcon A", "1,963", "43"], ["Hierofalcon B", "1,737", "47"], ["Hierofalcon C", "1,983", "40"], ["Hierofalcon D", "2,183", "50"], ["Jade Phoenix Prime", "3,277", "53"], ["Jade Phoenix A", "2,739", "58"], ["Jade Phoenix B", "2,998", "54"], ["Jade Phoenix C", "2,854", "57"], ["Jade Phoenix D", "2,986", "52"], ["Jade Phoenix E", "2,734", "49"], ["Night Gyr Prime", "2,830", "47"], ["Night Gyr A", "2,680", "45"], ["Night Gyr B", "2,140", "38"], ["Night Gyr G", "3,069", "42"], ["Night Gyr T", "2,767", "43"]] }],
+      tables: [{ title: "Alyina Factory options", headers: ["’Mech", "BV", "PV"], rows: [["Ion Sparrow Prime", "885", "30"], ["Ion Sparrow A", "501", "24"], ["Ion Sparrow B", "626", "24"], ["Ion Sparrow C", "889", "35"], ["Ion Sparrow D", "1,121", "30"], ["Hierofalcon Prime", "1,878", "46"], ["Hierofalcon A", "1,963", "43"], ["Hierofalcon B", "1,737", "47"], ["Hierofalcon C", "1,983", "40"], ["Hierofalcon D", "2,183", "50"], ["Jade Phoenix Prime", "3,277", "53"], ["Jade Phoenix A", "2,739", "58"], ["Jade Phoenix B", "2,998", "54"], ["Jade Phoenix C", "2,854", "57"], ["Jade Phoenix D", "2,986", "52"], ["Jade Phoenix E", "2,734", "49"], ["Night Gyr Prime", "2,830", "47"], ["Night Gyr A", "2,680", "45"], ["Night Gyr B", "2,140", "38"], ["Night Gyr G", "3,069", "42"], ["Night Gyr T", "2,767", "43"]] }, UPDATE_TABLES.seaFox],
       victory: ["Each player wins the contract by successfully completing at least one track. Both can win."],
-      purchaseOptions: ["A player who played both tracks and succeeded in at least one takes one Alyina Factory ’Mech for free.", "Each month roll 2D6 for a Sea Fox merchant: 9+ one ’Mech, 12 two. Roll on the Sea Fox Random Allocation Table (Hinterlands p. 70)."]
+      purchaseOptions: ["A player who played both tracks and succeeded in at least one takes one Alyina Factory ’Mech for free.", "Each month roll 2D6 for a Sea Fox merchant: 9+ one ’Mech, 12 two. Roll on the Sea Fox Random Allocation Table (Hinterlands p. 70).", UPDATE_MONTHLY]
     },
     [
       {
@@ -213,9 +268,9 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         contract("Leganes Apostica Raid", "103490B", "Duke Edward Urbanick", "Raid", "3 months", "Base Pay 80% (5) · Battle Support 30% (9) · Transportation 50% (7) · Salvage 30% (6) · Liaison Command (8)")
       ],
       progression: ["Play two tracks each month and one in the final month."],
-      tables: [{ title: "Apostica Random Allocation (1D6)", headers: ["Roll", "’Mech", "BV", "PV"], rows: [["1", "Locust LCT-3V", "490", "19"], ["2", "Wolfhound WLF-2", "1,061", "28"], ["3", "Phoenix Hawk PXH-1", "1,041", "26"], ["4", "Hatchetman HCT-6S", "1,174", "26"], ["5", "Pack Hunter", "1,369", "27"], ["6", "Crusader CRD-3R", "1,317", "32"]] }],
+      tables: [{ title: "Apostica Random Allocation (1D6)", headers: ["Roll", "’Mech", "BV", "PV"], rows: [["1", "Locust LCT-3V", "490", "19"], ["2", "Wolfhound WLF-2", "1,061", "28"], ["3", "Phoenix Hawk PXH-1", "1,041", "26"], ["4", "Hatchetman HCT-6S", "1,174", "26"], ["5", "Pack Hunter", "1,369", "27"], ["6", "Crusader CRD-3R", "1,317", "32"]] }, UPDATE_TABLES.apostica],
       victory: ["After all five tracks, the side with more successfully completed tracks wins."],
-      purchaseOptions: ["At the end of each track roll 2D6: 9+ one ’Mech is for sale, 12 two. Each stays available until the contract ends."]
+      purchaseOptions: ["At the end of each track roll 2D6: 9+ one ’Mech is for sale, 12 two. Each stays available until the contract ends.", UPDATE_OWN_TABLE]
     },
     [
       apostica.step(1, "Track 1 · Recon", "recon", "ganshoren", "leganes"),
@@ -259,7 +314,8 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
     support: [{ id: "vasilii-icaza", title: "Star Captain Vasilii Icaza", association: "Hell’s Horses · Meeting Engagement", details: ["Summoner Q · 2,479 BV / 43 PV · Gunnery 1 · Piloting 3 · Alpha Strike Skill 2.", "Replaces one Hell’s Horses ’Mech. The force must stay under the track’s Scale limit."], source: "Hinterlands pp. 85–86" }]
   });
   const benfledMeeting = { special: ["Tamar’s goal is to destroy Star Captain Vasilii Icaza’s ’Mech. He must be in the Hell’s Horses force."] };
-  const benfledPursuit = { provisional: [PURSUIT_KEEP] };
+  const benfledPursuit = { provisional: [pursuitKeep("the contract says the Horses come after the mercenaries.")] };
+  const benfledFirstPursuit = { provisional: [...benfledPursuit.provisional, "The source does not say what follows if Tamar fails this Pursuit. Tamar has already completed a Meeting Engagement, which is its victory condition, so treat the contract as won and play no Month 3 track."] };
   const benfledHotSpot = hotSpot("benfled", "Benfled", "Grasslands", "pp. 84–86",
     "A single contract against Clan Hell’s Horses, with two to four tracks that branch on earlier results.",
     [mercenary("tamar", "Tamar"), horses()],
@@ -269,9 +325,9 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         "Month 1 is travel. Month 2 has Tracks 1 and 2.",
         "Month 3: after a successful Recon, repeat the Meeting Engagement. After a failed Recon or a failed second Meeting Engagement, play Pursuit. If Tamar completed the Track 2 Pursuit, the contract is over."
       ],
-      tables: [{ title: "Tamar Pact Purchase Table", headers: ["’Mech", "BV", "PV"], rows: [["Rifleman IIC 5", "2,343", "46"], ["Rifleman C 2", "2,150", "45"], ["Onager", "2,732", "56"], ["Onager 2", "2,847", "52"], ["Hunchback IIC 5", "1,534", "25"], ["Crossbow Prime", "1,829", "45"], ["Crossbow T", "1,729", "40"], ["Crossbow B", "1,687", "43"], ["Crossbow J", "1,839", "42"], ["Crossbow A", "1,797", "45"], ["BattleMaster C", "2,532", "50"]] }],
+      tables: [{ title: "Tamar Pact Purchase Table", headers: ["’Mech", "BV", "PV"], rows: [["Rifleman IIC 5", "2,343", "46"], ["Rifleman C 2", "2,150", "45"], ["Onager", "2,732", "56"], ["Onager 2", "2,847", "52"], ["Hunchback IIC 5", "1,534", "25"], ["Crossbow Prime", "1,829", "45"], ["Crossbow T", "1,729", "40"], ["Crossbow B", "1,687", "43"], ["Crossbow J", "1,839", "42"], ["Crossbow A", "1,797", "45"], ["BattleMaster C", "2,532", "50"]] }, UPDATE_TABLES.tamar],
       victory: ["Tamar wins by successfully completing any Meeting Engagement. Hell’s Horses win if Tamar fails every Meeting Engagement and the Horses complete a Pursuit."],
-      purchaseOptions: ["After the contract, the mercenary player may buy one listed unit per Scale."]
+      purchaseOptions: ["After the contract, the mercenary player may buy one listed unit per Scale.", UPDATE_OWN_TABLE]
     },
     [
       benfled.step(1, "Track 1 · Meeting Engagement", "meeting-engagement", "tamar", "hells-horses", benfledMeeting),
@@ -280,7 +336,7 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         previousOutcomeHint: "Success brings the Horses after you. Otherwise you must find the Star Captain again.",
         previousOutcomeOptions: [{ value: "success", label: "Tamar successful" }, { value: "unsuccessful", label: "Tamar not successful" }],
         outcomes: {
-          success: benfled.outcome("pursuit", "hells-horses", "tamar", benfledPursuit),
+          success: benfled.outcome("pursuit", "hells-horses", "tamar", benfledFirstPursuit),
           unsuccessful: benfled.outcome("recon", "tamar", "hells-horses")
         }
       },
@@ -322,17 +378,16 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
       progression: ["Each month roll 1D6 for the number of tracks, then 1D6 for each track to see which it is. Reroll any track already played.", "If everyone agrees at the start, play the tracks in order from Recon instead. That choice is final.", "The contract ends after the sixth track. Base Pay continues for any remaining months."],
       tables: [
         { title: "Chahar Track Table (1D6)", headers: ["Roll", "Number of tracks", "Track", "Attacker / Defender"], rows: [["1", "1", "Recon", "Trellshire / Chahar"], ["2", "1", "Breakthrough", "Trellshire / Chahar"], ["3", "2", "Objective Raid", "Trellshire / Chahar"], ["4", "2", "Pushback", "Chahar / Trellshire"], ["5", "2", "Pursuit", "Chahar / Trellshire"], ["6", "3", "Strike", "Trellshire / Chahar"]] },
-        { title: "Chahar Random Allocation (1D6)", headers: ["Roll", "’Mech", "BV", "PV"], rows: [["1", "Baboon (Howler)", "645", "20"], ["2", "Griffin IIC", "1,608", "31"], ["3", "Hoplite HOP-5C", "1,520", "32"], ["4", "Nightsky NGS-7S", "1,591", "31"], ["5", "Rifleman C 3", "1,871", "38"], ["6", "Phoenix Hawk IIC", "2,057", "41"]] }
-      ],
+        { title: "Chahar Random Allocation (1D6)", headers: ["Roll", "’Mech", "BV", "PV"], rows: [["1", "Baboon (Howler)", "645", "20"], ["2", "Griffin IIC", "1,608", "31"], ["3", "Hoplite HOP-5C", "1,520", "32"], ["4", "Nightsky NGS-7S", "1,591", "31"], ["5", "Rifleman C 3", "1,871", "38"], ["6", "Phoenix Hawk IIC", "2,057", "41"]] }, UPDATE_TABLES.chahar],
       victory: ["The player with more successfully completed tracks wins."],
-      purchaseOptions: ["At the end of each track roll 2D6: 5+ one ’Mech is for sale, 9+ two. Trellshire pays two-thirds of the listed cost, rounded down.", "Chahar may instead refit one ’Mech with a single non-extinct ClanTech item as a Class A or B refit. For Alpha Strike see Hinterlands p. 91."]
+      purchaseOptions: ["At the end of each track roll 2D6: 5+ one ’Mech is for sale, 9+ two. Each stays available until the next roll. Trellshire pays two-thirds of the listed cost, rounded down.", "Chahar may instead refit one ’Mech with a single non-extinct ClanTech item as a Class A or B refit. For Alpha Strike see Hinterlands p. 91.", UPDATE_OWN_TABLE]
     },
     [
       chahar.step(1, "1 · Recon", "recon", "trellshire", "chahar"),
       chahar.step(2, "2 · Breakthrough", "breakthrough", "trellshire", "chahar"),
       chahar.step(3, "3 · Objective Raid", "objective-raid", "trellshire", "chahar"),
       chahar.step(4, "4 · Pushback", "pushback", "chahar", "trellshire"),
-      chahar.step(5, "5 · Pursuit", "pursuit", "chahar", "trellshire", { provisional: [PURSUIT_KEEP] }),
+      chahar.step(5, "5 · Pursuit", "pursuit", "chahar", "trellshire", { provisional: [pursuitKeep("Chahar is defending its own ground. The contract gives only a track table row, so agree on this before play.")] }),
       chahar.step(6, "6 · Strike", "strike", "trellshire", "chahar"),
       {
         ...chahar.step(7, "Sixth track · Flashpoint", FLASHPOINT_TRACK.id, null, null),
@@ -355,7 +410,7 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
     ]),
     hires: [
       hire("angelica", "Angelica", "Either side · choose Angelica or Abrax", "Kit Fox (Uller) T", "1,397", "36", ["2", "4", "3"], "150 SP per track. If hired permanently, roll 2D6 after each contract; on 9+ she leaves. The target rises by 1 each time she stays.", "p. 95"),
-      hire("abrax", "Abrax", "Either side · choose Angelica or Abrax", "Two Points of Elemental battle armor [MG] (Sqd5)", "340 per Asset", "Not listed", ["4", "Anti-’Mech 4", "4"], "50 SP per track, plus 50 SP for any unit they destroy. With Battlefield Support Assets, field one or two Elemental Assets at 340 BV each.", "p. 95")
+      hire("abrax", "Abrax", "Either side · choose Angelica or Abrax", "Two Points of Elemental battle armor [MG] (Sqd5)", "400 per Asset", "Not listed", ["4", "Anti-’Mech 4", "4"], "50 SP per track, plus 50 SP for any unit they destroy. With Battlefield Support Assets, field one or two Veteran Elemental Assets at Skill 3. Buy them directly with BV at 400 each, outside the BV-to-BSP conversion limit. Halve a battle armor pilot’s handicap (Draconis Reach p. 35).", "p. 95")
     ],
     support: [{ id: "esteros-local-support", title: "Local Support (optional)", association: "Either side", details: ["Needs Technical Readout: Irregulars and either Total Warfare or Alpha Strike.", "Add one IndustrialMech MOD per Scale, rolled on TRO: Irregulars p. 55 with a +6 modifier. Gunnery 4 · Piloting 5 · Alpha Strike Skill 4. Reroll for each track."], source: "Hinterlands p. 95" }]
   });
@@ -369,8 +424,8 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
       ],
       progression: ["Each month roll 1D6 twice on the Track Table. Play each track once and ignore results already played.", "If everyone agrees at the start, play the tracks in order starting with Recon instead. That choice is final."],
       tables: [{ title: "Esteros Random Allocation (1D6)", headers: ["Roll", "’Mech", "BV", "PV"], rows: [["1", "Commando COM-7S", "658", "20"], ["2", "Firestarter FS9-S3", "908", "23"], ["3", "Chameleon CLN-8V", "1,426", "32"], ["4", "Starslayer STY-3C", "1,508", "35"], ["5", "Griffin GRF-3N", "1,560", "34"], ["6", "Crusader CRD-8R", "1,600", "40"]] }],
-      victory: ["A player who successfully completes two tracks in a row wins. Otherwise the player with more successful tracks after Month 3 wins."],
-      purchaseOptions: ["Each month roll 2D6: 6+ one ’Mech is for sale, 10+ two. Each is available that month only."]
+      victory: ["A player who successfully completes two tracks in a row wins. If that takes only the first two months, there is no Month 3 track. Otherwise the player with more successful tracks after Month 3 wins."],
+      purchaseOptions: ["Each month roll 2D6: 6+ one ’Mech is for sale, 10+ two. Each is available that month only.", "No vehicles or battle armor are for sale here (Hinterlands Update p. 7)."]
     },
     [
       esteros.step(1, "1 · Breakthrough", "breakthrough", "warlord", "assembly", {
@@ -392,12 +447,12 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
     complications: complications("p. 99", "The mercenaries use Liaison Command (+1). No Command Rights are listed for Hell’s Horses.", [
       noComplication("1–3"),
       complication("4", "Magnetic Interference", "All weapon attacks take a +1 target number modifier, or +2 for lasers (AS: +1, or +2 if the unit has ENE).", shared("evciler-interference")),
-      complication("5", "Snow Storm", "Treat every weapon attack as one range band farther. Attacks that would pass long range cannot be made. Minimum range is unchanged, and short range means adjacent targets only (AS: short range is 2 inches).", shared("evciler-snow")),
+      complication("5", "Snow Storm", "Treat every weapon attack as one range band farther. If that puts the attack at long range or beyond, it cannot be made, so only short-range attacks remain possible. Minimum range is unchanged, and short range means adjacent targets only (AS: short range is 2 inches).", shared("evciler-snow")),
       complication("6", "Comms Trouble", "The mercenary force takes a −1 penalty to Initiative, whichever side rolled this.", shared("evciler-comms")),
       complication("7", "Sharpened Sensors", "Each side chooses either +1 to Initiative or a −1 target number modifier to laser attacks (AS: +1 to Initiative, or −1 for units with ENE, or half damage from other units’ weapon attacks that miss by 1).", shared("evciler-sensors")),
       complication("8+", "Phantom ’Mechs", "Whenever one side wins Initiative by 5 or more, half of the losing side’s units, chosen at random, cannot fire that round. They may still move.", shared("evciler-phantoms"))
     ]),
-    hires: [hire("roberto", "Roberto", "Mercenaries", "Hankyu (Arctic Cheetah) Prime", "1,334", "36", ["4", "5", "4"], "200 SP per track, less 50 SP for each unit he destroys. If hired permanently, roll 2D6 after each of the next three contracts; on 11+ you must fire him or another MechWarrior, who leaves with their ’Mech.", "p. 100")]
+    hires: [hire("roberto", "Roberto", "Mercenaries", "Hankyu (Arctic Cheetah) Prime", "1,334", "36", ["4", "5", "4"], "200 SP per track, less 50 SP for each unit he destroys. If hired permanently, roll 2D6 after each of the next three contracts; on 11+ you must fire him or another MechWarrior, who leaves with their ’Mech. Piloting 4 is from his pilot card; Hinterlands p. 100 prints 5.", "p. 100")]
   });
   const evcilerHotSpot = hotSpot("evciler", "Evciler", "Mountains", "pp. 96–100",
     "Rodeo Raid: steal the Third Horde Cluster’s mascot, then get it off-world. Track 3 is played only if the mercenaries do not complete Track 2.",
@@ -406,7 +461,8 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
       summary: [contract("Rodeo Raid", "950014A", "Spatial Pursuits, Ltd.", "Recon/Raid/Retainer", "3 months", "Base Pay 150% (11) · Support None (1) · Transportation 25% (6) · Salvage 70% (10) · Liaison Command (8)"), "Opposing forces: Clan Hell’s Horses."],
       progression: ["Month 1 is travel. Month 2 has Tracks 1 and 2. Month 3 has Track 3 if Track 2 was not successful."],
       victory: ["The mercenaries win by completing the Objective Raid and either Pursuit or Defend. Otherwise Hell’s Horses win.", "If the mercenaries win, their employer gives them a Phoenix Hawk PXH-9."],
-      purchaseOptions: ["Each month roll 2D6: 7+ one ’Mech is for sale, 11+ two. Roll on the Sea Fox Random Allocation Table (Hinterlands p. 70)."]
+      tables: [UPDATE_TABLES.seaFox],
+      purchaseOptions: ["Each month roll 2D6: 7+ one ’Mech is for sale, 11+ two. Roll on the Sea Fox Random Allocation Table (Hinterlands p. 70).", UPDATE_MONTHLY]
     },
     [
       evciler.step(1, "Track 1 · Objective Raid", "objective-raid", "mercenaries", "hells-horses", {
@@ -414,7 +470,7 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         special: ["Horse Pen: the Defender marks six connected hexes as the pen. When an Attacker ’Mech enters, both sides roll 1D6, and matching numbers capture the horse that round. If the ’Mech has no hands, the Defender may force an Attacker reroll.", "For each round the ’Mech stays in the pen, it may shift its roll by a cumulative 1 up or down. It may do nothing else, including firing."],
         provisional: ["Hinterlands errata replaces the “Attacker only objective” with Rustle the Horse. That replaces Grab the Stuff here, and the Draconis Reach Orders objective is kept.", "The source does not say how the horse affects a carrier or whether the two objective buildings are still used. The horse is treated as the only thing to carry off."]
       }),
-      evciler.step(2, "Track 2 · Pursuit", "pursuit", "hells-horses", "mercenaries", { provisional: [PURSUIT_KEEP] }),
+      evciler.step(2, "Track 2 · Pursuit", "pursuit", "hells-horses", "mercenaries", { provisional: [pursuitKeep(PURSUIT_STORY)] }),
       evciler.step(3, "Track 3 · Defend, if Track 2 was not successful", "defend", "hells-horses", "mercenaries")
     ]);
 
@@ -430,7 +486,7 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
       complication("8+", "Paperwork", "Roll again for another complication as well. You receive 100 SP less combat bonus for this track. Delayed SP is paid at the end of the contract with 10 percent extra.")
     ]),
     hires: [
-      hire("emilijia-saric-infantry", "Emilijia Saric", "Blue Martens only · with vehicles and infantry", "Veteran Foot Infantry squad in a Veteran Maxim Heavy Hover Transport", "800", "36", ["Veteran", "Veteran", "Veteran"], "25 SP per track, plus 25 SP if the track is unsuccessful.", "p. 104"),
+      hire("emilijia-saric-infantry", "Emilijia Saric", "Blue Martens only · with vehicles and infantry", "Veteran Foot Infantry squad in a Veteran Maxim Heavy Hover Transport", "800", "36", ["Veteran", "Veteran", "Veteran"], "25 SP per track, plus 25 SP if the track is unsuccessful. In Alpha Strike, use a Foot Platoon (Rifle, Ballistic) for the infantry.", "p. 104"),
       hire("emilijia-saric-mech", "Emilijia Saric", "Blue Martens only · without vehicles and infantry", "Crossbow Prime", "1,829", "45", ["3", "4", "3"], "25 SP per track, plus 25 SP if the track is unsuccessful.", "p. 104"),
       hire("gregor-ivichikhan", "Gregor Ivichikhan", "Duke’s Own only", "Gauntlet GTL-1O", "1,846", "48", ["3", "4", "3"], "50 SP per track, plus 50 SP if the ’Mech takes internal damage in more than one location (AS: more than 1 structure damage).", "p. 104")
     ]
@@ -446,11 +502,12 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
       ],
       progression: [
         "Months 1 and 2 have no tracks. Tracks 1 and 2 are in Month 3, with only armor repair and rearming between them.",
-        "After Month 3, a side with fewer successful tracks is low on supplies: it pays double SP for everything and may withdraw. If it does, both sides keep their Base Pay, and the winner earns one and a half times that each month.",
+        "After Month 3, a side with fewer successful tracks is low on supplies: it pays double SP for everything and may withdraw. If it does, both sides keep their Base Pay, the side that withdrew keeps paying double SP, and the winner earns one and a half times Base Pay each month.",
         "Otherwise play Track 3 in Month 4, Track 4 in Month 5, and Track 5 in Month 6."
       ],
       victory: ["Win after Month 3 by completing both of that month’s tracks, or after Month 6 by completing the final track."],
-      purchaseOptions: ["Both players may buy one ’Mech a month from the Lyran Commonwealth options (Hinterlands p. 70)."]
+      tables: [UPDATE_TABLES.lyran],
+      purchaseOptions: ["Both players may buy one ’Mech a month from the Lyran Commonwealth options (Hinterlands p. 70).", UPDATE_MONTHLY]
     },
     [
       krievci.step(1, "Track 1 · Assault", "assault", "dukes-own", "blue-martens"),
@@ -503,13 +560,13 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         contract("Home Guard", "12099834B", "Graf Archibald Perez", "Raid", "6 months", "Base Pay 110% (8) · Battle Support 20% (8) · Transportation 50% (7) · Salvage 40% (7) · Integrated Command (3)")
       ],
       progression: ["Month 2: Landing Zone. Month 3: Combat Depot. Month 4: Rail Hub and Aeroplex, both optional for Rattler. Month 5: Palace Gardens and Palace Gates. Months 1 and 6 have no tracks."],
-      tables: [{ title: "Mississauga Spaceport Random Allocation (1D6)", headers: ["Roll", "’Mech", "BV", "PV"], rows: [["1", "Wolfhound WLF-6S", "1,266", "35"], ["2", "Hatchetman HCT-8S", "1,479", "31"], ["3", "Bushwacker BSW-X4", "1,751", "37"], ["4", "Axman AXM-3S", "1,649", "32"], ["5", "Flashman FLS-10E", "3,349", "49"], ["6", "Zeus ZEU-11S", "2,280", "48"]] }],
+      tables: [{ title: "Mississauga Spaceport Random Allocation (1D6)", headers: ["Roll", "’Mech", "BV", "PV"], rows: [["1", "Wolfhound WLF-6S", "1,266", "35"], ["2", "Hatchetman HCT-8S", "1,479", "31"], ["3", "Bushwacker BSW-X4", "1,751", "37"], ["4", "Axman AXM-3S", "1,649", "32"], ["5", "Flashman FLS-10E", "3,349", "49"], ["6", "Zeus ZEU-11S", "2,280", "48"]] }, UPDATE_TABLES.lyran],
       victory: ["The player who successfully completes Palace Gates wins the contract."],
-      purchaseOptions: ["Each month roll 2D6: 7+ one ’Mech is for sale, 11+ two. Each is available that month only."]
+      purchaseOptions: ["Each month roll 2D6: 7+ one ’Mech is for sale, 11+ two. Each is available that month only.", UPDATE_WITH_MECH]
     },
     [
       mississauga.step(1, "Mission 1 · Landing Zone · Breakthrough", "breakthrough", "rattler", "guard", {
-        maps: undefined, fixedMaps: true, mapRule: "use any Grasslands mapsheets without buildings.", alphaStrike: "use Grasslands terrain with no buildings.",
+        maps: undefined, mapRule: "use any Grasslands mapsheets without buildings.", alphaStrike: "use Grasslands terrain with no buildings.",
         special: ["Benefit: if no Rattler units escape and Guard also holds the field, Rattler gets 25 extra BSP of vehicles in the next mission."],
         provisional: ["This benefit needs Guard to complete Hold the Field, which the Draconis Reach Breakthrough no longer has. Use the older condition: Rattler’s entire deployed force is crippled or destroyed."]
       }),
@@ -553,8 +610,8 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
       complication("6", "Titanodon Stampede", "On Turn 3 a herd crosses the map on a path 3 hexes (AS: 6 inches) wide. Randomly pick the starting side and the middle hex. It moves last, at speed 6 (AS: 12 inches), in a straight line, avoiding only Level 2+ hills and Depth 2 water. Units in its path are charged in the Physical Attack Phase as if by a 40-ton ’Mech with Piloting 3 (AS: Size 2, +1 TMM, Skill 3).", shared("mkuranga-stampede")),
       rollTwice("7+")
     ]),
-    hires: [hire("dhakiya", "Dhakiya", "Either side", "Drillson Heavy Hover Tank C 2", "1,516", "37", ["3", "3", "3"], "50 SP per track, plus 50 SP if the track is successful. With Battlefield Support Assets, field one Veteran Drillson C 2 each track for its BSP cost.", "p. 112")],
-    support: [{ id: "lead-the-army", title: "Lead the Army (optional)", association: "Either side", details: ["Needs Alpha Strike, Battlefield Support Assets, or Total Warfare.", "Each player rolls once per track on the Detachment Table and adds that detachment to their force. Under Total Warfare or Alpha Strike, those units can be salvaged."], source: "Hinterlands p. 112" }]
+    hires: [hire("dhakiya", "Dhakiya", "Either side", "Drillson Heavy Hover Tank C 2", "1,516", "37", ["3", "3", "3"], "50 SP per track, plus 50 SP if the track is successful. Piloting 4 is from her pilot card; Hinterlands p. 112 prints 3. With Battlefield Support Assets, field one Veteran Drillson C each track for 26 BSP or 520 BV, with its Skill improved to 4. BV converted to pay for it can go over the usual limit (Hinterlands Update p. 7).", "p. 112")],
+    support: [{ id: "lead-the-army", title: "Lead the Army (optional)", association: "Either side", details: ["Needs Alpha Strike, Battlefield Support Assets, or Total Warfare.", "Each player rolls once per track on the Detachment Table and adds that detachment to their force. Under Total Warfare or Alpha Strike, those units can be salvaged.", "Ignore the BV-to-BSP conversion limit when the BSP buys Assets, as long as you bring at least one ’Mech to each track."], source: "Hinterlands p. 112 · Hinterlands Update p. 7" }]
   });
   const mkurangaRoles = { roleChoice: true, roleChoiceRequired: true, roleChoicePlainLabels: true, roleChoiceHint: "Each player rolls 2D6 before the track is known. The higher roll chooses to attack or defend." };
   const mkurangaStep = (sequence, label, trackId) => ({ ...mkuranga.step(sequence, label, trackId, null, null), ...mkurangaRoles });
@@ -572,7 +629,7 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         { title: "Mkuranga Purchase Options (Veteran cost in parentheses)", headers: ["Unit", "SP", "BV", "PV"], rows: [["Mechanized Wheeled Platoon (Rifle, Ballistic)", "100 (200)", "67", "5"], ["Jump Platoon (Rifle, Energy)", "200 (300)", "66", "8"], ["Savannah Master", "100 (200)", "215", "15"], ["J. Edgar Light Hover Tank", "350 (450)", "544", "23"], ["Vedette Medium Tank", "500 (600)", "475", "16"], ["Patton Heavy Tank", "650 (800)", "961", "28"], ["Manticore Heavy Tank", "750 (1,000)", "993", "28"], ["SturmFeur Heavy Tank", "1,000 (1,250)", "1,400", "36"]] }
       ],
       victory: ["The first player to win four tracks wins the contract. No more tracks are played, and both keep their Base Pay for the remaining months."],
-      purchaseOptions: ["No ’Mechs are for sale. With Lead the Army, players may buy the listed vehicles and infantry. Alpha Strike players pay PV × 40 for vehicles."]
+      purchaseOptions: ["No ’Mechs are for sale. With Lead the Army, players may buy the listed vehicles and infantry. Alpha Strike players pay PV × 40 for vehicles.", "Destroyed vehicle and infantry Assets are replaced free for the next track and need no repair, rearming, or training.", "Under Total Warfare or Alpha Strike, the listed units can be bought in any number, with no monthly limit (Hinterlands Update p. 7)."]
     },
     [
       mkurangaStep(1, "0–1 · Strike", "strike"),
@@ -601,17 +658,18 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
       summary: [contract("Mogyorod Escort", "35559812", "Master Technician Gilgamesh", "Retainer", "3 months", "Base Pay 80% (5) · Battle Support 100% (13) · Transportation 100% (9) · Exchange Salvage (3) · Liaison Command (8)"), HORSE_FORCE_NOTE + " The Horses should have vehicles available."],
       progression: ["Play each track once, all within a single month."],
       victory: ["A side that successfully completes two tracks wins the contract. A side that completes all three earns a 300 SP bonus."],
-      purchaseOptions: ["Each month roll 2D6: 9+ one ’Mech is for sale, 12 two. Roll 3D6 on the Lyran Random Allocation Table (Hinterlands p. 70)."]
+      tables: [UPDATE_TABLES.lyran],
+      purchaseOptions: ["Each month roll 2D6: 9+ one ’Mech is for sale, 12 two. Roll 3D6 on the Lyran Random Allocation Table (Hinterlands p. 70).", UPDATE_MONTHLY]
     },
     [
-      mogyorod.step(1, "1–2 · Breakthrough", "breakthrough", "hells-horses", "mercs", { fixedMaps: true, mapRule: "use Crystalline Canyon (MapPack: Alien Worlds).", alphaStrike: "set up terrain to match the Crystalline Canyon map.", special: ["Hell’s Horses force type: Raiders/Standard."] }),
+      mogyorod.step(1, "1–2 · Breakthrough", "breakthrough", "hells-horses", "mercs", { fixedMaps: true, mapRule: "use Crystalline Canyon (MapPack: Alien Worlds).", alphaStrike: "set up terrain to match the Crystalline Canyon map.", special: ["Hell’s Horses force type: Raiders/Standard. For a generated force, subtract 1 from the opposing force roll (Hinterlands p. 137)."] }),
       mogyorod.step(2, "3–4 · Pursuit", "pursuit", "mercs", "hells-horses", {
         maps: mapTable("Mogyorod Pursuit", [["Sand Drift #2", MP_DESERT], ["Washout #1", MP_DESERT], ["Badlands #2", MP_DESERT], ["Badlands #1", MP_DESERT], ["Washout #2", MP_DESERT], ["Sand Drift #1", MP_DESERT]]),
         mapRule: "lay four mapsheets end to end, rolling for each and rerolling duplicates.",
-        special: ["Hell’s Horses force type: Raiders/Standard."],
-        provisional: [PURSUIT_KEEP, "This contract calls for four mapsheets end to end at every Scale. That replaces the Draconis Reach Pursuit footprint."]
+        special: ["Hell’s Horses force type: Raiders/Standard. For a generated force, subtract 1 from the opposing force roll (Hinterlands p. 137)."],
+        provisional: [pursuitKeep(PURSUIT_STORY), "This contract calls for four mapsheets end to end at every Scale. That replaces the Draconis Reach Pursuit footprint."]
       }),
-      mogyorod.step(3, "5–6 · Meeting Engagement", "meeting-engagement", "mercs", "hells-horses", { fixedMaps: true, mapRule: "use Fungal Crevasse (MapPack: Alien Worlds).", alphaStrike: "set up terrain to match the Fungal Crevasse map.", special: ["Hell’s Horses force type: Raiders/Veteran."] })
+      mogyorod.step(3, "5–6 · Meeting Engagement", "meeting-engagement", "mercs", "hells-horses", { fixedMaps: true, mapRule: "use Fungal Crevasse (MapPack: Alien Worlds).", alphaStrike: "set up terrain to match the Fungal Crevasse map.", special: ["Hell’s Horses force type: Raiders/Veteran. For a generated force, the two modifiers cancel out, so roll unmodified (Hinterlands p. 137)."] })
     ],
     { trackSelectorLabel: "Track Table result" });
 
@@ -637,9 +695,9 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         contract("Summit Defense", "404495321B", "Lyran Commonwealth", "Garrison", "3 months", "Base Pay 100% (7) · Straight Support 100% (6) · Transportation 0% (5) · Salvage 90% (12) · House Command (7)")
       ],
       progression: ["Both tracks are in Month 2."],
-      tables: [{ title: "Summit Guards Purchase Options", headers: ["’Mech", "BV", "PV"], rows: [["Puma (Adder) T", "2,182", "24"], ["Fenris (Ice Ferret) T", "1,825", "49"], ["Linebacker T", "1,851", "37"], ["Sojourner Prime", "2,491", "43"]] }],
+      tables: [{ title: "Summit Guards Purchase Options", headers: ["’Mech", "BV", "PV"], rows: [["Puma (Adder) T", "2,182", "24"], ["Fenris (Ice Ferret) T", "1,825", "49"], ["Linebacker T", "1,851", "37"], ["Sojourner Prime", "2,491", "43"]] }, UPDATE_TABLES.lyran],
       victory: ["Each player wins the contract by successfully completing at least one track. Both can win."],
-      purchaseOptions: ["The Gold Thieves may upgrade one ’Mech in Month 1 or Month 3 using the Shadowblack options (Hinterlands p. 55). The Summit Guards buy from the table."]
+      purchaseOptions: ["The Gold Thieves may upgrade one ’Mech in Month 1 or Month 3 using the Shadowblack options (Hinterlands p. 55). The Summit Guards buy from the table.", UPDATE_WITH_MECH]
     },
     [
       summit.step(1, "Track 1 · Objective Raid", "objective-raid", "gold-thieves", "summit-guards", { special: ["Free Guild Assistance: once during this track, after Initiative is rolled, the Gold Thieves may make the Summit Guards lose Initiative."] }),
@@ -665,9 +723,9 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
     {
       summary: [contract("Toland Raid", "112233321", "New Oberon Confederation", "Raid", "3 months", "Base Pay 50% (1) · Support 60% (4) · Transportation 50% (7) · Salvage 80% (11) · Independent Command (11)"), HORSE_FORCE_NOTE],
       progression: ["After each track roll 1D6 for the next. Add 1 if the last track was an Objective Raid, or a Pursuit the Horses completed. Subtract 1 if it was a Breakthrough the mercenaries completed."],
-      tables: [{ title: "New Oberon Confederation Purchase Table", headers: ["’Mech", "BV", "PV"], rows: [["Flea FLE-21", "823", "29"], ["Brigand LDT-X4", "1,038", "21"], ["Hermit Crab HMC-13", "731", "22"], ["Panther PNT-10K", "838", "19"], ["Merlin MLN-1A", "1,217", "31"], ["Archer ARC-2R", "1,477", "39"]] }],
+      tables: [{ title: "New Oberon Confederation Purchase Table", headers: ["’Mech", "BV", "PV"], rows: [["Flea FLE-21", "823", "29"], ["Brigand LDT-X4", "1,038", "21"], ["Hermit Crab HMC-13", "731", "22"], ["Panther PNT-10K", "838", "19"], ["Merlin MLN-1A", "1,217", "31"], ["Archer ARC-2R", "1,477", "39"]] }, UPDATE_TABLES.mercenary],
       victory: ["The mercenaries win if they loot eight components before the contract ends, and earn 100 SP for each one beyond eight. Otherwise Hell’s Horses win. Components from empty sites do not count."],
-      purchaseOptions: ["The player may buy one listed unit when accepting the contract and another when it ends."]
+      purchaseOptions: ["The player may buy one listed unit when accepting the contract and another when it ends.", UPDATE_EITHER]
     },
     [
       toland.step(1, "0–3 · Objective Raid (always the first track)", "objective-raid", "mercenaries", "hells-horses", {
@@ -678,7 +736,7 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
           "In a tunnel: no indirect fire by or against the unit, no jumping, and no gaining elevation with VTOL or WiGE movement."
         ]
       }),
-      toland.step(2, "4–5 · Pursuit", "pursuit", "hells-horses", "mercenaries", { provisional: [PURSUIT_KEEP] }),
+      toland.step(2, "4–5 · Pursuit", "pursuit", "hells-horses", "mercenaries", { provisional: [pursuitKeep(PURSUIT_STORY)] }),
       toland.step(3, "6–7 · Breakthrough", "breakthrough", "mercenaries", "hells-horses")
     ],
     { trackSelectorLabel: "Track Table result" });
@@ -711,7 +769,7 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
     tables: [{ title: "Quikkscell Complications (1D6 each Initiative Phase, all discounted vehicles)", headers: ["Roll", "Result", "Effect this turn"], rows: [
       ["1", "Untimely Blue Screen", "After each asset moves, the opponent may turn it one hex side. Turrets lock, so assets fire only along the line of hexes directly ahead."],
       ["2", "No complication", "None."],
-      ["3", "Experimental motive systems", "Roll 1D6 for each asset’s maximum MP. On a 6, every asset must try to move 6 MP straight ahead and is destroyed if it enters impassable terrain."],
+      ["3", "Experimental motive systems", "Roll 1D6 once. That is the maximum MP for every asset this turn. On a 6, every asset must try to move 6 MP straight ahead with no facing change, and is destroyed if it enters impassable terrain."],
       ["4", "Glitchy Enhanced Targeting", "Roll 2D6 and use the lower die as the units’ Skill in the Combat Phase."],
       ["5", "Weapon Stoppage", "Each asset with multiple damage groups rolls one fewer."],
       ["6", "Hey Guys, I Found a Button", "Each asset gains 2 MP."]
@@ -780,14 +838,14 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         contract("Raid on Mining Equipment Storage Site", "7176473M", "New Oberon Confederation", "Raid", "6 months", "Base Pay 70% (4) · Straight Support 100% (6) · Transportation 0% (5) · Salvage 100% (13) · Independent Command (11)")
       ],
       progression: ["Each month roll 1D6 for the track. Subtract 1 if Oberon completed the last track, or add 1 if Vesper Marches did."],
-      tables: [{ title: "Wotan Scrapper Random Allocation (1D6)", headers: ["Roll", "’Mech", "BV", "PV"], rows: [["1", "Ymir BWP-2B", "1,289", "36"], ["2", "Centurion CN9-D", "1,130", "28"], ["3", "Gladiator GLD-1R", "1,027", "27"], ["4", "Conjurer", "1,813", "35"], ["5", "Black Lanner Prime", "2,268", "47"], ["6", "Black Hawk (Nova) I", "2,224", "42"]] }],
-      victory: ["A player who successfully completes two tracks in a row wins. The source names no winner if that never happens."],
-      purchaseOptions: ["Each month a player may pay the scrappers 1,200 SP for one ’Mech. Roll on the table; the result cannot be refused."]
+      tables: [{ title: "Wotan Scrapper Random Allocation (1D6)", headers: ["Roll", "’Mech", "BV", "PV"], rows: [["1", "Ymir BWP-2B", "1,289", "36"], ["2", "Centurion CN9-D", "1,130", "28"], ["3", "Gladiator GLD-1R", "1,027", "27"], ["4", "Conjurer", "1,813", "35"], ["5", "Black Lanner Prime", "2,268", "47"], ["6", "Black Hawk (Nova) I", "2,224", "42"]] }, UPDATE_TABLES.mercenary],
+      victory: ["A player who successfully completes two tracks in a row wins. If that takes only two months, there is no third-month track. The source names no winner if that never happens."],
+      purchaseOptions: ["Each month a player may pay the scrappers 1,200 SP for one ’Mech. Roll on the table; the result cannot be refused.", UPDATE_EITHER]
     },
     [
       wotanStep(1, "0–1 · Objective Raid", "objective-raid", "oberon", "vesper-marches"),
       wotanStep(2, "2–3 · Breakthrough", "breakthrough", "oberon", "vesper-marches"),
-      wotanStep(3, "4–5 · Pursuit", "pursuit", "vesper-marches", "oberon", { provisional: [PURSUIT_KEEP] }),
+      wotanStep(3, "4–5 · Pursuit", "pursuit", "vesper-marches", "oberon", { provisional: [pursuitKeep(PURSUIT_STORY)] }),
       wotanStep(4, "6–7 · Retreat", "retreat", "vesper-marches", "oberon")
     ],
     { trackSelectorLabel: "Track Table result" });
@@ -825,10 +883,9 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
       ],
       tables: [
         { title: "Attacked system (1D6)", headers: ["Roll", "System", "Loot", "Local militia"], rows: [["1", "Graus (Urban)", "Holovids", "Clan Jade Falcon"], ["2", "Graceland (Mountains)", "Pay train", "Lyran Commonwealth"], ["3", "Dell (Urban)", "Bank vault", "Clan Hell’s Horses"], ["4", "Denizli (Desert)", "Gemstones", "Clan Jade Falcon"], ["5", "Apollo (Urban)", "Machinery", "Clan Hell’s Horses"], ["6", "Yeguas (Savannah)", "Horses", "Lyran Commonwealth"]] },
-        { title: "Piracy Payment (1D6; +1 for Dell or Graceland)", headers: ["Roll", "SP per component"], rows: [["1", "250"], ["2", "300"], ["3", "400"], ["4", "500"], ["5", "550"], ["6", "600"], ["7", "650"]] }
-      ],
+        { title: "Piracy Payment (1D6; +1 for Dell or Graceland)", headers: ["Roll", "SP per component"], rows: [["1", "250"], ["2", "300"], ["3", "400"], ["4", "500"], ["5", "550"], ["6", "600"], ["7", "650"]] }, UPDATE_TABLES.seaFox],
       victory: ["Whoever successfully completes the track wins the contract."],
-      purchaseOptions: ["Each month roll 2D6: 7+ one ’Mech is for sale, 11+ two. Roll on the Sea Fox table (Hinterlands p. 70)."]
+      purchaseOptions: ["Each month roll 2D6: 7+ one ’Mech is for sale, 11+ two. Roll on the Sea Fox table (Hinterlands p. 70).", UPDATE_MONTHLY]
     },
     [
       piracyStep(1, "Graus", "holovids", "Clan Jade Falcon", "urban"),
