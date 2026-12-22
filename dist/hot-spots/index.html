@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10151f">
   <title>Mission Foundry — Hot Spots</title>
-  <script src="../shared/appearance.js"></script><link rel="stylesheet" href="styles.css?v=game-worlds-implementation-dark-20261222"><link rel="stylesheet" href="../shared/foundation.css">
+  <script src="../shared/appearance.js"></script><link rel="stylesheet" href="styles.css?v=game-worlds-implementation-dark-20261222-steps"><link rel="stylesheet" href="../shared/foundation.css">
 </head>
 <body>
   <header class="topbar foundry-header" data-foundry-header>
@@ -37,129 +37,143 @@
   </div>
 </header>
 
-  <main class="shell">
-    <section class="hero">
-      <div class="eyebrow">HOT SPOTS MISSION BROWSER</div>
-      <h1>Keep the track<br><em>in view.</em></h1>
-      <p>Choose the Hot Spot location, track sequence, and military side. The standard mission track and Attacker/Defender roles resolve from the source briefing while the rules panel stays beside the objective table.</p>
-    </section>
+  <main class="shell hotspot-workflow">
+    <h1 class="sr-only">Hot Spots</h1>
+    <nav class="steps" aria-label="Hot Spots workflow">
+      <button type="button" class="step" data-view="choose" aria-controls="view-choose" aria-current="step">Choose</button>
+      <button type="button" class="step" data-view="setup" aria-controls="view-setup">Set up</button>
+      <button type="button" class="step" data-view="play" aria-controls="view-play">Play</button>
+    </nav>
+    <p id="hotspot-setup-summary" class="setup-summary" hidden></p>
 
-    <details class="hotspot-panel panel hotspot-setup-disclosure" id="hotspot-setup" aria-label="Hot Spot mission setup" open>
-      <summary><div><span class="panel-kicker">HOT SPOT SETUP</span><h2>Choose the location and track</h2><span id="hotspot-setup-summary" class="setup-summary"></span></div><span class="setup-disclosure-label" aria-hidden="true"></span></summary>
-      <div class="hotspot-setup-body">
-      <div class="hotspot-grid">
-        <div class="control-group">
-          <label for="hot-spot-select">Hot Spot location</label>
-          <select id="hot-spot-select"></select>
+    <div id="hotspot-setup">
+      <section id="view-choose" class="hotspot-view panel hotspot-panel" aria-labelledby="choose-heading">
+        <h2 id="choose-heading" tabindex="-1">Choose a contract</h2>
+        <div class="hotspot-grid">
+          <div class="control-group">
+            <label for="hot-spot-select">Hot Spot location</label>
+            <select id="hot-spot-select"></select>
+          </div>
+          <div class="control-group">
+            <label id="hot-spot-track-label" for="hot-spot-track-select">Track sequence</label>
+            <select id="hot-spot-track-select"></select>
+          </div>
+          <div class="control-group">
+            <label for="hot-spot-side-select">Military side</label>
+            <select id="hot-spot-side-select"></select>
+          </div>
         </div>
-        <div class="control-group">
-          <label id="hot-spot-track-label" for="hot-spot-track-select">Track sequence</label>
-          <select id="hot-spot-track-select"></select>
+        <div id="hotspot-summary" class="hotspot-summary" aria-live="polite"></div>
+        <div class="view-actions">
+          <button type="button" id="clear-saved-button" class="button danger">Clear all saved games</button>
+          <button type="button" class="button primary" data-view="setup">Set up this track <span aria-hidden="true">→</span></button>
         </div>
-        <div class="control-group">
-          <label for="hot-spot-side-select">Military side</label>
-          <select id="hot-spot-side-select"></select>
-        </div>
-      </div>
-      <div id="winner-controls" class="winner-controls"></div>
-      <div id="hotspot-campaign-state"></div>
-      <div id="hotspot-summary" class="hotspot-summary" aria-live="polite"></div>
-      <div id="scale-choice" class="scale-choice" aria-label="Force Scale selection">
-        <span class="label">Force Scale</span>
-        <div class="scale-buttons" id="scale-select" role="group" aria-label="Force Scale">
-          <button type="button" class="scale-button active" data-scale="1" aria-pressed="true">1</button>
-          <button type="button" class="scale-button" data-scale="2" aria-pressed="false">2</button>
-          <button type="button" class="scale-button" data-scale="3" aria-pressed="false">3</button>
-        </div>
-        <p id="scale-restriction-note" class="scale-restriction-note" hidden></p>
-      </div>
-      <div id="battlefield-configuration"></div>
-      <div id="complication-configuration"></div>
-      <label class="option-toggle" for="taking-one-for-team">
-        <input type="checkbox" id="taking-one-for-team">
-        <span class="option-checkmark"></span>
-        <span><strong>Taking one for the team</strong><small>Show a generated opposing force using the selected military side and Force Scale.</small></span>
-      </label>
-      <div id="opfor-display"></div>
-      </div>
-    </details>
-
-    <section class="controls panel" aria-label="Mission display controls">
-      <div class="control-group track-display">
-        <h2 id="derived-track-title" class="derived-track-title">Objective Raid</h2>
-      </div>
-      <div class="control-group control-status">
-        <div class="mode-switch" role="group" aria-label="Score display">
-          <button type="button" class="mode-button" data-mode="attacker">Attacker only</button>
-          <button type="button" class="mode-button" data-mode="defender">Defender only</button>
-          <button type="button" class="mode-button active" data-mode="both">Both sides</button>
-        </div>
-      </div>
-      <button type="button" id="reset-button" class="button danger">Reset Objectives</button>
-    </section>
-
-    <div class="app-grid">
-      <section class="reference-column" aria-label="Mission reference">
-        <div id="mission-reference"></div>
       </section>
 
-      <section class="tracker-column" aria-label="Objective tracker">
-        <div class="panel tracker-panel">
-          <div class="section-heading compact">
-            <div>
-              <div class="eyebrow">LIVE OBJECTIVE TRACKER</div>
-            </div>
-            <span class="rule-chip" id="tracker-source">Draconis Reach p. 171</span>
+      <section id="view-setup" class="hotspot-view panel hotspot-panel" aria-labelledby="setup-heading" hidden>
+        <h2 id="setup-heading" tabindex="-1">Set up the track</h2>
+        <div id="winner-controls" class="winner-controls"></div>
+        <div id="hotspot-campaign-state"></div>
+        <div id="scale-choice" class="scale-choice" aria-label="Force Scale selection">
+          <span class="label">Force Scale</span>
+          <div class="scale-buttons" id="scale-select" role="group" aria-label="Force Scale">
+            <button type="button" class="scale-button active" data-scale="1" aria-pressed="true">1</button>
+            <button type="button" class="scale-button" data-scale="2" aria-pressed="false">2</button>
+            <button type="button" class="scale-button" data-scale="3" aria-pressed="false">3</button>
           </div>
-          <p class="tracker-help">Use the side controls to mark one-time objectives or adjust repeatable objectives. A dash means that objective does not apply to that side. Progress is preserved when switching views or missions.</p>
-          <div class="table-wrap">
-            <table class="objective-table">
-              <thead>
-                <tr><th scope="col">Objective</th><th scope="col" id="attacker-heading" class="attacker-col">Attacker</th><th scope="col" id="defender-heading" class="defender-col">Defender</th></tr>
-              </thead>
-              <tbody id="objective-body"></tbody>
-            </table>
-          </div>
-          <div class="score-card" aria-live="polite">
-            <div class="score-summary">
-              <div><span id="attacker-side-label" class="side-label attacker-text">ATTACKER VP</span><strong id="attacker-score">0</strong></div>
-              <div class="difference" id="score-difference">Tie</div>
-              <div class="score-right"><span id="defender-side-label" class="side-label defender-text">DEFENDER VP</span><strong id="defender-score">0</strong></div>
-            </div>
-            <div class="score-bars" aria-hidden="true">
-              <div class="bar-track"><div id="attacker-bar" class="bar attacker-bar"></div></div>
-              <div class="bar-track"><div id="defender-bar" class="bar defender-bar"></div></div>
-            </div>
-          </div>
-          <div class="score-note">Victory Points update immediately as objectives change.</div>
+          <p id="scale-restriction-note" class="scale-restriction-note" hidden></p>
         </div>
-
-        <div class="panel source-panel">
-          <div class="panel-heading">
-            <div><span class="panel-kicker">PLAY NOTES</span><h3>Record decisions outside the VP table</h3></div>
-          </div>
-          <p>The tracker records objective progress and VP only. Use the reference cards for setup, deployment, track end, salvage, and special rules such as scanning, buildings, components, or emplacement counts.</p>
-          <div class="source-flag"><strong>Source boundary</strong><span>General contract administration, employers, and travel are intentionally excluded. Source-specific cross-track records are included only where a tactical force or contract-victory rule requires them.</span></div>
+        <div id="battlefield-configuration"></div>
+        <div id="complication-configuration"></div>
+        <label class="option-toggle" for="taking-one-for-team">
+          <input type="checkbox" id="taking-one-for-team">
+          <span class="option-checkmark"></span>
+          <span><strong>Taking one for the team</strong><small>Show a generated opposing force using the selected military side and Force Scale.</small></span>
+        </label>
+        <div id="opfor-display"></div>
+        <p id="complication-pending-note" class="complication-pending-note" role="status" hidden>Your Command Complications choice is not applied yet. Select Apply Complications to show it during play.</p>
+        <div class="view-actions">
+          <button type="button" class="button" data-view="choose"><span aria-hidden="true">←</span> Change contract</button>
+          <button type="button" class="button primary" data-view="play">Start playing <span aria-hidden="true">→</span></button>
         </div>
       </section>
     </div>
 
-    <section class="errata-panel panel" id="rules-sources">
-      <div class="panel-heading">
-        <div><span class="panel-kicker">RULES SOURCES</span><h3>Sourcebook and incorporated errata</h3></div>
+    <section id="view-play" class="hotspot-view" data-panel="objectives" aria-labelledby="derived-track-title" hidden>
+      <div class="score-bar" aria-live="polite">
+        <div class="score-summary">
+          <div class="score-side"><span id="attacker-side-label" class="side-label">ATTACKER VP</span><strong id="attacker-score">0</strong></div>
+          <div class="difference" id="score-difference">Tie</div>
+          <div class="score-side score-right"><span id="defender-side-label" class="side-label">DEFENDER VP</span><strong id="defender-score">0</strong></div>
+        </div>
+        <div class="score-bars" aria-hidden="true">
+          <div class="bar-track"><div id="attacker-bar" class="bar attacker-bar"></div></div>
+          <div class="bar-track"><div id="defender-bar" class="bar defender-bar"></div></div>
+        </div>
       </div>
+
+      <div class="play-heading">
+        <h2 id="derived-track-title" class="derived-track-title">Objective Raid</h2>
+        <p id="save-status" class="save-status" role="status"></p>
+      </div>
+
+      <div class="play-tabs" role="group" aria-label="Play section">
+        <button type="button" data-play-panel="objectives" aria-pressed="true">Objectives</button>
+        <button type="button" data-play-panel="brief" aria-pressed="false">Brief</button>
+        <button type="button" data-play-panel="rules" aria-pressed="false">Rules</button>
+      </div>
+
+      <div class="app-grid">
+        <section class="tracker-column play-panel" data-panel-name="objectives" aria-label="Objective tracker">
+          <div class="panel tracker-panel">
+            <div class="tracker-toolbar">
+              <div class="mode-switch" role="group" aria-label="Score display">
+                <button type="button" class="mode-button" data-mode="attacker">Attacker only</button>
+                <button type="button" class="mode-button" data-mode="defender">Defender only</button>
+                <button type="button" class="mode-button active" data-mode="both">Both sides</button>
+              </div>
+              <button type="button" id="reset-button" class="button danger">Reset Objectives</button>
+            </div>
+            <div class="table-wrap">
+              <table class="objective-table">
+                <thead>
+                  <tr><th scope="col">Objective</th><th scope="col" id="attacker-heading" class="attacker-col">Attacker</th><th scope="col" id="defender-heading" class="defender-col">Defender</th></tr>
+                </thead>
+                <tbody id="objective-body"></tbody>
+              </table>
+            </div>
+            <p class="tracker-help">A dash means that objective does not apply to that side. Source: <span id="tracker-source">Draconis Reach p. 171</span></p>
+          </div>
+        </section>
+
+        <section class="reference-column play-panel" data-panel-name="brief" aria-label="Mission reference">
+          <div id="mission-reference"></div>
+        </section>
+      </div>
+
+      <section class="rules-column play-panel" data-panel-name="rules" aria-label="Shared rules and sources">
+        <article class="panel general-card"><div class="panel-heading"><div><span class="panel-kicker">SHARED RULES</span><h3>Campaign and track reference</h3></div></div><div id="shared-rules"></div></article>
+        <details class="panel source-panel">
+          <summary>What the tracker records</summary>
+          <p>The tracker records objective progress and VP only. Use the reference cards for setup, deployment, track end, salvage, and special rules such as scanning, buildings, components, or emplacement counts.</p>
+          <div class="source-flag"><strong>Source boundary</strong><span>General contract administration, employers, and travel are intentionally excluded. Source-specific cross-track records are included only where a tactical force or contract-victory rule requires them.</span></div>
+        </details>
+        <details class="errata-panel panel" id="rules-sources">
+          <summary><span class="panel-kicker">RULES SOURCES</span><span>Sourcebook and incorporated errata</span></summary>
       <ul class="rule-list source-list"><li><strong>Sourcebook:</strong> Hot Spots: Draconis Reach, First Printing.</li><li><strong>Hinterlands contracts:</strong> Hot Spots: Hinterlands, Second Printing, with official errata v2.41. Tracks and shared campaign rules use Draconis Reach, which supersedes the Hinterlands track pages. Where a contract has its own rule, the contract rule applies.</li><li><strong>Official master errata reviewed:</strong> revision edited by MetalEd on 27 November 2026 at 16:33:26. The official source was verified on 27 November 2026. No formal version number has been published.</li><li><strong>Mission Foundry reconciliation:</strong> review of the current master does not mean every correction is implemented. The Xhosa VII p. 122 exit-edge and victory correction is implemented. The Month 3 track after a drawn Track 2 is still not established by the source.</li><li><strong>Forum follow-ups:</strong> post #36 contains an unincorporated Dahar IV contract-identifier report and a master-incorporated Xhosa VII correction that is implemented here. Post #37 is administrative. Post #38 is an individual, unincorporated table-heading correction for tables the browser does not render. Post #39’s Track Force and Changing Scale corrections are in the master and implemented. Posts #40–#41 report Discord clarifications and are not published master errata; the Game Worlds Republic team-reroll clarification and the Mallory LINGO correction are implemented.</li><li><strong>Objective Raid capacity:</strong> printed p. 171 gives weight-class/Alpha Strike Size capacity and separate dedicated cargo-space formulas. Pending clarification, Mission Foundry provisionally uses the greater capacity and does not add them. The originating Chat inspected AS:CE v7.01 pp. 84 and 163–164 and BMM p. 21; those general cargo and lifting rules do not conclusively resolve this track-specific interaction. AS:CE v7.02 reconciliation remains pending.</li><li><strong>Le Blanc Temporary Hires:</strong> printed pp. 29 and 89 and the current Track Force errata establish the general eligibility thresholds, Le Blanc’s initial two-thirds availability trigger, and the corrected minimum-force treatment. It remains provisionally unresolved whether Le Blanc’s subsequent-track hiring permission overrides the general p. 29 eligibility thresholds.</li><li><strong>Le Blanc clarification:</strong> NCKestrel confirmed on Discord on 25 November 2026 that Command Complications apply to both Month 3 tracks. The clarification was accepted in the originating Chat and is not published master errata.</li><li><strong>Alta Vista clarification:</strong> the existing mutual-withdrawal continuation follows a previously accepted forum clarification. Its exact author, calendar date, and direct URL are unavailable in the current evidence; it is not published master errata.</li><li><strong>Mallory supporting source:</strong> Draconis Reach pp. 132–142 and the official 2026 Loneliness Island Poster Map. Both local PDFs were directly inspected on 27 November 2026. Alpha Strike: Commander’s Edition v7.01 tabletop, force-building, and scenario pages were inspected in the originating Chat; the linked v7.02 errata returned a publisher server error during that Local Work task. The 15-BSP, PV +25-percent, and 48 × 72-inch battlefield decisions remain provisional in Mallory’s Contract Reference. The Irrigation/LINGO correction is a forum report of a MetalEd Discord clarification from 27 November 2026 at a displayed 8:38 PM; it is not published master errata and its time zone is unknown. MetalEd confirmed on Discord on 28 November 2026 at a displayed 12:23 AM that Mallory’s prescribed force breakdown supersedes ordinary Track Force construction and does not itself require breaking contract. That accepted author clarification is not published master errata, its time zone is unknown, and the original screenshot was inspected in the originating Chat but is unavailable to this Local Work task. Initial command-strength eligibility remains a separate provisional question.</li><li><strong>Game Worlds supporting sources:</strong> Draconis Reach pp. 128–131, 155, 182–201; official 2021 <a href="https://battletech.com/wp-content/uploads/2025/07/BattleTech-MapPack-Alien-Worlds-RULES.pdf" target="_blank" rel="noreferrer">MapPack: Alien Worlds rules booklet</a>, Fungal Crevasse; Alpha Strike: Commander’s Edition Seventh Printing v7.01 pp. 50, 58, 62 with <a href="https://battletech.com/wp-content/uploads/2025/08/Alpha-Strike-Commanders-Edition-2025-08-10-v7.02.pdf" target="_blank" rel="noreferrer">official v7.02 errata</a>; Tactical Operations: Advanced Rules Corrected Sixth Printing pp. 52, 54, 56 with v7.0 errata. NCKestrel’s accepted Discord clarification from 27 November 2026 at a displayed 8:13 PM requires Republic team results to be rerolled; <a href="https://www.battletech.com/forums/index.php?msg=2147404" target="_blank" rel="noreferrer">forum post #40</a> reports that clarification, but it is not published master errata and its time zone is unknown. The AS:CE and TO:AR rulebook pages were directly inspected in the originating Chat; the two linked official publisher PDFs and the local Draconis Reach source were inspected during this task.</li></ul>
       <p><strong>Scenario victory and special rules:</strong> printed pp. 76–77, 80–81, 104–106, 110–112, general successful completion on p. 29, and Objective Raid on p. 171 were directly inspected on 28 November 2026. Achernar’s independent victory conditions and actual-Strike requirement, Alta Vista’s cargo, Withdrawal Order, and played-Meeting-Engagement rules, Pascagoula’s special tactical-victory precedence, and Protection’s same-player patrol-boat conversion and Mobile HQ override are presented as printed rules rather than errata. Alta Vista simultaneous contract victory, Pascagoula’s surviving-Ryu and successful-completion interactions, and Protection’s Alpha Strike water conversion remain provisional.</p>
       <p><strong>Lucerne and Tigress source reconciliation:</strong> Lucerne pp. 90–93, Tigress pp. 116–119, general successful completion p. 29, Command Complications p. 30, Meeting Engagement pp. 170–171, and Recon p. 174 were directly inspected on 28 November 2026. Lucerne’s monthly quantity-and-selection procedure, 1D6 Grasslands mapsheet procedure, Saki identity, and Venom SDR-9KB values incorporate the official master errata; its six-month duration, six-track active-operations limit, and remaining Base Pay are printed rules. Lucerne’s theoretical minimum-intensity shortfall and additive swarms remain provisional. Tigress’s Legion Trainers-only training-VP carryover and arrival transition are printed rules, while the Kang/Galindo issue remains a reported discrepancy and Recon-relative numbering, the original trainee home edge, complication modifiers and overflow, premature no-units termination, the Recon clock, and training-objective qualification remain provisional.</p>
       <p>The revision date identifies the authoritative master that was reviewed; the verification date records the source check. Incorporated rules, outstanding corrections, individual reports, Discord clarifications, and amber provisional interpretations retain separate status.</p>
       <p><a href="https://www.battletech.com/forums/index.php/topic,90893.0.html" target="_blank" rel="noreferrer">Open the official Draconis Reach master errata thread</a>.</p>
       <p class="provisional-rule" role="note"><span class="sr-only">Provisional interpretation: </span>Amber text indicates a provisional rules interpretation pending official clarification.</p>
+        </details>
+      </section>
     </section>
   </main>
 
   <footer class="footer"><span>MISSION FOUNDRY</span><span>Hot Spots: Draconis Reach + Hinterlands · Local rules reference</span><span>LOCAL v0.1</span></footer>
   <noscript>This browser requires JavaScript for mission selection and objective scoring.</noscript>
-  <script type="module" src="app.mjs?v=fi-003-d2-r1-xhosa-errata-hinterlands"></script>
+  <script type="module" src="app.mjs?v=fi-003-d2-r1-xhosa-errata-hinterlands-steps"></script>
 </body>
 </html>
 

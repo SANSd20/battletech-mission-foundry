@@ -1,6 +1,7 @@
 import { ACT_OF_PIRACY_SYSTEMS, adjustDaharEarnedVp, ALTA_VISTA_CONFIRMED_RULES, ALTA_VISTA_MUTUAL_WITHDRAWAL_CLARIFICATION, ALTA_VISTA_PROVISIONAL_RULES, calculateAchernarVictory, calculateReconDenyVp, DAHAR_COMMAND_COMPLICATIONS, DAHAR_INDUSTRIALMECH_TABLE, DAHAR_PROVISIONAL_RULES, evaluateAltaVistaCampaign, evaluateGameWorldDuelVictory, evaluateProtectionPursuit, evaluateXhosaTruckOutcome, FACTION_COLORS, GAME_WORLDS_DOBLESS_RATS, GENERAL_RULES, groupComplicationEffectEntries, HOT_SPOTS, LE_BLANC_COMMAND_COMPLICATIONS, LE_BLANC_PARTISAN_PACKAGES, LE_BLANC_PROVISIONAL_RULES, LUCERNE_COMMAND_COMPLICATIONS, LUCERNE_PROVISIONAL_RULES, MALLORY_PROVISIONAL_RULES, MISSION_OPFOR_OVERRIDES, NAMED_PILOT_HANDICAP_RULE, NEW_IVAARSEN_CHARACTERS, NEW_IVAARSEN_RYUKEN_SUPPORT, normalizeAchernarCampaignState, normalizeAltaVistaCampaignState, OPPOSING_FORCE_TABLES, PASCAGOULA_PROVISIONAL_RULES, PASCAGOULA_SPECIAL_VICTORY_RULE, PLAYER_VISIBLE_HOT_SPOT_IDS, PROTECTION_CONFIRMED_MOBILE_HQ_RULE, protectionPartisanSupport, RECON_DENY_ATTACKER_OBJECTIVE_IDS, resolveActOfPiracyScenario, resolveDaharComplications, resolveLeBlancComplications, resolveLucerneComplications, SOURCES, SPECIAL_TRACKS, TRACKS } from "./data.mjs?v=hinterlands-1";
 
 import { ROLL_TWICE_PRESENTATION } from "./data.mjs?v=hinterlands-1";
+import { parseSavedGame, SAVE_KEY, serializeGame, VIEWS } from "./saved-game.mjs?v=1";
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -1826,6 +1827,7 @@ function renderSetupConfiguration(referenceTrack) {
   if (!referenceTrack) {
     battlefieldContainer.innerHTML = "";
     complicationContainer.innerHTML = "";
+    $("#complication-pending-note").hidden = true;
     return;
   }
   const { items, tables } = battlefieldConfigurationParts(referenceTrack);
@@ -1845,6 +1847,19 @@ function renderSetupConfiguration(referenceTrack) {
   const selected = sideById(state.selectedSide[currentHotSpot().id]);
   const resolved = resolvedHotSpotStep();
   if (setupSummary) setupSummary.textContent = hotSpotSetupSummaryParts(referenceTrack).join(" · ");
+  renderComplicationPendingNote(referenceTrack.commandComplications);
+}
+
+function renderComplicationPendingNote(table) {
+  const profile = currentComplicationProfile(table);
+  const selection = profile ? complicationSelectionState(profile.table) : null;
+  const pending = Boolean(selection) && profile.participants.some(side => {
+    const draft = selection.draft[side.id] || [];
+    const applied = selection.appliedOnce ? selection.applied[side.id] || [] : draft.filter(key =>
+      profile.table.rows.some((row, index) => complicationRowKey(row, index) === key && isNoComplicationRow(row)));
+    return draft.length !== applied.length || draft.some(key => !applied.includes(key));
+  });
+  $("#complication-pending-note").hidden = !pending;
 }
 
 function renderTemporaryHires(hires, note = "Use these cards after the players resolve hiring under Draconis Reach pp. 29 and 89. Availability, force limits, Support Point costs, repairs, and replacement follow those rules.") {
@@ -2062,8 +2077,8 @@ function renderReference() {
       $("#mission-reference").innerHTML = '<article class="panel mission-card"><div class="mission-card-head"><div class="eyebrow">NON-PLAYABLE STRATEGIC HEX</div><h2>' + esc(variant.displayName) + '</h2><p>' + esc(variant.summary) + '</p></div><div class="reference-section hot-spot-reference"><div class="panel-kicker">LOCATION & RESTRICTION</div><div class="brief-grid"><div><span>Location</span><strong>' + esc(hotSpot.name) + '</strong><small>' + esc(hotSpot.region + " · " + hotSpot.terrain) + '</small></div><div><span>Strategic hex type</span><strong>' + esc(step?.label || variant.displayName) + '</strong><small>No tactical track is generated</small></div></div></div><div class="reference-section"><div class="panel-kicker">SOURCE RESTRICTION</div><ul class="rule-list">' + restrictions + '</ul></div><div class="reference-section"><div class="panel-kicker">REFERENCE NOTES</div><ul class="rule-list">' + notes + '</ul></div><div class="reference-citation">Sources: ' + esc(sourceReferenceText) + '</div></article>';
       return;
     }
-    const pendingText = resolved?.pendingInstruction ? resolved.pendingInstruction : resolved?.unresolved ? "Choose the previous track winner to resolve this mission." : "The selected source result does not produce a standard tactical track.";
-    $("#mission-reference").innerHTML = '<article class="panel mission-card"><div class="mission-card-head"><div class="eyebrow">HOT SPOT LOCATION · ' + esc(hotSpot.name) + '</div><h2>Mission Brief</h2><p>' + esc(pendingText) + '</p></div><div class="reference-section"><div class="panel-kicker">LOCATION & SEQUENCE</div><ul class="rule-list"><li>' + esc(hotSpot.name + " · " + hotSpot.region + " · " + hotSpot.terrain) + '</li><li>' + esc(step?.label || "Track") + " · " + esc(hotSpot.source) + '</li></ul></div><div class="reference-section"><div class="panel-kicker">SOURCE NOTE</div><p class="reference-copy">' + esc(hotSpot.note || "Resolve the Hot Spot setup controls above before opening the standard mission reference.") + '</p></div></article>';
+    const pendingText = resolved?.pendingInstruction ? resolved.pendingInstruction : resolved?.unresolved ? "Choose the previous track winner in Set up to resolve this mission." : "The selected source result does not produce a standard tactical track.";
+    $("#mission-reference").innerHTML = '<article class="panel mission-card"><div class="mission-card-head"><div class="eyebrow">HOT SPOT LOCATION · ' + esc(hotSpot.name) + '</div><h2>Mission Brief</h2><p>' + esc(pendingText) + '</p></div><div class="reference-section"><div class="panel-kicker">LOCATION & SEQUENCE</div><ul class="rule-list"><li>' + esc(hotSpot.name + " · " + hotSpot.region + " · " + hotSpot.terrain) + '</li><li>' + esc(step?.label || "Track") + " · " + esc(hotSpot.source) + '</li></ul></div><div class="reference-section"><div class="panel-kicker">SOURCE NOTE</div><p class="reference-copy">' + esc(hotSpot.note || "Finish the choices in Set up before opening the standard mission reference.") + '</p></div></article>';
     return;
   }
   const referenceTrack = resolved?.variant ? { ...track, ...resolved.variant } : track;
@@ -2111,10 +2126,33 @@ function renderReference() {
       tacticalSupport +
       temporaryHires +
       '<div class="reference-citation">Sources: ' + esc(sourceReferenceText) + '</div>' +
-    "</article>" +
-    '<article class="panel general-card"><div class="panel-heading"><div><span class="panel-kicker">SHARED RULES</span><h3>Campaign and track reference</h3></div></div>' +
-      GENERAL_RULES.map(renderSharedRule).join("") +
     "</article>";
+  foldReferenceSections();
+}
+
+// Long reference sections fold to their heading during play. Sections that hold
+// controls, active effects, or provisional readings always stay visible.
+const openReferenceSections = new Set();
+
+function foldReferenceSections() {
+  for (const section of $$("#mission-reference .mission-card > div.reference-section")) {
+    const heading = section.firstElementChild;
+    if (!heading?.classList.contains("panel-kicker")) continue;
+    if (section.matches(".hot-spot-reference, .active-complications, .current-track-inputs") || section.querySelector("input, select, button, .provisional-rule")) continue;
+    const title = heading.textContent;
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    details.className = section.className + " folded-section";
+    details.open = openReferenceSections.has(title);
+    summary.append(...heading.childNodes);
+    heading.remove();
+    details.append(summary, ...section.childNodes);
+    details.addEventListener("toggle", () => {
+      if (details.open) openReferenceSections.add(title);
+      else openReferenceSections.delete(title);
+    });
+    section.replaceWith(details);
+  }
 }
 
 function objectiveControl(objective, side, display = objective) {
@@ -2165,8 +2203,8 @@ function renderTracker() {
   $("#defender-heading").style.setProperty("--side-color", defenderSide?.color || FACTION_COLORS.Local);
   $("#attacker-side-label").textContent = (attackerSide?.name || "Attacker") + " VP";
   $("#defender-side-label").textContent = (defenderSide?.name || "Defender") + " VP";
-  $("#attacker-side-label").style.color = attackerSide?.color || FACTION_COLORS.Local;
-  $("#defender-side-label").style.color = defenderSide?.color || FACTION_COLORS.Local;
+  $("#attacker-side-label").parentElement.style.setProperty("--side-color", attackerSide?.color || FACTION_COLORS.Local);
+  $("#defender-side-label").parentElement.style.setProperty("--side-color", defenderSide?.color || FACTION_COLORS.Local);
   $("#attacker-bar").style.background = attackerSide?.color || FACTION_COLORS.Local;
   $("#defender-bar").style.background = defenderSide?.color || FACTION_COLORS.Local;
   document.body.dataset.mode = state.mode;
@@ -2194,7 +2232,7 @@ function renderTracker() {
       '<td class="attacker-col">' + objectiveControl(objective, "attacker", display) + "</td>" +
       '<td class="defender-col">' + objectiveControl(objective, "defender", display) + "</td></tr>";
   }).join("")) :
-    '<tr><th scope="row" colspan="3" class="pending-track">' + esc(resolved?.variant?.nonPlayable ? "This strategic hex cannot be entered and has no tactical objectives." : "Resolve the Hot Spot controls above to load the standard mission objectives.") + '</th></tr>';
+    '<tr><th scope="row" colspan="3" class="pending-track">' + esc(resolved?.variant?.nonPlayable ? "This strategic hex cannot be entered and has no tactical objectives." : "Finish the choices in Set up to load the mission objectives.") + '</th></tr>';
   renderScore();
 }
 
@@ -2722,6 +2760,77 @@ $("#objective-body").addEventListener("change", event => {
   if (["dahar-iv", "le-blanc", "lucerne"].includes(currentHotSpot().id)) renderCampaignState();
 });
 
-renderAll();
+const defaultState = structuredClone(state);
+const ui = { view: "choose", panel: "objectives" };
 
+function saveGame() {
+  let message = "Saved on this device";
+  try {
+    window.localStorage.setItem(SAVE_KEY, serializeGame(state, ui));
+  } catch {
+    message = "Not saved: this browser is blocking storage";
+  }
+  if ($("#save-status").textContent !== message) $("#save-status").textContent = message;
+}
 
+function renderView() {
+  for (const view of VIEWS) $("#view-" + view).hidden = view !== ui.view;
+  $$(".step").forEach(step => {
+    if (step.dataset.view === ui.view) step.setAttribute("aria-current", "step");
+    else step.removeAttribute("aria-current");
+  });
+  $("#hotspot-setup-summary").hidden = ui.view === "choose";
+  $("#view-play").dataset.panel = ui.panel;
+  $$("[data-play-panel]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.playPanel === ui.panel)));
+}
+
+$$("button[data-view]").forEach(button => button.addEventListener("click", () => {
+  ui.view = button.dataset.view;
+  renderView();
+  const heading = $({ choose: "#choose-heading", setup: "#setup-heading", play: "#derived-track-title" }[ui.view]);
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}));
+
+$$("[data-play-panel]").forEach(button => button.addEventListener("click", () => {
+  ui.panel = button.dataset.playPanel;
+  renderView();
+  const play = $("#view-play");
+  if (play.getBoundingClientRect().top < 0) play.scrollIntoView();
+}));
+
+$("#clear-saved-button").addEventListener("click", () => {
+  if (!window.confirm("Clear every saved Hot Spots game on this device? Scores, setup choices, and track results for all contracts will be removed.")) return;
+  Object.assign(state, structuredClone(defaultState));
+  renderAll();
+});
+
+// These listeners sit on the document so they run after the control's own handler.
+document.addEventListener("change", saveGame);
+document.addEventListener("click", event => {
+  if (event.target.closest("main button")) saveGame();
+});
+
+$("#shared-rules").innerHTML = GENERAL_RULES.map(renderSharedRule).join("");
+let savedGame = null;
+try {
+  savedGame = parseSavedGame(window.localStorage.getItem(SAVE_KEY), defaultState);
+} catch {
+  // Storage is blocked. The page still works for the current visit.
+}
+if (savedGame) {
+  Object.assign(state, savedGame.state);
+  Object.assign(ui, savedGame.ui);
+}
+try {
+  renderAll();
+} catch (error) {
+  if (!savedGame) throw error;
+  // A damaged save must not lock the page, so fall back to a fresh start.
+  Object.assign(state, structuredClone(defaultState));
+  ui.view = "choose";
+  renderAll();
+}
+renderView();
+saveGame();

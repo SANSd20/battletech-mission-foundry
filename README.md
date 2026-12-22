@@ -8,6 +8,10 @@ Serve `dist/` with any static file server, then open the local URL. Example: `py
 
 Only the public page-reference build is included in this repository. The local rules build, `dist/local-rules/`, and `dist/rules-enhancements.js` are intentionally excluded.
 
+## Hot Spots layout
+
+Hot Spots has three steps: Choose (contract, track, side), Set up (Scale, battlefield, Command Complications, opposing force) and Play (pinned score, objectives, brief, rules). Progress is saved in the browser's local storage through `dist/hot-spots/saved-game.mjs`. Raise `SAVE_VERSION` there if a change makes older saves unusable.
+
 ## Verification
 
 [Draconis Reach interpretation register](docs/rules/draconis-reach-interpretations.md)
