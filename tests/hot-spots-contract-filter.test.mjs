@@ -8,7 +8,7 @@ const ids = filter => filterContracts(visible, filter).map(hotSpot => hotSpot.id
 
 assert.deepEqual(ids({}), PLAYER_VISIBLE_HOT_SPOT_IDS, "no filter keeps every contract in source order");
 assert.equal(ids({ book: "draconis-reach" }).length, 15);
-assert.equal(ids({ book: "hinterlands" }).length, 14);
+assert.equal(ids({ book: "hinterlands" }).length, 15);
 for (const hotSpot of visible) {
   assert.ok(CONTRACT_BOOKS.some(book => book.id === contractBook(hotSpot)), hotSpot.name + " belongs to a listed book");
 }

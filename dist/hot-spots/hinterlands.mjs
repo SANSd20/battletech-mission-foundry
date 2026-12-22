@@ -1,4 +1,5 @@
-// Hot Spots: Hinterlands contracts, Second Printing with official errata v2.41.
+// Hot Spots: Hinterlands contracts, Second Printing with official errata v2.41,
+// plus the follow-up Hot Spot: Windsor from Shrapnel #22.
 // Tracks, scoring, and campaign rules come from Draconis Reach, which supersedes
 // the Hinterlands track pages. Contract-specific rules keep precedence over the
 // general track. See docs/rules/hinterlands-interpretations.md.
@@ -110,10 +111,10 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
         referenceTables: [...(maps ? [maps].flat() : []), ...(extra.tables || common.tables || [])],
         commandComplications: extra.noComplications ? undefined : common.complications,
         temporaryHires: common.hires,
-        temporaryHireNote: HIRE_NOTE,
+        temporaryHireNote: common.hireNote || HIRE_NOTE,
         tacticalSupport: common.support,
         provisionalRules: [...(extra.provisional || []), ...(common.provisional || []), ...(base.provisionalRules || [])],
-        sourceRefs: ["Hinterlands " + common.pages, ...(own ? [] : [base.name + ": Draconis Reach " + (base.pageRef || "p. " + base.page)]), "Shared rules: Draconis Reach pp. 29–30, 167–168", "Hinterlands errata v2.41"]
+        sourceRefs: [(common.sourceName || "Hinterlands") + " " + common.pages, ...(own ? [] : [base.name + ": Draconis Reach " + (base.pageRef || "p. " + base.page)]), "Shared rules: Draconis Reach pp. 29–30, 167–168", ...(common.sourceName ? [] : ["Hinterlands errata v2.41"])]
       };
     };
     const outcome = (trackId, attacker, defender, extra = {}) => ({ trackId, attacker, defender, ...(extra.step || {}), variant: variant(trackId, extra) });
@@ -682,6 +683,78 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
     ],
     { trackSelectorLabel: "Track Table result" });
 
+  // WINDSOR --------------------------------------------------------------
+  const windsor = contractBuilder({
+    sourceName: "Shrapnel #22", pages: "pp. 174–179", terrain: "Grasslands",
+    complications: {
+      ...complications("", "Both sides use House Command (+1 in this article, not the usual +2).", [
+        complication("1", "What Do We Have Here?", "Your techs find unguarded spare parts. Gain 200 SP."),
+        complication("2", "Situational Awareness", "One of your MechWarriors gains 2 Edge."),
+        noComplication("3"),
+        complication("4", "Bridge Closure", "Your ’Mechs arrive disorganized. On Turns 1 and 2 they may only walk or jump."),
+        complication("5", "Bad Batch of Canned Mushrooms", "One of your MechWarriors, chosen by your opponent, starts with −2 Edge."),
+        complication("6", "Logistics Error", "Half of your BSP assets, rounded down, start the track with 1 Degradation."),
+        complication("7+", "It’s the Fuzz!", "The Windsor Miliz is coming. At the end of each turn roll 1D6 and add the turn number. On 9+ the battle ends and both sides withdraw.", shared("windsor-fuzz"))
+      ]),
+      ref: "Shrapnel #22 pp. 177–178 · general procedure Draconis Reach p. 30",
+      provisional: ["Bad Batch can take a MechWarrior below 0 Edge, because the usual rating here is 1. Treat 0 as the minimum."]
+    },
+    hires: [
+      { ...hire("chandler-reller", "Chandler “Night Chanter” Reller", "Either side", "Enforcer III ENF-7D", "1,495", "Not listed", ["3", "5", "Not listed"], "100 SP per track, plus 100 SP for each ’Mech limb lost. He starts each track with one point of pilot damage."), edge: "3", abilities: "Armor Commander; Human TRO (1 Edge per use, Campaign Operations p. 76).", source: "Shrapnel #22 pp. 178–179" },
+      { ...hire("derek-knoll", "Captain Derek Knoll", "Either side", "Gunsmith CH11-NG", "1,465", "Not listed", ["4", "4", "Not listed"], "150 SP per track. The opponent cannot salvage his ’Mech."), edge: "3", abilities: "Armor Commander; Tactical Genius (1 Edge per use, Campaign Operations p. 80).", source: "Shrapnel #22 p. 179" }
+    ],
+    hireNote: "The article does not say when these hires become available, so use the general rules in Draconis Reach pp. 29 and 32. The browser does not track payment.",
+    support: [
+      { id: "quikkscell-vehicles", title: "Quikkscell vehicles", association: "Quikkscell", details: ["Each track, buy one SRM or LRM Carrier and any number of base-variant Vedette, Manticore, and Bulldog BSP assets at half cost, rounded down.", "Quikkscell pays 30 SP for each one bought, for up to five (150 SP) per track per Scale.", "Every vehicle bought this way uses the Quikkscell Complications table."], source: "Shrapnel #22 pp. 175–176" },
+      { id: "espionage-assets", title: "Employer assets and evidence tokens", association: "Espionage", details: ["Each track, buy one Skill 5 Maxim Hover Transport, Inner Sphere Battle Armor, and J. Edgar BSP asset (base variants) for a net cost of 20 BSP.", "When you destroy a Quikkscell BSP unit, place a token in its hex. Any of your units that moves through the hex may collect it.", "At the end of the contract, each collected token pays 100 SP if you won at least two tracks."], source: "Shrapnel #22 p. 176" }
+    ],
+    tables: [{ title: "Quikkscell Complications (1D6 each Initiative Phase, all discounted vehicles)", headers: ["Roll", "Result", "Effect this turn"], rows: [
+      ["1", "Untimely Blue Screen", "After each asset moves, the opponent may turn it one hex side. Turrets lock, so assets fire only along the line of hexes directly ahead."],
+      ["2", "No complication", "None."],
+      ["3", "Experimental motive systems", "Roll 1D6 for each asset’s maximum MP. On a 6, every asset must try to move 6 MP straight ahead and is destroyed if it enters impassable terrain."],
+      ["4", "Glitchy Enhanced Targeting", "Roll 2D6 and use the lower die as the units’ Skill in the Combat Phase."],
+      ["5", "Weapon Stoppage", "Each asset with multiple damage groups rolls one fewer."],
+      ["6", "Hey Guys, I Found a Button", "Each asset gains 2 MP."]
+    ] }],
+    special: [
+      "Edge: every MechWarrior has an Edge rating of 1 and starts each track with that many tokens. Once during the contract, 60 SP raises a MechWarrior’s rating to 2. A token adds 1 to an attack roll just made, or forces a reroll on the Determining Critical Hits Table against one of your ’Mechs. Spend only one per attack or critical hit.",
+      "Armor Commander: spend 1 Edge in the Initiative Phase so that all your BSP assets with T movement act in the regular Initiative Phase this turn, as if they were ’Mechs."
+    ],
+    provisional: ["The article gives BattleTech values only. For Alpha Strike, look up the PV and Skill of the hires and choose terrain to match the listed mapsheets."]
+  });
+  const WINDSOR_TWO_MAPS = "The article lists two mapsheets but does not say how many to use at each Scale. Use both at Scales 2–3, and choose one at Scale 1.";
+  const windsorMaps = (mapRule, provisional = [WINDSOR_TWO_MAPS]) => ({ fixedMaps: true, mapRule, alphaStrike: "set up terrain to match the listed mapsheets.", provisional });
+  const windsorStep = (sequence, label, trackId, extra) => windsor.step(sequence, label, trackId, "espionage", "quikkscell", extra);
+  const windsorHotSpot = hotSpot("windsor", "Windsor", "Grasslands", "pp. 174–179",
+    "Six tracks over four months, a follow-up to Mississauga. Espionage attacks in every track. Best at Scale 2 or higher; at Scale 1, play only one track a month.",
+    [mercenary("quikkscell", "Quikkscell"), mercenary("espionage", "Espionage")],
+    {
+      summary: [
+        contract("Quikkscell Garrison", "12099384-C", "Quikkscell, Inc.", "Garrison", "8 months", "Base Pay 110% (8) · Support 60% (4) · Transportation 0% (5) · Salvage 50% (8) · House Command (7)"),
+        contract("Industrial Espionage, With Benefits", "12099834-D", "Redacted", "Raid", "4 months plus 2 of travel", "Base Pay 130% (11), or 100% while traveling · Support 60% (4) · Transportation 100% (9) · Salvage 100% (13) · House Command (7)")
+      ],
+      progression: [
+        "Quikkscell travels in Months 1 and 8 and is idle in Months 2 and 3. Espionage travels in Months 3 and 8.",
+        "Months 4 and 5 have one track each. Months 6 and 7 have two each, with no repairs between Track A and Track B.",
+        "At Scale 1, limit play to one track a month. The article does not say which track to drop in Months 6 and 7."
+      ],
+      tables: [{ title: "Windsor merchants (1D6)", headers: ["Roll", "’Mech", "BV"], rows: [["1", "Valkyrie VLK-QS5", "774"], ["2", "Clint CLNT-6S", "1,334"], ["3", "Scorpion SCP-1BR", "1,473"], ["4", "Avatar AV1-OD", "1,475"], ["5", "Charger CGR-KMZ", "1,781"], ["6", "Goliath GOL-4S", "1,912"]] }],
+      victory: ["The article does not name a contract winner. Espionage earns its token bonus by winning at least two tracks."],
+      purchaseOptions: ["After each track, each player rolls 2D6: 7+ one ’Mech is for sale, 11+ two.", "A player who hired Chandler or Derek may spend 60 SP to teach a MechWarrior Armor Commander after the contract."]
+    },
+    [
+      windsorStep(1, "Month 4 · Strike", "strike", windsorMaps("use Lakes and Open Terrain #3 (MapPack: Grasslands).")),
+      windsorStep(2, "Month 5 · Objective Raid", "objective-raid", windsorMaps("use River CommCenter and Open Terrain #2 (MapPack: Grasslands).")),
+      windsorStep(3, "Month 6, Track A · Defend", "defend", windsorMaps("use Lake Area and River Valley (Mercenaries). Treat Depth 1 water on River Valley as Depth 0.")),
+      windsorStep(4, "Month 6, Track B · Meeting Engagement", "meeting-engagement", {
+        ...windsorMaps("use Lunar Base (MapPack: Alien Worlds).", ["The article lists only one mapsheet for this track. Use it alone at every Scale."]),
+        special: ["Optional: use the vacuum rules (Tactical Operations: Advanced Rules p. 52)."]
+      }),
+      windsorStep(5, "Month 7, Track A · Defend", "defend", windsorMaps("use Scattered Woods and Woodland (Mercenaries).")),
+      windsorStep(6, "Month 7, Track B · Objective Raid", "objective-raid", { ...windsorMaps("use Business District and Plaza (MapPack: City)."), terrain: "Urban" })
+    ],
+    { source: "Shrapnel #22 pp. 174–179" });
+
   // WOTAN ----------------------------------------------------------------
   const wotan = contractBuilder({
     pages: "pp. 124–127", terrain: "Savannah",
@@ -770,5 +843,5 @@ export function createHinterlandsHotSpots({ TRACKS, factionSide }) {
     ],
     { trackSelectorLabel: "Attacked system" });
 
-  return [alyinaHotSpot, aposticaHotSpot, benfledHotSpot, chaharHotSpot, esterosHotSpot, evcilerHotSpot, krievciHotSpot, mississaugaHotSpot, mkurangaHotSpot, mogyorodHotSpot, summitHotSpot, tolandHotSpot, wotanHotSpot, piracyHotSpot];
+  return [alyinaHotSpot, aposticaHotSpot, benfledHotSpot, chaharHotSpot, esterosHotSpot, evcilerHotSpot, krievciHotSpot, mississaugaHotSpot, mkurangaHotSpot, mogyorodHotSpot, summitHotSpot, tolandHotSpot, windsorHotSpot, wotanHotSpot, piracyHotSpot];
 }
